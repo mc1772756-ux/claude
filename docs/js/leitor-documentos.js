@@ -47,7 +47,7 @@ async function lerFotoDocumento(arquivo, aoProgresso) {
   aoProgresso(0.01, 'Preparando o leitor…');
   try {
     const leitor = await obterLeitor();
-    const canvas = await prepararFoto(arquivo, 3000, 1400);
+    const canvas = await prepararFoto(arquivo, 3000, 1400, { nivelar: true });
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
     const { data } = await leitor.recognize(canvas);
     let texto = data.text;

@@ -4,7 +4,7 @@
    Leitor de fotos (ocr/, ~10 MB, inclui digitos.json: rede de dígitos à mão): só é baixado na primeira vez que alguém usa o leitor
    e depois sai sempre do guardado (sem baixar de novo a cada uso).
    Ao mudar a lista de arquivos ou o leitor, aumente a VERSAO. */
-const VERSAO = 'diario-pet-v34';
+const VERSAO = 'diario-pet-v35';
 const CACHE_LEMBRETES = 'diario-pet-lembretes'; // resumo dos lembretes escrito pela página (não apagar na atualização)
 const ARQUIVOS = [
   './',
@@ -47,6 +47,9 @@ self.addEventListener('activate', (ev) => {
   );
 });
 
+// Rede ruim agora há pouco (página caiu na cópia guardada): por 30 s, código e estilo saem direto
+// da cópia, sem esperar a rede de novo para cada arquivo
+let redeRuimAte = 0;
 // Rede lenta ou "pendurada" (sinal fraco): desiste depois de ms e usa a cópia guardada
 function comPrazo(promessa, ms) {
   return new Promise((ok, falha) => {
@@ -63,6 +66,8 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(
       comPrazo(fetch(req, { cache: 'no-cache' }), 4000) // confere sempre no servidor (o GitHub Pages guarda a página por 10 min)
         .then((resp) => {
+          // servidor fora do ar ou com erro (503, 404...): usa a cópia guardada, se houver
+          if (!resp.ok) return caches.match('./index.html', { ignoreSearch: true }).then((g) => { if (g) redeRuimAte = Date.now() + 30000; return g || resp; });
           // só a própria página do app substitui a cópia guardada (não um ícone ou licença aberto numa aba)
           const caminho = new URL(req.url).pathname;
           const ehApp = caminho === new URL('./', self.registration.scope).pathname || caminho.endsWith('/index.html');
@@ -70,7 +75,7 @@ self.addEventListener('fetch', (ev) => {
           return resp;
         })
         // sem cópia guardada (primeira visita com rede lenta): espera a rede sem prazo
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((g) => g || fetch(req))),
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((g) => { if (g) redeRuimAte = Date.now() + 30000; return g || fetch(req); })),
     );
     return;
   }
@@ -79,6 +84,10 @@ self.addEventListener('fetch', (ev) => {
   // Busca na rede primeiro (com prazo, para rede ruim não travar a abertura) e guarda; sem rede, usa o guardado.
   const caminhoReq = new URL(req.url).pathname;
   if (/\/(js|css)\/[^/]+\.(js|css)$/.test(caminhoReq)) {
+    if (Date.now() < redeRuimAte) {
+      ev.respondWith(caches.match(req, { ignoreSearch: true }).then((g) => g || fetch(req)));
+      return;
+    }
     const redeApp = comPrazo(fetch(req, { cache: 'no-cache' }), 4000).then((resp) => {
       if (resp.ok) { const copia = resp.clone(); ev.waitUntil(caches.open(VERSAO).then((c) => c.put(req, copia)).catch(() => {})); }
       return resp.ok ? resp : caches.match(req, { ignoreSearch: true }).then((g) => g || resp);

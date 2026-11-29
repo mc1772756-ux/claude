@@ -34,6 +34,7 @@ function datasDaLinha(l, nasc = '') {
   const hoje = hojeISO();
   const out = [];
   if (/licen|minist|agricult|fabr|venc|part\b/i.test(l)) return out; // datas impressas no selo
+  if (/nasc|nascido|nascim/i.test(l)) return out; // data de nascimento do cabeçalho não é vacina
   const re = /(\d{1,2})\s?[\/.\-]\s?(\d{1,2})\s?[\/.\-]\s?(\d{4}|\d{2})(?!\d)/g;
   let m;
   while ((m = re.exec(l))) {
@@ -45,7 +46,7 @@ function datasDaLinha(l, nasc = '') {
     if (curta && /^[\]\[)(}{?!'"`´^~a-zA-Z]/.test(l.slice(m.index + m[0].length))) continue;
     const iso = `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (iso > somarDias(hoje, 3 * 365) || iso < somarDias(hoje, -25 * 365)) continue;
-    if (nasc && iso < nasc) continue; // antes do nascimento do pet: erro de leitura
+    if (nasc && iso <= nasc) continue; // no dia ou antes do nascimento do pet: não é vacina
     out.push({ iso, curta, prox: ROTULOS_DATA_PROX.test(l.slice(Math.max(0, m.index - 25), m.index)) });
   }
   return out;
@@ -496,7 +497,7 @@ async function lerCarteira(arquivo) {
   progresso(0.01, 'Preparando o leitor…');
   try {
     const leitor = await obterLeitor();
-    const canvas = await prepararFoto(arquivo, 3000, 1500);
+    const canvas = await prepararFoto(arquivo, 3000, 1500, { nivelar: true });
     const W = canvas.width, H = canvas.height;
     // modo "texto esparso": a carteira é uma grade de caixas, com selos e datas soltos
     await leitor.setParameters({ tessedit_pageseg_mode: '11' });
@@ -508,8 +509,9 @@ async function lerCarteira(arquivo) {
     // a foto inteira é lida em 4 pedaços ampliados (letra miúda dos selos)
     for (let i = 0; i < 4; i++) {
       etapa = `Lendo em detalhes (parte ${i + 1} de 4)…`;
-      const fx0 = Math.max(0, (i % 2) / 2 - 0.06), fy0 = Math.max(0, Math.floor(i / 2) / 2 - 0.06);
-      const fx1 = Math.min(1, (i % 2 + 1) / 2 + 0.06), fy1 = Math.min(1, (Math.floor(i / 2) + 1) / 2 + 0.06);
+      // pedaços bem sobrepostos: uma data no meio da foto cabe inteira em pelo menos um deles
+      const fx0 = Math.max(0, (i % 2) / 2 - 0.17), fy0 = Math.max(0, Math.floor(i / 2) / 2 - 0.1);
+      const fx1 = Math.min(1, (i % 2 + 1) / 2 + 0.17), fy1 = Math.min(1, (Math.floor(i / 2) + 1) / 2 + 0.1);
       const pw = (fx1 - fx0) * W, ph = (fy1 - fy0) * H;
       const cv = document.createElement('canvas');
       const esc = Math.min(2, 2600 / Math.max(pw, ph));
@@ -579,6 +581,7 @@ async function lerCarteira(arquivo) {
     }
     if (semNome.length) itens = extrairCarteira(trechos, p);
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
+    try { if (localStorage.getItem('diario-pet-depurar') === '1') window.__leituraCarteira = { trechos, itens, W, H }; } catch (e) { /* ignora */ }
     mostrarCarteira(itens, texto.trim(), p);
     marcarAjuda('carteira');
   } catch (e) {

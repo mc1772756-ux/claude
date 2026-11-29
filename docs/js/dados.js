@@ -78,14 +78,28 @@ function carregar() {
 
 let estado = carregar();
 
+// Limite do navegador para o app: cerca de 5 MB. Avisa antes de chegar lá.
+const LIMITE_AVISO = 4e6;
 function salvar() {
+  const av = document.getElementById('aviso-armazenamento');
+  let json = '';
   try {
     if (typeof carimbarMudancas === 'function') carimbarMudancas();
-    localStorage.setItem(CHAVE, JSON.stringify(estado));
+    json = JSON.stringify(estado);
+    localStorage.setItem(CHAVE, json);
+    if (av) { av.dataset.cheio = ''; av.hidden = json.length < LIMITE_AVISO; } // salvou: some o aviso de erro anterior
+    if (av && json.length >= LIMITE_AVISO) {
+      av.textContent = `Os dados do app estão perto do limite deste navegador (${(json.length / 1e6).toFixed(1).replace('.', ',')} MB de ~5 MB). Faça um backup (Configurações) para não correr risco.`;
+    }
     if (typeof aposSalvar === 'function') aposSalvar();
   } catch (e) {
-    const av = document.getElementById('aviso-armazenamento');
-    if (av) av.hidden = false;
+    if (!av) return;
+    const cheio = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+    av.dataset.cheio = cheio ? '1' : '';
+    av.textContent = cheio
+      ? 'O espaço deste navegador para o app acabou e a última mudança NÃO foi salva. Faça um backup agora (Configurações) e apague fotos ou registros antigos que não precisa mais.'
+      : 'Não foi possível salvar neste navegador (modo anônimo ou armazenamento bloqueado). Os dados serão perdidos ao fechar.';
+    av.hidden = false;
   }
 }
 

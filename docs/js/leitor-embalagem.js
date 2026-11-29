@@ -49,7 +49,7 @@ async function obterLeitor() {
 
 // Aumenta e deixa em tons de cinza com mais contraste: o OCR erra menos
 // Texto miúdo de embalagem precisa de resolução: leva o lado maior a ~3200 px (no máx. 2× o original)
-function prepararFoto(arquivo, alvo = 3200, minMenor = 0) {
+function prepararFoto(arquivo, alvo = 3200, minMenor = 0, { nivelar = false } = {}) {
   return new Promise((ok, falha) => {
     const url = URL.createObjectURL(arquivo);
     const img = new Image();
@@ -75,14 +75,54 @@ function prepararFoto(arquivo, alvo = 3200, minMenor = 0) {
         if (y < min) min = y;
         if (y > max) max = y;
       }
-      const esc_ = max > min ? 255 / (max - min) : 1;
-      for (let i = 0; i < px.length; i += 4) { const y = (px[i] - min) * esc_; px[i] = px[i + 1] = px[i + 2] = y; }
+      if (nivelar) nivelarIluminacao(px, c.width, c.height);
+      else {
+        const esc_ = max > min ? 255 / (max - min) : 1;
+        for (let i = 0; i < px.length; i += 4) { const y = (px[i] - min) * esc_; px[i] = px[i + 1] = px[i + 2] = y; }
+      }
       ctx.putImageData(dados, 0, 0);
       ok(endireitar(c));
     };
     img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('imagem')); };
     img.src = url;
   });
+}
+
+// Sombra e luz desigual (papel fotografado com o celular): estima o "branco do papel" em cada
+// região (percentil 92 dos blocos, interpolado) e divide por ele. Assim o fundo fica branco em
+// toda a foto e o leitor não perde o texto da parte sombreada.
+function nivelarIluminacao(px, w, h) {
+  const B = Math.max(24, Math.round(Math.max(w, h) / 48));
+  const nx = Math.ceil(w / B), ny = Math.ceil(h / B);
+  const fundo = new Float32Array(nx * ny);
+  const hist = new Uint32Array(256);
+  for (let by = 0; by < ny; by++) for (let bx = 0; bx < nx; bx++) {
+    hist.fill(0);
+    let n = 0;
+    for (let y = by * B; y < Math.min(h, (by + 1) * B); y += 2) for (let x = bx * B; x < Math.min(w, (bx + 1) * B); x += 2) { hist[px[(y * w + x) * 4]]++; n++; }
+    let alvo = n * 0.92, v = 0, acc = 0;
+    for (; v < 255; v++) { acc += hist[v]; if (acc >= alvo) break; }
+    fundo[by * nx + bx] = Math.max(40, v);
+  }
+  // suaviza o mapa de fundo (blocos sem papel, só texto, puxam para baixo)
+  const suave = new Float32Array(nx * ny);
+  for (let by = 0; by < ny; by++) for (let bx = 0; bx < nx; bx++) {
+    let m = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = by + dy, xx = bx + dx; if (yy >= 0 && yy < ny && xx >= 0 && xx < nx) m = Math.max(m, fundo[yy * nx + xx] * (dy || dx ? 0.97 : 1)); }
+    suave[by * nx + bx] = m;
+  }
+  for (let y = 0; y < h; y++) {
+    const fy = Math.min(ny - 1, Math.max(0, (y + 0.5) / B - 0.5)), y0 = Math.floor(fy), y1 = Math.min(ny - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < w; x++) {
+      const fx = Math.min(nx - 1, Math.max(0, (x + 0.5) / B - 0.5)), x0 = Math.floor(fx), x1 = Math.min(nx - 1, x0 + 1), tx = fx - x0;
+      const f = (suave[y0 * nx + x0] * (1 - tx) + suave[y0 * nx + x1] * tx) * (1 - ty) + (suave[y1 * nx + x0] * (1 - tx) + suave[y1 * nx + x1] * tx) * ty;
+      const i = (y * w + x) * 4;
+      // divide pelo fundo e reforça o contraste perto do preto (texto fino e apagado fica mais escuro)
+      let v = Math.min(1, px[i] / f);
+      v = v < 0.85 ? Math.pow(v / 0.85, 1.25) * 0.85 : v;
+      px[i] = px[i + 1] = px[i + 2] = Math.round(v * 255);
+    }
+  }
 }
 
 // Foto torta: acha o ângulo em que as linhas de texto ficam mais "retas"
