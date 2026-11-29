@@ -3,7 +3,7 @@
 function banhosDoPet() {
   return estado.banhos
     .filter((r) => r.petId === estado.petAtual)
-    .sort((a, b) => (a.data === b.data ? b.criado - a.criado : a.data < b.data ? 1 : -1));
+    .sort((a, b) => (a.data === b.data ? (b.criado || 0) - (a.criado || 0) : a.data < b.data ? 1 : -1));
 }
 function textoHaDias(iso) {
   const d = diasEntre(iso, hojeISO());
@@ -223,7 +223,7 @@ $('#form-racao').addEventListener('submit', (ev) => {
   const mesmaRacao = atual && (!atual.marca || normalizar(atual.marca) === normalizar(marca));
   const nova = { petId: estado.petAtual, marca, refeicoes, atualizado: hojeISO(), caracteristicas: caracteristicasForm || (mesmaRacao ? atual.caracteristicas : null) || [] };
   if (atual) Object.assign(atual, nova);
-  else estado.racoes.push(nova);
+  else estado.racoes.push({ id: 'rac-' + estado.petAtual, ...nova, criado: Date.now() }); // id fixo por pet: os dois celulares geram o mesmo
   salvar();
   preencherFormRacao();
   renderTudo();
@@ -296,7 +296,7 @@ const SUGESTOES_DOENCA = {
 function doencasDoPet() {
   return estado.doencas
     .filter((r) => r.petId === estado.petAtual)
-    .sort((a, b) => (b.diagnostico || '').localeCompare(a.diagnostico || '') || b.criado - a.criado);
+    .sort((a, b) => (b.diagnostico || '').localeCompare(a.diagnostico || '') || (b.criado || 0) - (a.criado || 0));
 }
 
 function limparFormDoenca() {
@@ -349,7 +349,7 @@ function editarDoenca(id) {
 function remediosDoPet() {
   return estado.remedios
     .filter((r) => r.petId === estado.petAtual)
-    .sort((a, b) => b.inicio.localeCompare(a.inicio) || b.criado - a.criado);
+    .sort((a, b) => b.inicio.localeCompare(a.inicio) || (b.criado || 0) - (a.criado || 0));
 }
 const remedioAtivo = (r) => !r.encerrado && (!r.fim || r.fim >= hojeISO());
 
@@ -1234,7 +1234,7 @@ function racaReconhecida(p) {
   return melhor;
 }
 function racaDoGuia(p) {
-  if (p.racaGuia && RACAS[p.especie][p.racaGuia]) return p.racaGuia;
+  if (p.racaGuia && Object.prototype.hasOwnProperty.call(RACAS[p.especie], p.racaGuia)) return p.racaGuia;
   return racaReconhecida(p);
 }
 
@@ -1287,7 +1287,7 @@ function avaliarCuidado(chave, daRaca, meses, ecc, p = null) {
   if (p && c.sexo) {
     if (!p.sexo) { pontos -= 1; motivos.push(c.sexo === 'femea' ? 'só se for fêmea' : 'só se for macho'); }
     else if (p.castrado === false) { pontos += 2; motivos.push(c.sexo === 'femea' ? 'fêmea não castrada' : 'macho não castrado'); }
-    else if (p.castrado === true) { pontos -= 2; motivos.push('castrada: risco bem menor'); }
+    else if (p.castrado === true) { pontos -= 2; motivos.push(`castrad${oa(p)}: risco bem menor`); }
     else motivos.push(c.sexo === 'femea' ? 'fêmea (castração não informada)' : 'macho (castração não informada)');
   }
   if (p && c.machoMaisRisco && p.sexo === 'macho') { pontos += 1; motivos.push(c.machoMaisRisco); }
@@ -1319,7 +1319,7 @@ function renderRaca() {
   const sel = $('#raca-guia');
   sel.innerHTML = `<option value="">${racaReconhecida(p) ? 'Pela raça cadastrada' : 'Escolha a raça'}</option>` +
     Object.entries(RACAS[p.especie]).map(([k, r]) => `<option value="${k}">${r.nome}</option>`).join('');
-  sel.value = p.racaGuia && RACAS[p.especie][p.racaGuia] ? p.racaGuia : '';
+  sel.value = p.racaGuia && Object.prototype.hasOwnProperty.call(RACAS[p.especie], p.racaGuia) ? p.racaGuia : '';
 
   const meses = idadeEmMeses(p.nascimento);
   const aval = ultimaAvaliacao();

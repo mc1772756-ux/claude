@@ -697,7 +697,8 @@ $('#embalagem-resultado').addEventListener('click', (ev) => {
   }
   if (validade) feito.push('validade');
   if (kcal) {
-    p.nutri = { castrado: p.castrado ?? p.nutri?.castrado ?? true, atividade: p.nutri?.atividade || 'normal', kcalKg: Math.round(kcal) };
+    // castração "não sei" continua não sabida (gravar true aqui virava "castrada" no próximo carregamento)
+    p.nutri = { castrado: p.castrado ?? p.nutri?.castrado, atividade: p.nutri?.atividade || 'normal', kcalKg: Math.round(kcal) };
     salvar();
     feito.push('energia (já salva e usada na calculadora ECC)');
     renderTudo();

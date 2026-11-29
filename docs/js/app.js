@@ -202,7 +202,7 @@ function itemEvento(e, { acoes = false } = {}) {
       <span class="ic-lista${nivelIc}">${ic(e.ic)}</span>
       <div class="info">
         <div class="principal">${esc(e.titulo)}${e.feito ? ' <span class="delta">feito</span>' : ''}</div>
-        <div class="secundario">${DIAS_SEMANA[d.getDay()]}, ${fmtData(e.data)}${e.hora ? ' às ' + e.hora : ''}${e.detalhe ? ' · ' + esc(e.detalhe) : ''}</div>
+        <div class="secundario">${DIAS_SEMANA[d.getDay()]}, ${fmtData(e.data)}${e.hora ? ' às ' + esc(e.hora) : ''}${e.detalhe ? ' · ' + esc(e.detalhe) : ''}</div>
         ${acoes && (c || (e.google && e.data >= hojeISO())) ? `<div class="acoes">
           ${e.google && e.data >= hojeISO() ? botaoAgenda('cal-' + e.chave, e.google) : ''}
           ${c ? `<button type="button" class="btn pequeno" data-feito-comp="${c.id}|${e.ocorrencia}">${e.feito ? 'Desmarcar' : 'Feito'}</button>
@@ -620,7 +620,27 @@ function montarRelatorio(p) {
     <h2>Vermífugo</h2>${prev('vermifugo')}
     <h2>Antipulgas</h2>${prev('antipulgas')}
     <h2>Sintomas recentes</h2>${tabela(['Data', 'Sintoma', 'Intensidade', 'Obs.'], sintomas.map((r) => [d(r.data) + (r.hora ? ' ' + esc(r.hora) : ''), esc(nomeSintoma(r)), esc(r.intensidade || ''), esc(r.obs || '')]))}
-    <h2>Consultas e exames</h2>${tabela(['Data', 'Tipo', 'Clínica', 'Motivo / resultado'], consultas.map((r) => [d(r.data), esc((TIPOS_CONSULTA[r.tipo] || TIPOS_CONSULTA.consulta).nome), esc(r.clinica || ''), esc([r.motivo, r.resultado].filter(Boolean).join(' — '))]))}`;
+    <h2>Consultas e exames</h2>${tabela(['Data', 'Tipo', 'Clínica', 'Motivo / resultado'], consultas.map((r) => [d(r.data), esc((TIPOS_CONSULTA[r.tipo] || TIPOS_CONSULTA.consulta).nome), esc(r.clinica || ''), esc([r.motivo, r.resultado].filter(Boolean).join(' — '))]))}
+    ${extrasRelatorio(p, d, tabela)}`;
+}
+// Partes novas no relatório: cirurgias, exames de sangue e medições de doença crônica
+function extrasRelatorio(p, d, tabela) {
+  const partes = [];
+  const cir = (estado.cirurgias || []).filter((c) => c.petId === p.id).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 6);
+  if (cir.length && typeof TIPOS_CIRURGIA !== 'undefined') partes.push(`<h2>Cirurgias</h2>${tabela(['Data', 'Cirurgia', 'Obs.'], cir.map((c) => [d(c.data), esc(TIPOS_CIRURGIA[c.tipo] || 'Cirurgia'), esc(c.obs || '')]))}`);
+  const ex = (estado.exames || []).filter((x) => x.petId === p.id).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 3);
+  for (const x of ex) {
+    partes.push(`<h2>Exame de sangue de ${d(x.data)}</h2>${tabela(['Exame', 'Valor', 'Referência', ''], (x.itens || []).map((it) => [esc(it.nome), `${fmtNum(it.valor, it.valor % 1 ? 2 : 0)} ${esc(it.un)}`, `${fmtNum(it.min, it.min % 1 ? 2 : 0)}–${fmtNum(it.max, it.max % 1 ? 2 : 0)}`, it.valor > it.max ? 'alto' : it.valor < it.min ? 'baixo' : '']))}`);
+  }
+  if (typeof CRONICAS !== 'undefined' && typeof medicoesCronica === 'function') {
+    for (const k of (p.cronicas || []).filter((c) => CRONICAS[c])) {
+      const c = CRONICAS[k];
+      const regs = medicoesCronica(p, k).filter((r) => !r.doExame).slice(-15).reverse();
+      if (!regs.length) continue;
+      partes.push(`<h2>${esc(c.nome)}: últimas medições em casa</h2>${tabela(['Data', ...c.campos.map((x) => `${esc(x.rot)} (${esc(x.un)})`)], regs.map((r) => [d(r.data) + (r.hora ? ' ' + esc(r.hora) : ''), ...c.campos.map((x) => (r[x.k] != null ? fmtNum(r[x.k], x.casas) : ''))]))}`);
+    }
+  }
+  return partes.join('');
 }
 $('#btn-relatorio').addEventListener('click', () => {
   const p = petAtual();
@@ -651,8 +671,9 @@ $('#backup-com-senha').addEventListener('change', (ev) => {
 
 // Fotos guardadas no IndexedDB que os registros usam
 function idsDeFotos(e = estado) {
-  // fotos de carteira, ração e nota fiscal não entram na sincronização nem no backup
-  return [...new Set([...e.sintomas, ...e.consultas, ...e.gastos].map((r) => r.fotoId).filter(Boolean))];
+  // fotos de carteira, ração e nota fiscal não entram na sincronização nem no backup.
+  // (A foto guardada num gasto é sempre a da nota fiscal: por isso os gastos ficam de fora.)
+  return [...new Set([...e.sintomas, ...e.consultas].map((r) => r.fotoId).filter(Boolean))];
 }
 // Limite de tempo por foto: se o banco de fotos travar (comum em alguns iPhones), o backup segue sem ela
 const comLimite = (promessa, ms) => Promise.race([promessa, new Promise((_, f) => setTimeout(() => f(new Error('tempo')), ms))]);
@@ -904,21 +925,23 @@ const PASSOS_TUTORIAL = [
       <li>Na mesma tela você edita ou exclui um pet e cadastra quantos quiser.</li></ul>` },
   { ic: 'pata', alvo: () => (estado.pets.length ? '#pet-atual' : null), titulo: 'Trocar de pet', texto: `<p>Com mais de um pet, escolha aqui qual você está vendo. Todas as abas mostram os dados do pet escolhido.</p>
       <p>O número entre parênteses é a quantidade de avisos daquele pet.</p>` },
-  { ic: 'inicio', alvo: '[data-aba="inicio"]', titulo: 'Início', texto: `<p>O resumo do pet: idade, peso, ração por dia e último banho.</p>
-      <p>Logo abaixo ficam os <strong>avisos</strong> (vacina vencendo, ração acabando, remédio no fim) e os <strong>próximos compromissos</strong>. Toque em um item para ir até ele.</p>` },
+  { ic: 'inicio', alvo: '[data-aba="inicio"]', titulo: 'Início', texto: `<p>O resumo do pet: peso, idade, próxima vacina, gastos do mês, ração por dia e último banho. O anel em volta da foto fica verde (em dia), amarelo (algo perto) ou vermelho (algo atrasado).</p>
+      <p>Logo abaixo: o cartão <strong>Hoje</strong> (deslize para a direita para marcar um remédio como dado), os <strong>próximos compromissos</strong>, seus <strong>contatos</strong> (veterinário, emergência 24 h) e <strong>lugares</strong>, o relatório para o veterinário e a <strong>retrospectiva do ano</strong>.</p>` },
   { ic: 'agenda', alvo: '[data-aba="agenda"]', titulo: 'Agenda', texto: `<p>Um calendário que junta sozinho tudo o que está por vir: próximas vacinas (inclusive as sugeridas pelo plano de vacinação), vermífugo, retornos, fim da ração e dos remédios, cio previsto e aniversário.</p>
       <p>Anote também banho e tosa, exames ou consultas marcadas, e mande para a agenda do celular ou o Google Agenda.</p>` },
   { ic: 'peso', alvo: '[data-aba="peso"]', titulo: 'Peso e ração', texto: `<p>Quatro sub-abas no alto da tela:</p>
       <ul><li><strong>Peso:</strong> registre as pesagens e veja o gráfico.</li>
       <li><strong>Corpo (ECC):</strong> avalie o escore corporal e veja o peso ideal, as calorias e as gramas de ração por dia.</li>
-      <li><strong>Ração:</strong> leia a embalagem por foto, controle o saco (quando acaba e validade) e configure o alimentador.</li>
+      <li><strong>Ração:</strong> leia a embalagem por foto, controle o saco (quando acaba e validade), veja o custo por dia e por ano, configure o alimentador e acompanhe a <strong>areia e o tapete higiênico</strong> (com lista de compras).</li>
       <li><strong>Alimentos:</strong> frutas, verduras e petiscos que ele pode comer, quanto, e o que nunca dar.</li></ul>` },
   { ic: 'saude', alvo: '[data-aba="saude"]', titulo: 'Saúde', texto: `<ul><li><strong>Prevenção:</strong> banho, <strong>plano de vacinação</strong> (calcula as próximas doses pela idade, espécie, raça, sexo e doses anteriores), vacinas, vermífugo e antipulgas.</li>
-      <li><strong>Doenças e remédios:</strong> tratamentos, horários, estoque e lembretes.</li>
+      <li><strong>Doenças e remédios:</strong> recuperação de cirurgia ou castração (checklist do dia), doença crônica (diabetes, rins, coração) com gráficos, leitura da receita por foto, e remédios com horários, estoque e avisos de dose ou remédio perigoso.</li>
       <li><strong>Raça:</strong> riscos de saúde mais prováveis para o seu pet e os primeiros sinais.</li></ul>` },
   { ic: 'diario', alvo: '[data-aba="diario"]', titulo: 'Diário', texto: `<ul><li><strong>Sintomas:</strong> vômito, coceira, tosse… Se não estiver na lista, escolha <strong>Outro</strong> e escreva qual é. O app avisa quando algo se repete ou é urgente.</li>
-      <li><strong>Consultas:</strong> consultas, exames, diagnósticos e retornos, com foto da receita.</li>
-      <li><strong>Gastos:</strong> quanto você gasta por mês, com leitura da nota fiscal por foto.</li></ul>` },
+      <li><strong>É grave?</strong> Uma triagem rápida diz se é emergência, para hoje ou para observar.</li>
+      <li><strong>Consultas:</strong> consultas, retornos e <strong>exames de sangue lidos por foto</strong>, com o que está fora da referência.</li>
+      <li><strong>Gastos:</strong> quanto você gasta por mês, com leitura da nota fiscal por foto.</li>
+      <li><strong>Passeios</strong> (ou brincadeiras, para gatos): minutos por dia e a meta da semana.</li></ul>` },
   { ic: 'config', alvo: '#btn-config', titulo: 'Configurações e backup', texto: `<p>Na engrenagem você muda a cor e o tema e faz o <strong>backup</strong>: exporte de vez em quando e antes de trocar de celular.</p>
       <p>Este tutorial fica lá também, em <strong>Ver o tutorial de novo</strong>. Cada tela tem ainda um <strong>Como funciona</strong> que abre e fecha.</p>` },
 ];

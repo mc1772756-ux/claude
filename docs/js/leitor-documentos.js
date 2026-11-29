@@ -102,7 +102,7 @@ function intervaloReceita(t) {
   let m;
   if ((m = /a\s*cada\s*(\d{1,2})\s*(?:h\b|hs?\b|horas?)/.exec(t))) return Number(m[1]);
   if ((m = /de\s*(\d{1,2})\s*(?:\/|em)\s*(\d{1,2})\s*(?:h\b|hs?\b|horas?)/.exec(t)) && m[1] === m[2]) return Number(m[1]);
-  if ((m = /\b(\d{1,2})\s*\/\s*\1\s*(?:h\b|hs?\b|horas?)/.exec(t))) return Number(m[1]);
+  if ((m = /\b(\d{1,2})\s*(?:\/|em)\s*\1\s*(?:h\b|hs?\b|horas?)/.exec(t))) return Number(m[1]);
   if ((m = /(\d)\s*(?:x|vezes)\s*(?:ao|por|\/)\s*dia/.exec(t))) return Math.round(24 / Number(m[1]));
   if (/uma\s*vez\s*(?:ao|por)\s*dia|1\s*vez\s*(?:ao|por)\s*dia|\bsid\b|a\s*cada\s*24/.test(t)) return 24;
   if (/duas\s*vezes\s*(?:ao|por)\s*dia|\bbid\b/.test(t)) return 12;
@@ -248,7 +248,7 @@ function extrairExame(texto, p) {
   const out = [], vistos = new Set();
   let data = '';
   const md = /(?:coleta|colhido|data)\D{0,20}(\d{2})[/.-](\d{2})[/.-](\d{2,4})/i.exec(semAcento(texto));
-  if (md) { const a = md[3].length === 2 ? '20' + md[3] : md[3]; const iso = `${a}-${md[2]}-${md[1]}`; if (/^\d{4}-\d{2}-\d{2}$/.test(iso) && iso <= hojeISO() && iso > '2000') data = iso; }
+  if (md) { const a = md[3].length === 2 ? '20' + md[3] : md[3]; const iso = `${a}-${md[2]}-${md[1]}`; if (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(iso) && somarDias(iso, 0) === iso && iso <= hojeISO() && iso > '2000') data = iso; }
   for (const bruta of texto.split(/\n/)) {
     const l = semPontilhado(semAcento(bruta)).replace(/\S+/g, consertaNumero).toLowerCase().replace(/[;=_]+/g, ' ').replace(/(\d):(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim();
     if (l.length < 4) continue;
@@ -315,10 +315,10 @@ ligarLeitorDoc('exame', mostrarExame);
 $('#exame-resultado').addEventListener('click', (ev) => {
   if (!ev.target.closest('#btn-exame-salvar') || !leituraExame) return;
   const p = petAtual();
-  const data = $('#exame-data').value || hojeISO();
+  const data = $('#exame-data').value && $('#exame-data').value <= hojeISO() ? $('#exame-data').value : hojeISO();
   const itens = leituraExame.itens.map((it, i) => { const { conferir, ...resto } = it; return { ...resto, valor: lerNumero($(`[data-ex-valor="${i}"]`).value) }; }).filter((it) => Number.isFinite(it.valor));
   if (!itens.length) return;
-  estado.exames.push({ id: novoId(), petId: p.id, data: data > hojeISO() ? hojeISO() : data, itens, criado: Date.now() });
+  estado.exames.push({ id: novoId(), petId: p.id, data, itens, criado: Date.now() });
   salvar();
   leituraExame = null;
   $('#exame-resultado').hidden = true;

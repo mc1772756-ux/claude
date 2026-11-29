@@ -63,6 +63,45 @@ function sanearNovos(e) {
     if (p.cor !== undefined && !(typeof p.cor === 'string' && /^[a-z-]{0,20}$/.test(p.cor))) p.cor = '';
     if (p.porte !== undefined) p.porte = um(p.porte, ['', 'mini', 'pequeno', 'medio', 'grande', 'gigante'], '');
   }
+  // coleções antigas: datas, números e horários usados em contas (texto em formato errado derruba as telas)
+  for (const p of e.pets) {
+    if (p.nascimento && !iso(p.nascimento)) { p.nascimento = ''; p.nascAprox = false; }
+    if (typeof p.raca !== 'string') p.raca = '';
+    p.nome = p.nome.slice(0, 60);
+    if (p.icone && !(typeof p.icone === 'string' && /^[a-z-]{1,40}$/.test(p.icone))) p.icone = '';
+  }
+  e.pesos = e.pesos.filter((r) => iso(r.data) && num(r.kg) > 0);
+  for (const r of e.pesos) r.kg = num(r.kg);
+  for (const k of ['saude', 'banhos', 'sintomas', 'consultas', 'agenda', 'mudancasRacao', 'ecc', 'checagens']) e[k] = e[k].filter((r) => iso(r.data));
+  // avaliação de ECC: escore de 1 a 9 e números (entram em contas e na tela)
+  e.ecc = e.ecc.filter((r) => Number.isInteger(num(r.escore)) && num(r.escore) >= 1 && num(r.escore) <= 9);
+  for (const r of e.ecc) { r.escore = num(r.escore); for (const k of ['peso', 'pesoIdeal', 'kcalMeta', 'gMeta']) if (r[k] != null) r[k] = num(r[k]); }
+  for (const r of e.saude) { if (r.proxima && !iso(r.proxima)) r.proxima = ''; if (typeof r.nome !== 'string') r.nome = '?'; }
+  for (const c of e.consultas) {
+    if (c.retorno && !iso(c.retorno)) c.retorno = '';
+    if (!['consulta', 'retorno', 'exame', 'vacinacao', 'cirurgia', 'emergencia'].includes(c.tipo)) c.tipo = 'consulta';
+    if (c.valor != null && num(c.valor) === null) c.valor = null; else if (c.valor != null) c.valor = num(c.valor);
+  }
+  const hhmm = (h) => typeof h === 'string' && /^\d{2}:\d{2}$/.test(h);
+  for (const s of e.sintomas) { if (!['leve', 'moderada', 'forte'].includes(s.intensidade)) s.intensidade = 'leve'; if (s.hora && !hhmm(s.hora)) s.hora = ''; }
+  for (const c of e.agenda) { if (c.hora && !hhmm(c.hora)) c.hora = ''; if (c.ate && !iso(c.ate)) c.ate = ''; if (c.feitos && !Array.isArray(c.feitos)) c.feitos = []; }
+  e.gastos = e.gastos.filter((g) => iso(g.data) && num(g.valor) !== null);
+  for (const g of e.gastos) g.valor = num(g.valor);
+  e.remedios = e.remedios.filter((r) => typeof r.nome === 'string' && iso(r.inicio));
+  for (const r of e.remedios) {
+    if (r.fim && !iso(r.fim)) r.fim = '';
+    r.horas = Array.isArray(r.horas) ? r.horas.filter((h) => typeof h === 'string' && /^\d{2}:\d{2}$/.test(h)) : [];
+    if (r.dadas && (typeof r.dadas !== 'object' || Array.isArray(r.dadas))) r.dadas = {};
+  }
+  // uma ração por pet: dois celulares que cadastraram a ração do mesmo pet ficam com a mais recente
+  const racaoPorPet = new Map();
+  for (const r of e.racoes) {
+    const ant = racaoPorPet.get(r.petId);
+    const quando = (x) => Math.max(x._m || 0, Date.parse(x.atualizado || '') || 0, x.criado || 0);
+    if (!ant || quando(r) >= quando(ant)) racaoPorPet.set(r.petId, r);
+  }
+  e.racoes = e.racoes.filter((r) => racaoPorPet.get(r.petId) === r);
+  for (const r of e.racoes) r.refeicoes = r.refeicoes.filter((x) => x && typeof x === 'object' && num(x.g) !== null).map((x) => ({ ...x, g: num(x.g), hora: typeof x.hora === 'string' && /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '' }));
   e.contatos = e.contatos.filter((c) => typeof c.nome === 'string');
   for (const c of e.contatos) { c.tipo = um(c.tipo, ['veterinario', 'emergencia', 'clinica', 'petshop', 'banho', 'hotel', 'cuidador', 'outro'], 'outro'); c.tel = txt(c.tel, 30); c.obs = txt(c.obs); }
   e.lugares = e.lugares.filter((l) => typeof l.nome === 'string');
@@ -115,11 +154,16 @@ function carregar() {
   } catch (e) {
     console.warn('Falha ao ler dados salvos', e);
     // Não deixa o próximo salvar apagar os dados ilegíveis: guarda uma cópia antes
-    if (bruto) { try { localStorage.setItem(CHAVE + '-copia-' + Date.now(), bruto); } catch (err) { /* sem espaço: segue */ } }
+    if (bruto) {
+      const chaveCopia = CHAVE + '-copia-' + Date.now();
+      try { localStorage.setItem(chaveCopia, bruto); } catch (err) { /* sem espaço: segue */ }
+      dadosDanificados = { chave: chaveCopia, bruto };
+    }
     return estadoVazio();
   }
 }
 
+let dadosDanificados = null; // { chave, bruto }: dados salvos que não puderam ser lidos (avisa e oferece baixar)
 let estado = carregar();
 
 // Limite do navegador para o app: cerca de 5 MB. Avisa antes de chegar lá.
@@ -131,8 +175,8 @@ function salvar() {
     if (typeof carimbarMudancas === 'function') carimbarMudancas();
     json = JSON.stringify(estado);
     localStorage.setItem(CHAVE, json);
-    if (av) { av.dataset.cheio = ''; av.hidden = json.length < LIMITE_AVISO; } // salvou: some o aviso de erro anterior
-    if (av && json.length >= LIMITE_AVISO) {
+    if (av && !dadosDanificados) { av.dataset.cheio = ''; av.hidden = json.length < LIMITE_AVISO; } // salvou: some o aviso de erro anterior
+    if (av && !dadosDanificados && json.length >= LIMITE_AVISO) {
       av.textContent = `Os dados do app estão perto do limite deste navegador (${(json.length / 1e6).toFixed(1).replace('.', ',')} MB de ~5 MB). Faça um backup (Configurações) para não correr risco.`;
     }
     if (typeof aposSalvar === 'function') aposSalvar();
@@ -144,6 +188,23 @@ function salvar() {
       ? 'O espaço deste navegador para o app acabou e a última mudança NÃO foi salva. Faça um backup agora (Configurações) e apague fotos ou registros antigos que não precisa mais.'
       : 'Não foi possível salvar neste navegador (modo anônimo ou armazenamento bloqueado). Os dados serão perdidos ao fechar.';
     av.hidden = false;
+  }
+}
+
+// Dados salvos ilegíveis: avisa e oferece baixar a cópia (para recuperar com um backup ou com ajuda)
+if (dadosDanificados) {
+  const av = document.getElementById('aviso-armazenamento');
+  if (av) {
+    av.innerHTML = 'Os dados salvos neste aparelho estavam danificados e não puderam ser abertos. Uma cópia foi guardada. '
+      + '<button type="button" class="btn pequeno" id="btn-baixar-danificados">Baixar a cópia</button> Se tiver um backup, importe em Configurações.';
+    av.hidden = false;
+    av.dataset.cheio = '1'; // não some no próximo salvar
+    av.querySelector('#btn-baixar-danificados').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([dadosDanificados.bruto], { type: 'application/json' }));
+      a.download = 'diario-do-pet-dados-danificados.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
   }
 }
 
@@ -390,7 +451,7 @@ function removerPet(id, btn) {
     for (const x of seguidores.slice(1)) x.sacoDe = novoDono.id;
   }
   estado.pets = estado.pets.filter((x) => x.id !== id);
-  for (const k of ['pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'cirurgias', 'passeios', 'cronicos', 'exames']) estado[k] = estado[k].filter((r) => r.petId !== id);
+  for (const k of ['pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'mudancasRacao', 'cirurgias', 'passeios', 'cronicos', 'exames']) estado[k] = estado[k].filter((r) => r.petId !== id);
   const eraAtual = estado.petAtual === id;
   if (eraAtual) estado.petAtual = estado.pets[0]?.id || null;
   salvar();
@@ -482,7 +543,7 @@ $('#pet-atual').addEventListener('change', (ev) => {
 function pesosDoPet() {
   return estado.pesos
     .filter((r) => r.petId === estado.petAtual)
-    .sort((a, b) => (a.data === b.data ? a.criado - b.criado : a.data < b.data ? -1 : 1));
+    .sort((a, b) => (a.data === b.data ? (a.criado || 0) - (b.criado || 0) : a.data < b.data ? -1 : 1));
 }
 
 $('#form-peso').addEventListener('submit', (ev) => {
@@ -495,7 +556,7 @@ $('#form-peso').addEventListener('submit', (ev) => {
   if (!petAtual()) msg = 'Cadastre um pet primeiro.';
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) msg = 'Informe a data.';
   else if (data > hojeISO()) msg = 'A data não pode estar no futuro.';
-  else if (!(kg >= 0.3 && kg <= 120)) msg = 'Informe um peso válido em kg (ex.: 6,2).';
+  else if (!(kg >= 0.05 && kg <= 150)) msg = 'Informe um peso válido em kg (ex.: 6,2; filhote recém-nascido: 0,1).';
   if (msg) { erro.textContent = msg; erro.hidden = false; return; }
   erro.hidden = true;
   estado.pesos.push({ id: novoId(), petId: estado.petAtual, data, kg: Math.round(kg * 100) / 100, obs, criado: Date.now() });

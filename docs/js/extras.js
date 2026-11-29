@@ -114,7 +114,7 @@ $('#sup-data').max = hojeISO();
 $('#form-suprimento').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const tipo = $('#sup-tipo').value, qtd = lerDecimal($('#sup-qtd').value), data = $('#sup-data').value, erro = $('#sup-erro');
-  const preco = $('#sup-preco').value.trim() ? lerDecimal($('#sup-preco').value) : 0;
+  const preco = $('#sup-preco').value.trim() ? lerValor($('#sup-preco').value) : 0; // reais: "1.500" = mil e quinhentos
   const petIds = [...$('#sup-pets').querySelectorAll('input:checked')].map((i) => i.value);
   let msg = '';
   if (!SUPRIMENTOS[tipo]) msg = 'Escolha o tipo.';
@@ -519,7 +519,7 @@ const TRIAGEM = {
     ['Quantas vezes vomitou nas últimas 24 horas?', [['1 ou 2', 'obs'], ['3 ou mais', 'hoje']]],
     ['Consegue beber água sem vomitar?', [['Sim', 'obs'], ['Não', 'hoje']]],
     ['Tem sangue (vermelho ou parecendo borra de café)?', [['Não', 'obs'], ['Sim', 'hoje']]],
-    ['Pode ter engolido algo (brinquedo, osso, pano, meia, linha)?', [['Não', 'obs'], ['Sim', p.especie === 'gato' ? 'hoje' : 'hoje']]],
+    ['Pode ter engolido algo (brinquedo, osso, pano, meia, linha)?', [['Não', 'obs'], ['Sim', 'hoje']]],
     ['Está com energia normal?', [['Sim', 'obs'], ['Mais parado que o normal', 'breve'], ['Muito abatido', 'hoje']]],
   ], observar: 'Deixe água fresca à vontade, em pouca quantidade de cada vez. Na próxima refeição, ofereça uma porção menor. Não dê remédio de gente. Vá ao veterinário se vomitar de novo várias vezes, parar de beber água ou ficar abatido.' },
   diarreia: { nome: 'Diarreia', sintoma: 'diarreia', perguntas: () => [
@@ -578,7 +578,7 @@ function nivelMax(a, b) { return NIVEIS_TRIAGEM.indexOf(a) >= NIVEIS_TRIAGEM.ind
 function contatosUrgencia() {
   const cs = estado.contatos.filter((c) => c.tipo === 'emergencia' || c.tipo === 'veterinario' || c.tipo === 'clinica').sort((a, b) => (a.tipo === 'emergencia' ? -1 : 0) - (b.tipo === 'emergencia' ? -1 : 0));
   const ls = estado.lugares ? estado.lugares.filter((l) => l.tipo === 'emergencia' || l.tipo === 'veterinario') : [];
-  return (cs.length || ls.length) ? `<div class="contatos-triagem">${cs.slice(0, 3).map((c) => { const n = numeroIntl(c.tel); return n.length >= 8 ? `<a class="btn primario" href="tel:+${n}">${ic('celular')}Ligar: ${esc(c.nome)}</a>` : ''; }).join('')}
+  return (cs.length || ls.length) ? `<div class="contatos-triagem">${cs.slice(0, 3).map((c) => { const lig = numeroLigar(c.tel); return lig.replace("+", "").length >= 8 ? `<a class="btn primario" href="tel:${lig}">${ic('celular')}Ligar: ${esc(c.nome)}</a>` : ''; }).join('')}
     ${ls.slice(0, 2).map((l) => `<a class="btn" href="${esc(linkMapa(l))}" target="_blank" rel="noopener">${ic('alvo')}Mapa: ${esc(l.nome)}</a>`).join('')}</div>`
     : '<p class="nota">Dica: cadastre o veterinário e uma emergência 24 h em Contatos (Início) para ligar daqui com um toque.</p>';
 }
@@ -749,6 +749,7 @@ function perigoRemedio(nome, p) { const t = normalizar(nome); return t ? PERIGOS
 // mg por dose a partir do texto ("1/2 comprimido de 5 mg", "2,5 mg", "1 comp 50mg")
 function mgDaDose(txt) {
   const t = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim();
+  if (/mg\s*\/\s*(kg|ml)/.test(t)) return null; // "10 mg/kg" ou "50 mg/ml" não dizem a quantidade da dose
   const mg = /(\d+(?:\.\d+)?)\s*mg\b/.exec(t);
   if (!mg) return null;
   let mult = 1;
@@ -843,7 +844,9 @@ function montarRetrospectiva(p, ano) {
   const anos = anosComDados(p);
   const tabela = (cab, linhas) => (linhas.length ? `<table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="vazio-rel">Nenhum registro no ano.</p>');
   const fato = (v, rot) => `<div><dd><span class="num">${v}</span></dd><dt>${rot}</dt></div>`;
-  const niver = p.nascimento && !p.nascAprox && Number(ano) > Number(p.nascimento.slice(0, 4)) ? `${esc(p.nome)} completou ${plural(Number(ano) - Number(p.nascimento.slice(0, 4)), 'ano', 'anos')} em ${fmtData(ano + p.nascimento.slice(4))}.` : '';
+  // aniversário no ano (29/02 vira 28/02 em ano que não é bissexto); "completa" se ainda não chegou
+  const diaNiver = p.nascimento ? ano + (p.nascimento.slice(4) === '-02-29' && new Date(Number(ano), 1, 29).getMonth() !== 1 ? '-02-28' : p.nascimento.slice(4)) : '';
+  const niver = p.nascimento && !p.nascAprox && Number(ano) > Number(p.nascimento.slice(0, 4)) ? `${esc(p.nome)} ${diaNiver > hojeISO() ? 'completa' : 'completou'} ${plural(Number(ano) - Number(p.nascimento.slice(0, 4)), 'ano', 'anos')} em ${fmtData(diaNiver)}.` : '';
   const destaques = [
     niver,
     melhorPasseio.v ? `Mês com mais passeios: ${melhorPasseio.rot} (${fmtInt(melhorPasseio.v)} min).` : '',

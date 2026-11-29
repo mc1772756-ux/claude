@@ -39,7 +39,7 @@ function calcularCorDaFoto(p) {
       const cv = document.createElement('canvas'); cv.width = 40; cv.height = 40;
       const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, 40, 40);
       const d = cx.getImageData(0, 0, 40, 40).data;
-      const bins = new Array(24).fill(0), somaS = new Array(24).fill(0);
+      const bins = new Array(24).fill(0), cont = new Array(24).fill(0);
       for (let i = 0; i < d.length; i += 4) {
         const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
         const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
@@ -49,12 +49,12 @@ function calcularCorDaFoto(p) {
         let h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
         h = (h * 60 + 360) % 360;
         const bi = Math.floor(h / 15);
-        bins[bi] += sat; somaS[bi] += sat;
+        bins[bi] += sat; cont[bi]++;
       }
       const melhor = bins.indexOf(Math.max(...bins));
       const total = bins.reduce((a, b) => a + b, 0);
       // poucos pixels coloridos (pet preto, branco ou cinza): sem cor da foto
-      corFotoCache.set(k, total > 40 ? [melhor * 15 + 7, Math.max(35, Math.min(80, Math.round((somaS[melhor] / (bins[melhor] || 1)) * 100)))] : false);
+      corFotoCache.set(k, total > 40 ? [melhor * 15 + 7, Math.max(35, Math.min(80, Math.round((bins[melhor] / (cont[melhor] || 1)) * 100)))] : false);
     } catch (e) { corFotoCache.set(k, false); }
     aplicarCorPet();
   };
@@ -503,17 +503,24 @@ function numeroIntl(tel) {
   else if (d.length === 10 || d.length === 11) d = '55' + d;
   return d;
 }
+// Números especiais (0800, 0300, 4004...) e sem DDD: liga como estão, sem +55
+function numeroLigar(tel) {
+  const d = String(tel || '').replace(/\D/g, '');
+  if (/^0[3589]00/.test(d) || d.length < 10) return d;
+  return '+' + numeroIntl(d);
+}
+const temZap = (tel) => { const d = String(tel || '').replace(/\D/g, ''); return !/^0[3589]00/.test(d) && d.length >= 10 && numeroIntl(d).length >= 12; };
 function renderContatos() {
   const ordem = Object.keys(TIPOS_CONTATO);
   const lista = [...estado.contatos].sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo) || String(a.nome).localeCompare(String(b.nome)));
   $('#lista-contatos').innerHTML = lista.length ? lista.map((c) => {
     const [tn, ti] = TIPOS_CONTATO[c.tipo] || TIPOS_CONTATO.outro;
-    const n = numeroIntl(c.tel);
+    const n = numeroIntl(c.tel), lig = numeroLigar(c.tel);
     return `<li><span class="ic-lista${c.tipo === 'emergencia' ? ' alerta-ic' : ''}">${ic(ti)}</span>
       <div class="info"><div class="principal">${esc(c.nome || tn)}</div><div class="secundario">${esc(tn)}${c.tel ? ' · ' + esc(c.tel) : ''}${c.obs ? ' · ' + esc(c.obs) : ''}</div></div>
       <div class="acoes-contato">
-        ${n.length >= 8 ? `<a class="btn pequeno" href="tel:+${n}">${ic('celular')}Ligar</a>` : ''}
-        ${n.length >= 10 && c.zap !== false ? `<a class="btn pequeno zap" href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${lig.replace('+', '').length >= 8 ? `<a class="btn pequeno" href="tel:${lig}">${ic('celular')}Ligar</a>` : ''}
+        ${temZap(c.tel) && c.zap !== false ? `<a class="btn pequeno zap" href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         <button type="button" class="btn pequeno" data-editar-contato="${c.id}">Editar</button>
         <button type="button" class="btn pequeno perigo" data-remover-contato="${c.id}">Excluir</button>
       </div></li>`;

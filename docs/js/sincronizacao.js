@@ -180,7 +180,9 @@ const Cofre = {
       iter, sal: paraB64(sal), iv: paraB64(iv), dados: paraB64(dados), exportadoEm: obj.exportadoEm };
   },
   async decifrar(b, senha) {
-    const k = await Cofre.chave(senha, deB64(b.sal), b.iter || 310000);
+    const iter = Number(b.iter) || 310000;
+    if (!(iter >= 1000 && iter <= 2000000)) throw new Error('iteracoes'); // arquivo adulterado não trava o celular
+    const k = await Cofre.chave(senha, deB64(b.sal), iter);
     let bytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(b.iv) }, k, deB64(b.dados)));
     if (b.compressao === 'deflate') bytes = await descomprimir(bytes);
     return JSON.parse(new TextDecoder().decode(bytes));
@@ -591,7 +593,10 @@ async function tratarMsg(m) {
     syncInstrucao(`Dados juntados ✓ ${resumoJuncao(Sync.stats)}${faltam.length ? `<br>Recebendo ${plural(faltam.length, 'foto', 'fotos')}…` : ''}`);
     await enviarMsg({ t: 'pedir-fotos', ids: faltam });
   } else if (m.t === 'pedir-fotos') {
+    // só envia fotos que podem sair do aparelho (sintomas e consultas), mesmo que o outro peça outras
+    const permitidas = new Set(idsDeFotos());
     for (const id of (m.ids || []).slice(0, 2000)) {
+      if (!permitidas.has(id)) continue;
       let url = cacheFotos.get(id);
       if (!url) { try { url = await FotosDB.ler(id); } catch (e) { url = null; } }
       if (url) { await enviarMsg({ t: 'foto', id, url }); Sync.fotosEnviadas++; }

@@ -96,7 +96,7 @@ let eccEscolhido = 5;
 function ultimaAvaliacao(petId = estado.petAtual) {
   return estado.ecc
     .filter((r) => r.petId === petId)
-    .sort((a, b) => b.data.localeCompare(a.data) || b.criado - a.criado)[0] || null;
+    .sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0))[0] || null;
 }
 
 function renderEscala() {
@@ -133,7 +133,7 @@ function lerFormEcc() {
   const peso = lerNumero($('#ecc-peso').value);
   const kcalTxt = $('#ecc-kcal').value.trim();
   const kcalKg = kcalTxt ? lerKcal(kcalTxt) : null;
-  if (!(peso >= 0.3 && peso <= 120)) return { erro: 'Informe o peso atual em kg (ex.: 6,2).' };
+  if (!(peso >= 0.05 && peso <= 150)) return { erro: 'Informe o peso atual em kg (ex.: 6,2).' };
   if (kcalTxt && !(kcalKg >= 500 && kcalKg <= 6000)) {
     return { erro: kcalKg >= 50 && kcalKg < 600
       ? `${kcalTxt} parece estar em kcal por 100 g. Multiplique por 10 (ex.: ${Math.round(kcalKg * 10)}).`
@@ -270,7 +270,7 @@ $('#ecc-resultado').addEventListener('click', (ev) => {
     const porRef = Math.round(r.gMeta / horas.length);
     const refeicoes = horas.map((hora) => ({ hora, g: porRef }));
     if (atual) Object.assign(atual, { refeicoes, atualizado: hojeISO() });
-    else estado.racoes.push({ petId: estado.petAtual, marca: '', refeicoes, atualizado: hojeISO() });
+    else estado.racoes.push({ id: 'rac-' + estado.petAtual, petId: estado.petAtual, marca: '', refeicoes, atualizado: hojeISO(), criado: Date.now() });
     salvar();
     preencherFormRacao();
     renderTudo();
@@ -288,12 +288,12 @@ $('#lista-ecc').addEventListener('click', (ev) => {
 
 function renderListaEcc() {
   const regs = estado.ecc.filter((r) => r.petId === estado.petAtual)
-    .sort((a, b) => b.data.localeCompare(a.data) || b.criado - a.criado);
+    .sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
   $('#lista-ecc').innerHTML = regs.length ? regs.map((r) => `
     <li>
       <div class="info">
         <div class="principal">ECC ${r.escore} — ${ECC_DESC[r.escore][0]}</div>
-        <div class="secundario">${fmtData(r.data)} · ${fmtKg(r.peso)}${r.pesoIdeal ? ' · ideal ' + fmtKg(r.pesoIdeal) : ''} · ${fmtInt(r.kcalMeta)} kcal/dia${r.gMeta ? ' · ' + r.gMeta + ' g/dia' : ''}</div>
+        <div class="secundario">${fmtData(r.data)} · ${fmtKg(r.peso)}${r.pesoIdeal ? ' · ideal ' + fmtKg(r.pesoIdeal) : ''} · ${fmtInt(r.kcalMeta)} kcal/dia${r.gMeta ? ' · ' + fmtInt(r.gMeta) + ' g/dia' : ''}</div>
       </div>
       <button type="button" class="btn pequeno perigo" data-remover-ecc="${r.id}">Excluir</button>
     </li>`).join('') : '<li class="vazio">Nenhuma avaliação salva. Escolha o escore e toque em "Salvar avaliação".</li>';

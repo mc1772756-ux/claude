@@ -7,13 +7,21 @@ const TIPOS = {
 };
 const AVISO_DIAS = 15; // avisa quando faltarem 15 dias ou menos
 
-const chaveDose = (r) => r.tipo + '|' + r.nome.trim().toLowerCase();
+// Qual registro "vale" (o mais recente de cada chave). Vermífugo e antipulgas: o produto novo substitui o
+// anterior mesmo sendo de outra marca (Drontal → Milbemax). Vacina: agrupa pelo tipo do plano
+// ("V10" e "V10 Vanguard Plus" são a mesma múltipla); nome desconhecido fica pelo próprio nome.
+function chaveDose(r) {
+  if (r.tipo !== 'vacina') return r.tipo;
+  const esp = estado.pets.find((p) => p.id === r.petId)?.especie || 'cao';
+  const v = (VACINAS_PLANO[esp] || []).find((x) => x.re.test(r.nome));
+  return 'vacina|' + (v ? v.id : String(r.nome).trim().toLowerCase());
+}
 
 // Mais recente primeiro
 function saudeDoPet(petId = estado.petAtual) {
   return estado.saude
     .filter((r) => r.petId === petId)
-    .sort((a, b) => (a.data === b.data ? b.criado - a.criado : a.data < b.data ? 1 : -1));
+    .sort((a, b) => (a.data === b.data ? (b.criado || 0) - (a.criado || 0) : a.data < b.data ? 1 : -1));
 }
 
 // Só o registro mais recente de cada vacina/produto vale para avisos;
@@ -271,7 +279,7 @@ const RE_RISCO_PARVO = /rottweiler|dobermann?|pit ?bull|staff|pastor alem|labrad
 
 function dosesDaVacina(v, petId) {
   return estado.saude.filter((r) => r.petId === petId && r.tipo === 'vacina' && v.re.test(r.nome))
-    .sort((a, b) => a.data.localeCompare(b.data) || a.criado - b.criado);
+    .sort((a, b) => a.data.localeCompare(b.data) || (a.criado || 0) - (b.criado || 0));
 }
 
 // Calcula a próxima dose. regs: registros dessa vacina em ordem de data. Devolve

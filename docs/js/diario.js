@@ -88,7 +88,7 @@ function renderGastos() {
   $('#gastos-escopo-pet').textContent = p.nome;
   const todos = escopoGastos === 'todos';
   const regs = estado.gastos.filter((g) => todos || g.petId === p.id)
-    .sort((a, b) => b.data.localeCompare(a.data) || b.criado - a.criado);
+    .sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
   const mesAtual = mesDe(hojeISO());
   const meses = [];
   for (let i = 5; i >= 0; i--) { const d = dataLocal(hojeISO()); d.setDate(1); d.setMonth(d.getMonth() - i); meses.push(mesDe(paraISO(d))); }
@@ -129,7 +129,7 @@ function renderGastos() {
     : vazioIlustrado('moedas', 'Nenhum gasto ainda. Consultas com valor e sacos de ração com preço entram sozinhos.', 'Adicionar gasto', 'diario|gastos|#gasto-valor');
 
   const item = (g) => {
-    const auto = g.origem ? (g.origem.tipo === 'consulta' ? 'veio de Consultas' : 'veio do estoque de ração') : '';
+    const auto = g.origem ? (g.origem.tipo === 'consulta' ? 'veio de Consultas' : g.origem.tipo === 'sup' ? 'veio de Areia e tapete' : 'veio do estoque de ração') : '';
     return `
       <li>
         <span class="ic-lista">${ic(CAT_IC[g.categoria] || 'caixa')}</span>
@@ -176,7 +176,7 @@ const INTENSIDADES = { leve: 'leve', moderada: 'moderada', forte: 'forte' };
 
 function sintomasDoPet(petId = estado.petAtual) {
   return estado.sintomas.filter((s) => s.petId === petId)
-    .sort((a, b) => (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || '')) || b.criado - a.criado);
+    .sort((a, b) => (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || '')) || (b.criado || 0) - (a.criado || 0));
 }
 // Texto de urgência ajustado ao pet (espécie e sexo)
 function urgenteSintoma(tipo, p) {
@@ -342,7 +342,7 @@ function renderSintomas() {
         <span class="ic-lista">${ic(t.ic)}</span>
         <div class="info">
           <div class="principal">${esc(nomeSintoma(s))} <span class="delta">${INTENSIDADES[s.intensidade] || ''}</span></div>
-          <div class="secundario">${fmtData(s.data)}${s.hora ? ' às ' + s.hora : ''}${s.obs ? ' · ' + esc(s.obs) : ''}</div>
+          <div class="secundario">${fmtData(s.data)}${s.hora ? ' às ' + esc(s.hora) : ''}${s.obs ? ' · ' + esc(s.obs) : ''}</div>
           <div class="acoes">
             <button type="button" class="btn pequeno" data-editar-sintoma="${s.id}">Editar</button>
             <button type="button" class="btn pequeno perigo" data-remover-sintoma="${s.id}">Excluir</button>
@@ -369,7 +369,7 @@ const TIPOS_CONSULTA = {
   emergencia: { nome: 'Emergência', ic: 'urgente', categoria: 'veterinario' },
 };
 function consultasDoPet(petId = estado.petAtual) {
-  return estado.consultas.filter((c) => c.petId === petId).sort((a, b) => b.data.localeCompare(a.data) || b.criado - a.criado);
+  return estado.consultas.filter((c) => c.petId === petId).sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
 }
 // Retorno ainda pendente: nenhuma outra consulta registrada perto ou depois da data marcada
 function retornoPendente(c) {

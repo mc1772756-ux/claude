@@ -183,8 +183,8 @@ $('#btn-notif-teste').addEventListener('click', () => {
 
 // O service worker não lê o localStorage: deixamos um resumo dos lembretes no Cache Storage
 // Tipos de lembrete que o app mostra como "atrasado" depois que a data passa
-// (vacina/vermífugo/antipulgas, plano de vacinas, retorno e validade da ração)
-const PODE_ATRASAR = /^(sau-|plano-|ret-|rac-val)/;
+// (vacina/vermífugo/antipulgas, plano de vacinas, retorno, validade da ração e pontos/retorno de cirurgia)
+const PODE_ATRASAR = /^(sau-|plano-|ret-|rac-val|cir-(pontos|ret)-)/;
 function dadosParaAvisos() {
   const pr = prefsNotif();
   return pendencias(estado.pets.map((p) => p.id), 45)
