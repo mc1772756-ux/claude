@@ -336,7 +336,7 @@ function extrairExame(texto, p) {
   const md = /(?:coleta|colhido|data)\D{0,20}(\d{2})[/.-](\d{2})[/.-](\d{2,4})/i.exec(semAcento(texto));
   if (md) { const a = md[3].length === 2 ? '20' + md[3] : md[3]; const iso = `${a}-${md[2]}-${md[1]}`; if (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(iso) && somarDias(iso, 0) === iso && iso <= hojeISO() && iso > '2000') data = iso; }
   for (const bruta of texto.split(/\n/)) {
-    const l = semPontilhado(semAcento(bruta)).replace(/\S+/g, consertaNumero).toLowerCase().replace(/[;=_]+/g, ' ').replace(/(\d):(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim();
+    const l = semPontilhado(semAcento(bruta)).replace(/\S+/g, consertaNumero).toLowerCase().replace(/[;=_]+/g, ' ').replace(/\/\s*mm\s*[3³]\b/g, '/mm').replace(/(\d):(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim();
     if (l.length < 4) continue;
     const a = ANALITOS.find((x) => x.re.test(l));
     if (!a || vistos.has(a.k)) continue;
@@ -353,12 +353,14 @@ function extrairExame(texto, p) {
     const comUnidade = candidatos.find((n) => UNID_EXAME.test(resto.slice(n.i + n.t.length)));
     let valor = (comUnidade || candidatos[0]).v;
     if (comUnidade) candidatos = candidatos.slice(candidatos.indexOf(comUnidade));
-    if (a.escala === 1e3 && candidatos.length >= 2 && /%/.test(resto.slice(candidatos[0].i, candidatos[1].i + 1))) valor = candidatos[1].v; // pula o %
+    // leucograma: 1º número é o % do diferencial, 2º é o absoluto (/mm³), que é o que se compara com a faixa
+    const absoluto = a.escala === 1e3 && candidatos.length >= 2;
+    if (absoluto) valor = candidatos[1].v;
     if (!Number.isFinite(valor)) continue;
     // unidades: /mm³ (12.500) → mil/µL (12,5); hemácias em /mm³ (6.850.000) → milhões/µL
     const geral = a[p.especie] || a.cao;
     const ajusta = (v) => (a.escala && v > geral[1] * 50 ? v / a.escala : v);
-    valor = ajusta(valor);
+    valor = absoluto ? valor / a.escala : ajusta(valor); // coluna absoluta vem sempre em /mm³
     if (ref) ref = ref.map(ajusta);
     if (ref && !(ref[0] < ref[1] && ref[1] < geral[1] * 20 && ref[0] >= 0)) ref = null; // faixa lida estranha: usa a geral
     // vírgula que sumiu ("2,4" lido como "24"): muito acima da referência e plausível dividido por 10
