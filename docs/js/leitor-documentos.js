@@ -292,6 +292,8 @@ $('#receita-resultado').addEventListener('click', (ev) => {
 // Fontes: Merck Veterinary Manual (tabelas de referência) e faixas comuns de laboratórios veterinários brasileiros.
 const ANALITOS = [
   { k: 'hemacias', n: 'Hemácias', re: /^(hemacias|eritrocitos|globulos vermelhos|rbc)\b/, un: 'milhões/µL', cao: [5.5, 8.5], gato: [5, 10], escala: 1e6 },
+  { k: 'hcm', n: 'HCM', re: /^(hcm|h\.?c\.?m|hemoglobina corpuscular media)\b/, un: 'pg' },
+  { k: 'rdw', n: 'RDW', re: /^(rdw|r\.?d\.?w)\b/, un: '%' },
   { k: 'hemoglobina', n: 'Hemoglobina', re: /^(hemoglobina|hgb|hb)\b/, un: 'g/dL', cao: [12, 18], gato: [8, 15] },
   { k: 'hematocrito', n: 'Hematócrito', re: /^(hematocrito|volume globular|vg|ht|hct)\b/, un: '%', cao: [37, 55], gato: [24, 45] },
   { k: 'vcm', n: 'VCM', re: /^(vcm|v\.?c\.?m|mcv|volume corpuscular medio)\b/, un: 'fL', cao: [60, 77], gato: [39, 55] },
@@ -302,6 +304,12 @@ const ANALITOS = [
   { k: 'eosinofilos', n: 'Eosinófilos', re: /^eosinofilos\b/, un: 'mil/µL', cao: [0.1, 1.25], gato: [0, 1.5], escala: 1e3 },
   { k: 'monocitos', n: 'Monócitos', re: /^monocitos\b/, un: 'mil/µL', cao: [0.15, 1.35], gato: [0, 0.85], escala: 1e3 },
   { k: 'plaquetas', n: 'Plaquetas', re: /^(plaquetas|plt)\b/, un: 'mil/µL', cao: [200, 500], gato: [300, 800], escala: 1e3 },
+  { k: 'bastonetes', n: 'Bastonetes', re: /^bastonetes\b/, un: 'mil/µL', escala: 1e3 },
+  { k: 'basofilos', n: 'Basófilos', re: /^basofilos\b/, un: 'mil/µL', escala: 1e3 },
+  { k: 'amilase', n: 'Amilase', re: /^amilase\b/, un: 'U/L' },
+  { k: 'lipase', n: 'Lipase', re: /^lipase\b/, un: 'U/L' },
+  { k: 'ck', n: 'CK (creatinoquinase)', re: /^(ck|cpk|creatinoquinase|creatina ?quinase)\b/, un: 'U/L' },
+  { k: 'ferro', n: 'Ferro', re: /^ferro\b/, un: 'µg/dL' },
   { k: 'ureia', n: 'Ureia', re: /^(ureia|bun)\b/, un: 'mg/dL', cao: [21, 60], gato: [42, 65] },
   { k: 'creatinina', n: 'Creatinina', re: /^(creatinina|crea)\b/, un: 'mg/dL', cao: [0.5, 1.5], gato: [0.8, 1.8] },
   { k: 'sdma', n: 'SDMA', re: /^sdma\b/, un: 'µg/dL', cao: [0, 14], gato: [0, 14] },
@@ -338,7 +346,7 @@ function extrairExame(texto, p) {
   let anunciado = null; // layout "TGO ( AST )" numa linha e "Resultado ...: 47 U/L" na seguinte
   for (const bruta of texto.split(/\n/)) {
     const l = semPontilhado(semAcento(bruta)).replace(/\S+/g, consertaNumero).toLowerCase().replace(/[;=_]+/g, ' ').replace(/\/\s*mm\s*[3³]\b/g, '/mm').replace(/(\d):(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim();
-    if (l.length < 4) continue;
+    if (l.length < 2) continue;
     let a = ANALITOS.find((x) => x.re.test(l));
     if (!a && anunciado && /^resultado\b/.test(l)) { a = anunciado; anunciado = null; }
     if (a && !/\d/.test(l)) { anunciado = a; continue; } // só o nome do exame, o valor vem na linha de baixo
@@ -361,11 +369,12 @@ function extrairExame(texto, p) {
     if (absoluto) valor = candidatos[1].v;
     if (!Number.isFinite(valor)) continue;
     // unidades: /mm³ (12.500) → mil/µL (12,5); hemácias em /mm³ (6.850.000) → milhões/µL
-    const geral = a[p.especie] || a.cao;
-    const ajusta = (v) => (a.escala && v > geral[1] * 50 ? v / a.escala : v);
+    const geral = a[p.especie] || a.cao || null; // sem faixa geral: só com a do laboratório
+    const ajusta = (v) => (a.escala && (!geral || v > geral[1] * 50) ? v / a.escala : v);
     valor = absoluto ? valor / a.escala : ajusta(valor); // coluna absoluta vem sempre em /mm³
     if (ref) ref = ref.map(ajusta);
-    if (ref && !(ref[0] < ref[1] && ref[1] < geral[1] * 20 && ref[0] >= 0)) ref = null; // faixa lida estranha: usa a geral
+    if (ref && !(ref[0] < ref[1] && (!geral || ref[1] < geral[1] * 20) && ref[0] >= 0)) ref = null;
+    if (!ref && !geral) continue; // faixa lida estranha: usa a geral
     // vírgula que sumiu ("2,4" lido como "24"): muito acima da referência e plausível dividido por 10
     const base = ref || geral;
     let conferir = false;
