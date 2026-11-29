@@ -304,6 +304,7 @@
         <ul class="lista proximos" id="lista-proximos"></ul>
         <button type="button" class="btn" id="btn-ver-agenda" style="width:100%;margin-top:8px">Ver calendário completo</button>
         <button type="button" class="btn" id="btn-relatorio" style="width:100%;margin-top:8px"><i data-ic="diario"></i>Relatório para o veterinário</button>
+        <button type="button" class="btn" id="btn-retrospectiva" style="width:100%;margin-top:8px"><i data-ic="bolo"></i>Retrospectiva do ano</button>
       </div>
       <div class="cartao" id="cartao-contatos">
         <div class="cab-gastos">
@@ -343,6 +344,36 @@
           </div>
         </form>
         <p class="nota">Os contatos valem para todos os pets e entram no backup e na sincronização.</p>
+      </div>
+      <div class="cartao" id="cartao-lugares">
+        <div class="cab-gastos">
+          <h2><i data-ic="alvo"></i>Lugares</h2>
+          <button type="button" class="btn pequeno" id="btn-novo-lugar"><i data-ic="mais"></i>Adicionar</button>
+        </div>
+        <ul class="lista" id="lista-lugares"></ul>
+        <form id="form-lugar" novalidate hidden>
+          <input type="hidden" id="lugar-id">
+          <h3 id="form-lugar-titulo">Novo lugar</h3>
+          <div class="linha">
+            <label>Tipo<select id="lugar-tipo"></select></label>
+            <label>Nome<input type="text" id="lugar-nome" maxlength="60" placeholder="ex.: Parque da Cidade"></label>
+          </div>
+          <label>Endereço (opcional)<input type="text" id="lugar-endereco" maxlength="120" placeholder="ex.: Rua das Flores, 100 — Centro"></label>
+          <div class="linha-botoes">
+            <button type="button" class="btn pequeno" id="btn-lugar-aqui"><i data-ic="alvo"></i>Usar onde estou agora</button>
+          </div>
+          <p class="dica-campo" id="lugar-coords-txt" hidden></p>
+          <label>Nota (opcional)<input type="text" id="lugar-nota" maxlength="120" placeholder="ex.: aceita cães soltos até 9h; tem sombra"></label>
+          <label>Nota de 1 a 5
+            <select id="lugar-estrelas"><option value="">Sem nota</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+          </label>
+          <p class="erro" id="lugar-erro" role="alert" hidden></p>
+          <div class="linha-botoes">
+            <button type="submit" class="btn primario">Salvar lugar</button>
+            <button type="button" class="btn" id="btn-cancelar-lugar">Cancelar</button>
+          </div>
+        </form>
+        <p class="nota">"Abrir no mapa" usa o app de mapas do celular. A localização só é lida quando você toca em "Usar onde estou agora".</p>
       </div>
       <div class="cartao" id="cartao-padroes" hidden>
         <h2><i data-ic="olho"></i>Padrões nos seus registros</h2>
@@ -649,6 +680,36 @@
         </form>
       </div>
 
+      <div class="cartao" id="cartao-custo-racao">
+        <h2><i data-ic="moedas"></i>Custo da ração</h2>
+        <div id="custo-racao"></div>
+      </div>
+
+      <div class="cartao" id="cartao-suprimentos">
+        <h2><i data-ic="caixa"></i>Areia e tapete higiênico</h2>
+        <div id="suprimentos-resumo"></div>
+        <details class="historico" id="det-suprimento">
+          <summary>Abri um pacote novo</summary>
+          <form id="form-suprimento" novalidate>
+            <div class="linha">
+              <label>O quê
+                <select id="sup-tipo"><option value="areia">Areia (kg)</option><option value="tapete">Tapete higiênico (unidades)</option></select>
+              </label>
+              <label><span id="sup-qtd-rot">Quantidade (kg)</span><input type="text" id="sup-qtd" inputmode="decimal" placeholder="ex.: 4"></label>
+            </div>
+            <div class="linha">
+              <label>Aberto em<input type="date" id="sup-data"></label>
+              <label>Preço pago (opcional)<input type="text" id="sup-preco" inputmode="decimal" placeholder="ex.: 39,90"></label>
+            </div>
+            <fieldset class="grupo"><legend>Quem usa</legend><div id="sup-pets" class="lote-pets"></div></fieldset>
+            <p class="erro" id="sup-erro" role="alert" hidden></p>
+            <button type="submit" class="btn primario">Salvar</button>
+          </form>
+        </details>
+        <button type="button" class="btn" id="btn-lista-compras" style="width:100%;margin-top:8px"><i data-ic="nota"></i>Lista de compras</button>
+        <div id="lista-compras" hidden></div>
+      </div>
+
       <div class="cartao">
         <h2>Configurar alimentador</h2>
         <form id="form-racao" novalidate>
@@ -844,6 +905,27 @@
           </details>
         </div>
 
+        <div class="cartao" id="cartao-cronica">
+          <h2><i data-ic="estetoscopio"></i>Doença crônica</h2>
+          <p class="intro">Acompanhe em casa o que o veterinário pediu para medir. Os gráficos ajudam na consulta.</p>
+          <div class="segmentos" role="group" aria-label="Condições acompanhadas" id="cron-condicoes"></div>
+          <div id="cron-conteudo"></div>
+        </div>
+
+        <div class="cartao" id="cartao-receita">
+          <h2><i data-ic="papel"></i>Ler receita do veterinário</h2>
+          <details class="ajuda" data-ajuda="receita"><summary><i data-ic="info"></i>Como funciona</summary>
+            <p>Fotografe a receita inteira, reta e com boa luz. O app lê no aparelho o nome dos remédios, a dose, de quantas em quantas horas e por quantos dias, e monta os horários. Confira tudo antes de salvar: letra de mão nem sempre é lida. A foto não fica guardada.</p>
+          </details>
+          <div class="linha-botoes" id="receita-botoes">
+            <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="receita-camera" accept="image/*" capture="environment"></label>
+            <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="receita-galeria" accept="image/*"></label>
+          </div>
+          <div class="fotos-emb" id="receita-fotos"></div>
+          <div class="leitura-status" id="receita-status" role="status" aria-live="polite" hidden></div>
+          <div id="receita-resultado" hidden></div>
+        </div>
+
         <div class="cartao">
           <h2><i data-ic="pilula"></i>Remédios em uso</h2>
           <ul class="lista" id="lista-remedios"></ul>
@@ -860,6 +942,7 @@
             <label>Remédio
               <input type="text" id="remedio-nome" maxlength="60" required placeholder="ex.: Apoquel">
             </label>
+            <div class="info-remedio" id="remedio-info" hidden></div>
             <div class="linha">
               <label>Dose
                 <input type="text" id="remedio-dose" maxlength="60" placeholder="ex.: 1 comprimido de 5,4 mg">
@@ -994,6 +1077,10 @@
 
       <!-- Sintomas -->
       <div id="diario-sintomas">
+        <div class="cartao triagem" id="cartao-triagem">
+          <h2><i data-ic="urgente"></i>É grave? Triagem rápida</h2>
+          <div id="triagem-conteudo"></div>
+        </div>
         <div class="cartao">
           <h2 id="form-sintoma-titulo">Registrar sintoma</h2>
           <form id="form-sintoma" novalidate>
@@ -1042,6 +1129,21 @@
 
       <!-- Consultas e exames -->
       <div id="diario-consultas" hidden>
+        <div class="cartao" id="cartao-exame">
+          <h2><i data-ic="gota"></i>Exames de sangue</h2>
+          <details class="ajuda" data-ajuda="exame"><summary><i data-ic="info"></i>Como funciona</summary>
+            <p>Fotografe o resultado impresso (uma página por vez). O app lê no aparelho os valores, compara com a referência do próprio laboratório (ou, se não achar, com uma referência geral para cães e gatos) e marca o que está alto ou baixo. Confira os números antes de salvar. A foto não fica guardada.</p>
+          </details>
+          <div class="linha-botoes" id="exame-botoes">
+            <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="exame-camera" accept="image/*" capture="environment"></label>
+            <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="exame-galeria" accept="image/*"></label>
+          </div>
+          <div class="fotos-emb" id="exame-fotos"></div>
+          <div class="leitura-status" id="exame-status" role="status" aria-live="polite" hidden></div>
+          <div id="exame-resultado" hidden></div>
+          <h3>Exames salvos</h3>
+          <ul class="lista" id="lista-exames"></ul>
+        </div>
         <div class="cartao">
           <h2 id="form-consulta-titulo">Registrar consulta ou exame</h2>
           <form id="form-consulta" novalidate>
@@ -1201,5 +1303,7 @@
   <script src="js/sincronizacao.js"></script>
   <script src="js/lembretes-padroes.js"></script>
   <script src="js/novidades.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/leitor-documentos.js"></script>
 
 </body></html>

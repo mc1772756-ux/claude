@@ -591,7 +591,7 @@ function preencherFormSaco() {
 function salvarSaco(p, kg, abertura, preco, novo, validade = '') {
   const id = novo || !p.saco?.id ? novoId() : p.saco.id;
   p.saco = { id, kg, abertura, preco: preco || null, validade: validade || '' };
-  sincronizarGasto({ tipo: 'saco', id }, p.id, preco ? { data: abertura, valor: preco, categoria: 'racao', descricao: `Saco de ração ${fmtNum(kg, kg % 1 ? 1 : 0)} kg` } : null);
+  sincronizarGasto({ tipo: 'saco', id }, p.id, preco ? { data: abertura, valor: preco, categoria: 'racao', descricao: `Saco de ração ${fmtNum(kg, kg % 1 ? 1 : 0)} kg`, marca: racaoDoPet(p.id)?.marca || '' } : null);
 }
 
 $('#form-saco').addEventListener('submit', (ev) => {

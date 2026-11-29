@@ -2,9 +2,9 @@
 /* ---------- Gastos ---------- */
 const CATEGORIAS = {
   racao: 'Ração', veterinario: 'Veterinário', exames: 'Exames', vacinas: 'Vacinas', remedios: 'Remédios',
-  higiene: 'Banho e tosa', petiscos: 'Petiscos e brinquedos', acessorios: 'Acessórios', outros: 'Outros',
+  higiene: 'Banho e tosa', petiscos: 'Petiscos e brinquedos', acessorios: 'Acessórios', casa: 'Areia e tapete', outros: 'Outros',
 };
-const CAT_IC = { racao: 'racao', veterinario: 'estetoscopio', exames: 'frasco', vacinas: 'vacina', remedios: 'pilula', higiene: 'banho', petiscos: 'osso', acessorios: 'etiqueta', outros: 'caixa' };
+const CAT_IC = { racao: 'racao', veterinario: 'estetoscopio', exames: 'frasco', vacinas: 'vacina', remedios: 'pilula', higiene: 'banho', petiscos: 'osso', acessorios: 'etiqueta', casa: 'caixa', outros: 'caixa' };
 // Mantém um gasto automático ligado a uma origem (consulta, saco de ração)
 function sincronizarGasto(origem, petId, dados) {
   const i = estado.gastos.findIndex((g) => g.origem && g.origem.tipo === origem.tipo && g.origem.id === origem.id);
@@ -694,7 +694,7 @@ function mostrarSubabaPeso(nome) {
   if (!petAtual()) return;
   if (subabaPeso === 'corpo') { preencherFormEcc(); renderListaEcc(); }
   if (subabaPeso === 'registro') desenharGrafico($('#grafico-peso'), pesosDoPet(), ultimaAvaliacao()?.pesoIdeal || null, faixaDoGrafico());
-  if (subabaPeso === 'racao') { renderRacao(); renderSaco(); }
+  if (subabaPeso === 'racao') { renderRacao(); renderSaco(); if (typeof renderExtras === 'function') { try { renderExtras('peso'); } catch (e) { console.warn('extras', e); } } }
   if (subabaPeso === 'alimentos') renderAlimentos();
 }
 $('#subabas-peso').addEventListener('click', (ev) => {

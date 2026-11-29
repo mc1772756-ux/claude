@@ -578,6 +578,7 @@ function avisosExtras(p) {
         html: `<strong>${t}</strong> — ${n < 0 ? `atrasado (era ${fmtData(d)})` : n === 0 ? 'hoje' : 'amanhã'}` });
     }
   }
+  if (typeof avisosExtras2 === 'function') { try { out.push(...avisosExtras2(p)); } catch (e) { console.warn('avisos extras 2', e); } }
   return out;
 }
 function eventosExtras(p, dentro, hoje) {
@@ -596,6 +597,7 @@ function eventosExtras(p, dentro, hoje) {
         google: k === 'rep' ? undefined : { uid: `cir-${k}-${c.id}`, titulo: `${p.nome}: ${t.toLowerCase()}`, detalhes: `${nome} em ${fmtData(c.data)}.\nRegistrado no Diário do Pet.`, data: d, alarmes: ['-PT15H', 'PT8H'] } });
     }
   }
+  if (typeof eventosExtras2 === 'function') { try { ev.push(...eventosExtras2(p, dentro, hoje)); } catch (e) { console.warn('eventos extras 2', e); } }
   return ev;
 }
 

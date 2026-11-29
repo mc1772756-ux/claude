@@ -520,6 +520,8 @@ function renderTudo() {
   else if (abaAtual === 'peso') { renderPeso(); renderEcc(); renderListaEcc(); renderRacao(); renderSaco(); renderAlimentos(); }
   else if (abaAtual === 'diario') renderDiario();
   else { renderSaude(); renderClinico(); renderRaca(); if (typeof renderCirurgias === 'function') { try { renderCirurgias(); } catch (e) { console.warn('cirurgias', e); } } }
+  // partes do js/extras.js (lugares, custo da ração, areia e tapete, doença crônica, triagem, exames)
+  if (typeof renderExtras === 'function') { try { renderExtras(abaAtual); } catch (e) { console.warn('extras', e); } }
 }
 
 $('#peso-data').value = hojeISO();
@@ -548,11 +550,12 @@ const NOTIF_CATS = {
   saude: { nome: 'Vacinas, vermífugo e antipulgas', re: /^(sau-|plano-|semreg-)/ },
   banho: { nome: 'Banho e tosa', re: /^(banho-prox|tosa-prox)/ },
   remedios: { nome: 'Remédios (fim e estoque)', re: /^rem-/ },
-  racao: { nome: 'Ração (fim do saco e validade)', re: /^rac-/ },
+  racao: { nome: 'Ração, areia e tapete (fim e validade)', re: /^(rac-|sup-)/ },
   retornos: { nome: 'Retornos no veterinário', re: /^ret-/ },
   agenda: { nome: 'Compromissos da agenda', re: /^cmp-/ },
   datas: { nome: 'Aniversário e cio', re: /^(niver-|cio-)/ },
   cirurgia: { nome: 'Recuperação de cirurgia (pontos e retorno)', re: /^cir-/ },
+  cronica: { nome: 'Doença crônica (medições)', re: /^cron-/ },
 };
 function categoriaNotif(chave) { return Object.keys(NOTIF_CATS).find((k) => NOTIF_CATS[k].re.test(chave || '')) || ''; }
 function prefsNotif() {

@@ -791,3 +791,77 @@ a.btn.zap { color: #0a7d3b; }
 :root[data-theme="dark"] a.btn.zap { color: #5fd38d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) a.btn.zap { color: #5fd38d; } }
 .faixa-peso .delta { white-space: normal; }
+
+/* ---------- Gráficos simples (doença crônica, retrospectiva) ---------- */
+.grafico .ponto.fora { fill: var(--erro); }
+.barras-v { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 140px; margin: 8px 0 12px; }
+.barras-v .bv { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+.barras-v .bv-b { width: 100%; max-width: 28px; background: var(--serie); border-radius: 5px 5px 2px 2px; }
+.barras-v .bv-v { font-size: 0.62rem; color: var(--texto-2); white-space: nowrap; }
+.barras-v .bv-r { font-size: 0.7rem; color: var(--texto-2); }
+
+/* ---------- Areia e tapete ---------- */
+.sup-item { padding: 10px 0; border-top: 1px solid var(--borda); }
+.sup-item:first-child { border-top: 0; padding-top: 0; }
+.sup-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sup-cab .selo { margin-top: 0; }
+.lote-pets { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+/* ---------- Lugares ---------- */
+#lista-lugares li { flex-wrap: wrap; }
+#lista-lugares .acoes-contato { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; width: 100%; padding-left: 46px; }
+#lista-lugares .acoes-contato .btn { justify-content: center; white-space: nowrap; padding-inline: 6px; }
+.estrelas { color: #c98a00; font-size: 0.85rem; letter-spacing: 1px; }
+
+/* ---------- Doença crônica ---------- */
+#cron-condicoes { flex-wrap: wrap; }
+#cron-condicoes .btn { flex: 1 1 auto; width: auto; }
+.cron-bloco { border-top: 1px solid var(--borda); padding-top: 12px; margin-top: 12px; }
+.cron-bloco:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.cron-bloco h3 { display: flex; align-items: center; gap: 6px; margin-top: 0; }
+.campos-cron { flex-wrap: wrap; }
+.campos-cron label { flex: 1 1 140px; }
+.contador-resp { margin: 10px 0; text-align: center; }
+.contador-resp .btn { width: 100%; }
+.toque-resp { min-height: 120px; font-size: 1.1rem; }
+.toque-resp strong { font-size: 2.4rem; font-family: "Nunito", system-ui, sans-serif; }
+
+/* ---------- Triagem ---------- */
+.triagem h3 { margin-top: 4px; }
+.opcoes-triagem { display: flex; flex-direction: column; gap: 8px; }
+.opcoes-triagem .btn { width: 100%; text-align: left; justify-content: flex-start; }
+.resultado-triagem .urgente, .resultado-triagem .nota-raca, .resultado-triagem .comparacao { font-size: 1rem; }
+.contatos-triagem { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.contatos-triagem .btn { justify-content: center; width: 100%; }
+
+/* ---------- Remédios: informações ---------- */
+.info-remedio { margin: -4px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--fundo); font-size: 0.9rem; }
+.info-remedio p { margin: 0 0 6px; }
+.info-remedio p:last-child { margin-bottom: 0; }
+
+/* ---------- Receita e exame ---------- */
+.item-receita { display: block !important; border: 1px solid var(--borda) !important; border-radius: 10px; padding: 10px !important; margin-bottom: 8px; }
+.itens-receita { margin-bottom: 10px; }
+.texto-lido { white-space: pre-wrap; font-size: 0.78rem; max-height: 240px; overflow: auto; background: var(--fundo); padding: 8px; border-radius: 8px; }
+.tabela-exame { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 8px 0; }
+.tabela-exame th, .tabela-exame td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+.tabela-exame input { display: inline-block; width: 5.5em; min-height: 36px; padding: 4px 6px; margin: 0; }
+.tabela-exame tr.alto td:first-child, .tabela-exame tr.baixo td:first-child { font-weight: 700; }
+.tabela-exame tr.alto td:first-child { color: var(--erro); }
+.tabela-exame tr.baixo td:first-child { color: var(--aviso); }
+.tabela-exame .selo { margin-top: 0; }
+.item-exame { align-items: flex-start !important; }
+
+/* ---------- Retrospectiva (usa a mesma tela do relatório) ---------- */
+.relatorio { --texto: #111; --texto-2: #555; --grade: #e6e6e6; --cartao: #fff; --fundo: #f4f4f6; --borda: #ddd; --neutro-fundo: #ececf0; --ok: #1d6b2c; --erro: #c62828; }
+.retro-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.retro-nav .btn { width: auto; }
+.retro-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.retro-cab .avatar { width: 64px; height: 64px; }
+.retro-cab h1 { margin: 0; }
+.retro-cab p { margin: 2px 0 0; color: #555; }
+.retro-fatos { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.retro-fatos > div { display: flex; flex-direction: column; background: #f4f4f6; }
+.retro-fatos dd { order: -1; margin: 0; }
+.retro-fatos .num { font-size: 1.35rem; font-weight: 900; }
+@media print { .no-print { display: none !important; } .barras-v .bv-b { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

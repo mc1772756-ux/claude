@@ -91,7 +91,9 @@ const REGRAS_CATEGORIA = [
   ['exames', /exame|hemograma|ultrass|raio\s*-?\s*x|bioqu[ií]mic|urin[aá]lise|coprol|ecocardio|eletrocard|laborat[oó]r|citolog|bi[oó]psia/i],
   ['remedios', /medicament|comprimido|\bcomp\.?\b|\bcpr\b|\b\d+\s?mg\b|gotas|drogaria|farm[aá]cia|simparic|nexgard|bravecto|credeli|apoquel|drontal|milbemax|frontline|revolution|vermifug|verm[ií]fugo|antipulga|seresto|scalibor|prednis|cefalex|meloxic|omepra|dipirona|endogard|cytopoint|pomada|col[ií]rio|antibi[oó]t/i],
   ['racao', /(^|[^a-z])ra[cç][aã]o|\brac\b|royal\s*canin|premier|golden|granplus|gran\s*plus|guabi|farmina|pedigree|whiskas|pro\s*plan|purina|special\s*(dog|cat)|biofresh|three\s*(dogs|cats)|quatree|equil[ií]brio|origens|magnus|\bn&d\b|hill'?s|sach[eê]|\bpat[eê]\b/i],
-  ['higiene', /banho|tosa|shampoo|xampu|condicionador|areia|tapete\s*higi|len[cç]o|perfume|escova\s*dent|creme\s*dental|fralda|higi[eê]n/i],
+  ['acessorios', /caixa\s*de\s*areia|banheiro\s*(para|p\/)\s*gatos?|sanitario\s*(para|p\/)\s*gatos?/i], // antes de 'casa': caixa de areia é acessório
+  ['casa', /\bareia\b|granulado|tapete\s*(higi|sanit)|tapete\s*pet|super\s*secao|chalesco\s*tapete/i],
+  ['higiene', /banho|tosa|shampoo|xampu|condicionador|len[cç]o|perfume|escova\s*dent|creme\s*dental|fralda|higi[eê]n/i],
   ['petiscos', /petisco|bifinho|\bosso\b|brinquedo|bolinha|snack|biscoito|mordedor|pel[uú]cia|dental\s*stick|bastão|palito/i],
   ['acessorios', /coleira|\bguia\b|peitoral|\bcama\b|comedouro|bebedouro|transporte|arranhador|roupa|casinha|tigela|fonte|caixa\s*de\s*areia/i],
   ['veterinario', /consulta|atendimento|cl[ií]nica|veterin[aá]ri|cirurgia|castra|interna[cç]|plant[aã]o|honor[aá]ri|procedimento|retorno/i],

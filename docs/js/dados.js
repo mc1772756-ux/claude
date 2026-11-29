@@ -6,7 +6,9 @@ const ESPECIES = { cao: { nome: 'Cão' }, gato: { nome: 'Gato' } };
 
 /* ---------- Estado e armazenamento ---------- */
 // Listas de registros (cada item tem id). A sincronização entre aparelhos usa esta lista.
-const COLECOES = ['pets', 'pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'mudancasRacao', 'cirurgias', 'passeios', 'contatos'];
+const COLECOES = ['pets', 'pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'mudancasRacao', 'cirurgias', 'passeios', 'contatos', 'suprimentos', 'lugares', 'cronicos', 'exames'];
+// Coleções da casa (não pertencem a um pet): contatos, lugares, areia e tapete
+const COLECOES_CASA = ['contatos', 'lugares', 'suprimentos'];
 function estadoVazio() {
   const e = { versao: 1, petAtual: null, sync: { apagados: {} } };
   for (const k of COLECOES) e[k] = [];
@@ -31,7 +33,7 @@ function sanearEstado(e) {
   const petsOk = new Set(e.pets.map((p) => p.id));
   for (const k of COLECOES) {
     if (k === 'pets') continue;
-    e[k] = e[k].filter((r) => r && typeof r === 'object' && (r.id === undefined || ID_SEGURO.test(r.id)) && (k === 'contatos' ? !r.petId : petsOk.has(r.petId)));
+    e[k] = e[k].filter((r) => r && typeof r === 'object' && (r.id === undefined || ID_SEGURO.test(r.id)) && (COLECOES_CASA.includes(k) ? !r.petId : petsOk.has(r.petId)));
     for (const r of e[k]) if (r.fotoId && !ID_SEGURO.test(r.fotoId)) delete r.fotoId;
     for (const r of e[k]) if (r.foto && !ID_SEGURO.test(r.foto)) delete r.foto;
   }
@@ -119,7 +121,8 @@ function dataLocal(iso) {
   return new Date(a, m - 1, d);
 }
 function fmtData(iso) {
-  const [a, m, d] = iso.split('-');
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return '—'; // registro antigo ou importado sem data: não derruba a tela
+  const [a, m, d] = iso.slice(0, 10).split('-');
   return `${d}/${m}/${a}`;
 }
 function fmtDataCurta(iso) {
@@ -329,7 +332,7 @@ function removerPet(id, btn) {
     for (const x of seguidores.slice(1)) x.sacoDe = novoDono.id;
   }
   estado.pets = estado.pets.filter((x) => x.id !== id);
-  for (const k of ['pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'cirurgias', 'passeios']) estado[k] = estado[k].filter((r) => r.petId !== id);
+  for (const k of ['pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'cirurgias', 'passeios', 'cronicos', 'exames']) estado[k] = estado[k].filter((r) => r.petId !== id);
   const eraAtual = estado.petAtual === id;
   if (eraAtual) estado.petAtual = estado.pets[0]?.id || null;
   salvar();
