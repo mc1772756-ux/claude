@@ -659,6 +659,164 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
 .lote-tipos .seg { flex: 1 1 40%; }
 .lote-pets { display: flex; flex-direction: column; gap: 4px; }
 .lote-pets .check { margin-bottom: 4px; }
+
+/* ---------- Mais cores de fundo ---------- */
+:root[data-cor="coral"] { --fundo: #fdece7; --cartao: #ffffff; --borda: #f4cfc4; --neutro-fundo: #f9ddd4; --primaria: #c0392b; --serie: #c0392b; --primaria-texto: #ffffff; }
+:root[data-cor="terracota"] { --fundo: #f7ece4; --cartao: #fffcf9; --borda: #e6cdbb; --neutro-fundo: #efdccd; --primaria: #9c4221; --serie: #9c4221; --primaria-texto: #ffffff; }
+:root[data-cor="verde-agua"] { --fundo: #e0f4f1; --cartao: #ffffff; --borda: #bde2dc; --neutro-fundo: #cdebe6; --primaria: #0f766e; --serie: #0f766e; --primaria-texto: #ffffff; }
+:root[data-cor="petroleo"] { --fundo: #e3eef2; --cartao: #ffffff; --borda: #c2d6de; --neutro-fundo: #d2e3ea; --primaria: #155e75; --serie: #155e75; --primaria-texto: #ffffff; }
+:root[data-cor="rosa"] { --fundo: #fcebf3; --cartao: #ffffff; --borda: #f3c9dc; --neutro-fundo: #f8d9e7; --primaria: #be185d; --serie: #be185d; --primaria-texto: #ffffff; }
+:root[data-cor="creme"] { --fundo: #f8f3e8; --cartao: #fffdf8; --borda: #e7dbc4; --neutro-fundo: #efe5d2; --primaria: #7c5a2a; --serie: #7c5a2a; --primaria-texto: #ffffff; }
+:root[data-cor="ardosia"] { --fundo: #e9edf2; --cartao: #ffffff; --borda: #cbd3de; --neutro-fundo: #dbe1e9; --primaria: #475569; --serie: #475569; --primaria-texto: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root[data-cor="coral"]:not([data-theme="light"]) { --fundo: #1f1210; --cartao: #2c1a17; --borda: #4a2c27; --neutro-fundo: #3b231f; --primaria: #f59a85; --serie: #f59a85; --primaria-texto: #230a05; }
+  :root[data-cor="terracota"]:not([data-theme="light"]) { --fundo: #1c130e; --cartao: #291c15; --borda: #46301f; --neutro-fundo: #38261a; --primaria: #e39a77; --serie: #e39a77; --primaria-texto: #200d04; }
+  :root[data-cor="verde-agua"]:not([data-theme="light"]) { --fundo: #0b1a19; --cartao: #132624; --borda: #21403c; --neutro-fundo: #1a3330; --primaria: #4fd1c5; --serie: #4fd1c5; --primaria-texto: #04201d; }
+  :root[data-cor="petroleo"]:not([data-theme="light"]) { --fundo: #0b161a; --cartao: #122228; --borda: #1f3a44; --neutro-fundo: #193038; --primaria: #67c1dc; --serie: #67c1dc; --primaria-texto: #04161c; }
+  :root[data-cor="rosa"]:not([data-theme="light"]) { --fundo: #1f1118; --cartao: #2c1822; --borda: #4a2a3a; --neutro-fundo: #3a2030; --primaria: #f49ac1; --serie: #f49ac1; --primaria-texto: #2a0716; }
+  :root[data-cor="creme"]:not([data-theme="light"]) { --fundo: #191610; --cartao: #24201a; --borda: #3d362b; --neutro-fundo: #302a21; --primaria: #e3c28f; --serie: #e3c28f; --primaria-texto: #1f1608; }
+  :root[data-cor="ardosia"]:not([data-theme="light"]) { --fundo: #101418; --cartao: #191f26; --borda: #2c3540; --neutro-fundo: #232b35; --primaria: #a3b6cc; --serie: #a3b6cc; --primaria-texto: #0b1118; }
+}
+:root[data-cor="coral"][data-theme="dark"] { --fundo: #1f1210; --cartao: #2c1a17; --borda: #4a2c27; --neutro-fundo: #3b231f; --primaria: #f59a85; --serie: #f59a85; --primaria-texto: #230a05; }
+:root[data-cor="terracota"][data-theme="dark"] { --fundo: #1c130e; --cartao: #291c15; --borda: #46301f; --neutro-fundo: #38261a; --primaria: #e39a77; --serie: #e39a77; --primaria-texto: #200d04; }
+:root[data-cor="verde-agua"][data-theme="dark"] { --fundo: #0b1a19; --cartao: #132624; --borda: #21403c; --neutro-fundo: #1a3330; --primaria: #4fd1c5; --serie: #4fd1c5; --primaria-texto: #04201d; }
+:root[data-cor="petroleo"][data-theme="dark"] { --fundo: #0b161a; --cartao: #122228; --borda: #1f3a44; --neutro-fundo: #193038; --primaria: #67c1dc; --serie: #67c1dc; --primaria-texto: #04161c; }
+:root[data-cor="rosa"][data-theme="dark"] { --fundo: #1f1118; --cartao: #2c1822; --borda: #4a2a3a; --neutro-fundo: #3a2030; --primaria: #f49ac1; --serie: #f49ac1; --primaria-texto: #2a0716; }
+:root[data-cor="creme"][data-theme="dark"] { --fundo: #191610; --cartao: #24201a; --borda: #3d362b; --neutro-fundo: #302a21; --primaria: #e3c28f; --serie: #e3c28f; --primaria-texto: #1f1608; }
+:root[data-cor="ardosia"][data-theme="dark"] { --fundo: #101418; --cartao: #191f26; --borda: #2c3540; --neutro-fundo: #232b35; --primaria: #a3b6cc; --serie: #a3b6cc; --primaria-texto: #0b1118; }
+
+/* ---------- Cor de cada pet (vem por último: vence a cor de fundo nos botões e gráficos) ---------- */
+:root[data-pet-cor] { --primaria: var(--pet-claro); --serie: var(--pet-claro); --primaria-texto: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root[data-pet-cor]:not([data-theme="light"]) { --primaria: var(--pet-escuro); --serie: var(--pet-escuro); --primaria-texto: #111111; }
+}
+:root[data-pet-cor][data-theme="dark"] { --primaria: var(--pet-escuro); --serie: var(--pet-escuro); --primaria-texto: #111111; }
+:root[data-pet-cor] .topo { box-shadow: inset 0 -3px 0 var(--primaria); }
+.cores-pet { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; margin-bottom: 6px; }
+.cor-pet { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--cartao); box-shadow: 0 0 0 1px var(--borda); cursor: pointer; padding: 0; font: inherit; font-size: 0.62rem; font-weight: 700; color: #fff; }
+.cor-pet[aria-checked="true"] { box-shadow: 0 0 0 3px var(--texto); }
+.cor-pet.auto { background: conic-gradient(#e0533d, #e0a03d, #3dae6a, #3d8fe0, #9b5de5, #e0533d); }
+
+/* ---------- Fonte dos títulos (Nunito, guardada no app: funciona sem internet) ---------- */
+@font-face { font-family: "Nunito"; src: url("fontes/nunito.woff2") format("woff2"); font-weight: 200 1000; font-style: normal; font-display: swap; }
+h1, h2, h3, .resumo-nome, .fatos .num, .total-dia .numero, .estat .val, .vazio-ilustrado p, .meta-num { font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2 { font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-weight: 800; }
+
+/* ---------- Tamanho do texto (Configurações) ---------- */
+html[data-texto="grande"] { font-size: 112.5%; }
+html[data-texto="maior"] { font-size: 125%; }
+html[data-texto="grande"] input, html[data-texto="grande"] select, html[data-texto="grande"] textarea { font-size: 18px; }
+html[data-texto="maior"] input, html[data-texto="maior"] select, html[data-texto="maior"] textarea { font-size: 20px; }
+html[data-texto="maior"] .abas .aba-btn { font-size: 0.62rem; }
+
+/* ---------- Áreas de toque de pelo menos 44 px ---------- */
+.btn.pequeno { min-height: 44px; }
+.link { min-height: 44px; display: inline-flex; align-items: center; }
+details.ajuda > summary, .historico summary, .grupo-risco details summary, details.comparar > summary { min-height: 44px; display: flex; align-items: center; }
+.segmentos.compacto .seg span { min-height: 44px; }
+.cal-dia { min-height: 44px; }
+.check { min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.check input { width: 22px; height: 22px; min-height: 0; margin: 0; flex: none; }
+
+/* ---------- Cabeçalho do pet ---------- */
+.resumo { background: linear-gradient(180deg, color-mix(in srgb, var(--primaria) 13%, var(--cartao)) 0, var(--cartao) 140px); }
+.resumo { position: relative; }
+.resumo-cab { align-items: flex-start; }
+.resumo-cab #btn-resumo { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 4px 10px; font-size: 0.8rem; background: color-mix(in srgb, var(--cartao) 80%, transparent); }
+.resumo-nome { padding-right: 84px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--primaria); }
+.resumo-cab .info { flex: 1; min-width: 0; }
+.anel-pet { flex: none; width: 96px; height: 96px; border-radius: 50%; padding: 4px; background: var(--ok); display: grid; place-items: center; }
+.anel-pet.anel-perto { background: var(--aviso); }
+.anel-pet.anel-atrasada { background: var(--erro); }
+.anel-pet .avatar, .resumo .anel-pet .avatar { width: 88px; height: 88px; border: 3px solid var(--cartao); background: var(--neutro-fundo); }
+.resumo-nome { font-size: 1.6rem; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+.resumo-linha { font-size: 1rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.resumo-det { margin-top: 2px; }
+.resumo-status .selo { margin-top: 8px; }
+@media (max-width: 380px) { .anel-pet { width: 76px; height: 76px; } .anel-pet .avatar, .resumo .anel-pet .avatar { width: 68px; height: 68px; } .resumo-nome { font-size: 1.35rem; } }
+
+/* ---------- Números grandes ---------- */
+.fatos > div { display: flex; flex-direction: column; padding: 10px 12px; }
+.fatos dd { order: -1; margin: 0; font-weight: 400; line-height: 1.1; }
+.fatos .num { font-size: 1.75rem; font-weight: 900; letter-spacing: -0.02em; }
+.fatos .num.txt { font-size: 1.25rem; }
+.fatos .num.atrasada { color: var(--erro); }
+.fatos .un { font-size: 0.85rem; font-weight: 700; color: var(--texto-2); margin: 0 2px; }
+.fatos dt { margin-top: 4px; }
+@media (min-width: 560px) { .fatos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- Deslizar para marcar ---------- */
+.deslizavel { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.deslizavel > *:not(.deslizar-fundo) { position: relative; z-index: 1; transform: translateX(var(--dx, 0px)); transition: transform 0.18s ease; }
+.deslizavel.arrastando > * { transition: none; }
+.deslizar-fundo { position: absolute; left: 0; top: 4px; bottom: 4px; width: var(--dx, 0px); z-index: 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; padding-left: 12px; border-radius: 10px; background: var(--ok-fundo); color: var(--ok); font-weight: 800; }
+.deslizavel.pronto .deslizar-fundo { background: var(--ok); color: var(--cartao); }
+.dica-deslizar { margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { .deslizavel > * { transition: none; } }
+
+/* ---------- Estados vazios ilustrados ---------- */
+.vazio-ilustrado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 10px 8px 6px; width: 100%; }
+.vazio-ilustrado svg { width: 120px; height: 92px; }
+.vazio-ilustrado p { margin: 0; color: var(--texto-2); font-weight: 700; max-width: 30em; }
+.vazio-ilustrado .btn { width: auto; }
+.vz-fundo { fill: var(--neutro-fundo); }
+.vz-traco { fill: none; stroke: var(--texto-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.vz-cabeca { fill: var(--cartao); }
+.vz-olho { fill: var(--texto-2); }
+.vz-selo { fill: var(--primaria); stroke: var(--cartao); stroke-width: 3; }
+.vz-ic { fill: none; stroke: var(--primaria-texto); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lista li.vazio { display: block; }
+
+/* ---------- Faixa de peso da raça ---------- */
+.grafico .faixa-raca { fill: var(--ok); opacity: 0.12; }
+.grafico .rotulo-faixa { fill: var(--ok); font-weight: 700; }
+.faixa-peso { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--fundo); font-size: 0.9rem; }
+.faixa-peso .regua { position: relative; height: 12px; border-radius: 999px; background: var(--neutro-fundo); margin: 10px 0 4px; }
+.faixa-peso .regua .ok { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--ok); opacity: 0.45; }
+.faixa-peso .regua .marca { position: absolute; top: -4px; width: 4px; height: 20px; border-radius: 2px; background: var(--texto); transform: translateX(-2px); }
+.faixa-peso .escala { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.faixa-peso p { margin: 4px 0 0; }
+
+/* ---------- Passeios ---------- */
+.meta-semana { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.meta-num { font-size: 2.2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.meta-de { color: var(--texto-2); font-weight: 700; }
+.dias-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 92px; margin: 12px 0 4px; }
+.dias-semana .dia { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 0.7rem; color: var(--texto-2); }
+.dias-semana .barra-dia { width: 100%; max-width: 34px; border-radius: 6px 6px 3px 3px; background: var(--neutro-fundo); position: relative; min-height: 4px; }
+.dias-semana .barra-dia.cheia { background: var(--primaria); }
+.dias-semana .barra-dia.parcial { background: color-mix(in srgb, var(--primaria) 55%, var(--neutro-fundo)); }
+.dias-semana .hoje-d { color: var(--texto); font-weight: 800; }
+.botoes-rapidos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.botoes-rapidos .btn { padding: 8px 2px; font-weight: 800; white-space: nowrap; font-size: 0.95rem; }
+.notas-meta { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--texto-2); }
+.notas-meta li { margin: 3px 0; }
+
+/* ---------- Recuperação de cirurgia ---------- */
+.rec-cab { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.rec-dia { font-size: 1.9rem; font-weight: 900; font-family: "Nunito", system-ui, sans-serif; line-height: 1; }
+.rec-de { color: var(--texto-2); font-weight: 700; }
+.barra-rec { height: 10px; border-radius: 999px; background: var(--neutro-fundo); overflow: hidden; margin: 6px 0 12px; }
+.barra-rec span { display: block; height: 100%; background: var(--primaria); border-radius: 999px; }
+.marcos { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.marcos li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--fundo); font-size: 0.9rem; }
+.marcos li.passou { color: var(--texto-2); text-decoration: line-through; }
+.marcos li.hoje-m { outline: 2px solid var(--aviso); }
+.marcos .quando { margin-left: auto; font-weight: 700; white-space: nowrap; font-size: 0.8rem; }
+.checklist { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.checklist label { display: flex; gap: 10px; align-items: center; min-height: 48px; margin: 0; padding: 6px 10px; border-radius: 10px; background: var(--fundo); color: var(--texto); font-size: 0.92rem; cursor: pointer; }
+.checklist input { width: 24px; height: 24px; min-height: 0; margin: 0; flex: none; accent-color: var(--ok); }
+.checklist input:checked + span { color: var(--texto-2); }
+
+/* ---------- Contatos ---------- */
+.contatos li { flex-wrap: wrap; }
+.contatos .acoes-contato { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; padding-left: 46px; }
+.contatos .acoes-contato .btn { justify-content: center; white-space: nowrap; }
+a.btn.zap { color: #0a7d3b; }
+:root[data-theme="dark"] a.btn.zap { color: #5fd38d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) a.btn.zap { color: #5fd38d; } }
 </style>
 </head>
 <body>
@@ -735,6 +893,21 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
           <div class="galeria-icones" id="galeria-icones" role="radiogroup" aria-label="Ícone do pet"></div>
         </fieldset>
         <fieldset class="grupo">
+          <legend>Cor do pet</legend>
+          <div class="cores-pet" id="pet-cores" role="radiogroup" aria-label="Cor do pet"></div>
+          <p class="dica-campo">Aparece no topo, nos botões e nos gráficos quando este pet está escolhido.</p>
+        </fieldset>
+        <label id="pet-porte-rot">Porte adulto (para a faixa de peso)
+          <select id="pet-porte">
+            <option value="">Pela raça / não sei</option>
+            <option value="mini">Mini / toy (até 4 kg)</option>
+            <option value="pequeno">Pequeno (4 a 10 kg)</option>
+            <option value="medio">Médio (10 a 25 kg)</option>
+            <option value="grande">Grande (25 a 45 kg)</option>
+            <option value="gigante">Gigante (mais de 45 kg)</option>
+          </select>
+        </label>
+        <fieldset class="grupo">
           <legend>Idade</legend>
           <label>Data de nascimento
             <input type="date" id="pet-nasc">
@@ -764,6 +937,19 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
       <div class="backup" style="border-top:0;margin-top:0;padding-top:0">
         <h3>Cor de fundo</h3>
         <div class="cores" id="cores" role="radiogroup" aria-label="Cor de fundo"></div>
+      </div>
+      <div class="backup">
+        <h3>Cor de cada pet</h3>
+        <label class="check"><input type="checkbox" id="cfg-cor-pet" checked> Usar a cor do pet nos botões e gráficos</label>
+        <p class="dica-campo">A cor de cada pet se escolhe em Meus pets → Editar. Desligado, vale a cor de fundo acima.</p>
+      </div>
+      <div class="backup">
+        <h3>Tamanho do texto</h3>
+        <div class="segmentos" role="radiogroup" aria-label="Tamanho do texto">
+          <label class="seg"><input type="radio" name="texto-tam" value="normal"><span>Normal</span></label>
+          <label class="seg"><input type="radio" name="texto-tam" value="grande"><span style="font-size:1.05em">Grande</span></label>
+          <label class="seg"><input type="radio" name="texto-tam" value="maior"><span style="font-size:1.15em">Muito grande</span></label>
+        </div>
       </div>
       <div class="backup">
         <h3>Tema</h3>
@@ -885,10 +1071,12 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
     </div>
     <section id="resumo-pet" class="resumo" hidden>
       <div class="resumo-cab">
-        <div class="avatar" id="resumo-emoji" aria-hidden="true"></div>
+        <div class="anel-pet" id="resumo-anel"><div class="avatar" id="resumo-emoji" aria-hidden="true"></div></div>
         <div class="info">
           <div class="resumo-nome" id="resumo-nome"></div>
+          <div class="resumo-linha" id="resumo-linha"></div>
           <div class="resumo-det" id="resumo-det"></div>
+          <div class="resumo-status" id="resumo-status"></div>
         </div>
         <button type="button" class="btn pequeno" id="btn-resumo" aria-controls="resumo-corpo" aria-expanded="true">Recolher</button>
       </div>
@@ -907,6 +1095,45 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
         <ul class="lista proximos" id="lista-proximos"></ul>
         <button type="button" class="btn" id="btn-ver-agenda" style="width:100%;margin-top:8px">Ver calendário completo</button>
         <button type="button" class="btn" id="btn-relatorio" style="width:100%;margin-top:8px"><i data-ic="diario"></i>Relatório para o veterinário</button>
+      </div>
+      <div class="cartao" id="cartao-contatos">
+        <div class="cab-gastos">
+          <h2><i data-ic="celular"></i>Contatos</h2>
+          <button type="button" class="btn pequeno" id="btn-novo-contato"><i data-ic="mais"></i>Adicionar</button>
+        </div>
+        <ul class="lista contatos" id="lista-contatos"></ul>
+        <form id="form-contato" novalidate hidden>
+          <input type="hidden" id="contato-id">
+          <h3 id="form-contato-titulo">Novo contato</h3>
+          <div class="linha">
+            <label>Tipo
+              <select id="contato-tipo"></select>
+            </label>
+            <label>Nome
+              <input type="text" id="contato-nome" maxlength="50" placeholder="ex.: Dra. Ana / Clínica Vida">
+            </label>
+          </div>
+          <div class="linha">
+            <label>Telefone
+              <input type="tel" id="contato-tel" maxlength="25" inputmode="tel" placeholder="ex.: (11) 98765-4321">
+            </label>
+            <label>WhatsApp
+              <select id="contato-zap">
+                <option value="sim">Mesmo número</option>
+                <option value="nao">Não tem</option>
+              </select>
+            </label>
+          </div>
+          <label>Observação (opcional)
+            <input type="text" id="contato-obs" maxlength="80" placeholder="ex.: atende 24 h; endereço">
+          </label>
+          <p class="erro" id="contato-erro" role="alert" hidden></p>
+          <div class="linha-botoes">
+            <button type="submit" class="btn primario" id="btn-salvar-contato">Salvar contato</button>
+            <button type="button" class="btn" id="btn-cancelar-contato">Cancelar</button>
+          </div>
+        </form>
+        <p class="nota">Os contatos valem para todos os pets e entram no backup e na sincronização.</p>
       </div>
       <div class="cartao" id="cartao-padroes" hidden>
         <h2><i data-ic="olho"></i>Padrões nos seus registros</h2>
@@ -1099,6 +1326,7 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
         <div class="estat" id="peso-estat"></div>
         <div id="grafico-peso" class="grafico"></div>
         <p class="dica-campo" id="peso-variacao" hidden></p>
+        <div class="faixa-peso" id="peso-faixa" hidden></div>
       </div>
 
       <div class="cartao">
@@ -1366,6 +1594,47 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
       </div>
 
       <div id="saude-clinico" hidden>
+        <div class="cartao" id="cartao-cirurgia">
+          <h2><i data-ic="curativo"></i>Recuperação de cirurgia</h2>
+          <div id="cirurgia-ativa"></div>
+          <details class="historico" id="det-nova-cirurgia">
+            <summary id="nova-cirurgia-sum">Registrar cirurgia ou castração</summary>
+            <form id="form-cirurgia" novalidate>
+              <div class="linha">
+                <label>O que foi feito
+                  <select id="cir-tipo">
+                    <option value="castracao">Castração</option>
+                    <option value="dental">Limpeza ou extração dentária</option>
+                    <option value="pele">Retirada de nódulo / cirurgia de pele</option>
+                    <option value="outra">Outra cirurgia</option>
+                  </select>
+                </label>
+                <label>Data da cirurgia<input type="date" id="cir-data"></label>
+              </div>
+              <div class="linha">
+                <label>Pontos
+                  <select id="cir-pontos">
+                    <option value="retirar">Precisa tirar</option>
+                    <option value="absorvivel">Absorvíveis (não tira)</option>
+                    <option value="sem">Sem pontos aparentes</option>
+                  </select>
+                </label>
+                <label>Retorno marcado (opcional)<input type="date" id="cir-retorno"></label>
+              </div>
+              <label>Observação (opcional)
+                <input type="text" id="cir-obs" maxlength="80" placeholder="ex.: remédio para dor por 5 dias">
+              </label>
+              <p class="dica-campo" id="cir-dica"></p>
+              <p class="erro" id="cir-erro" role="alert" hidden></p>
+              <button type="submit" class="btn primario">Começar acompanhamento</button>
+            </form>
+          </details>
+          <details class="historico" id="det-cirurgias-antigas" hidden>
+            <summary>Cirurgias anteriores</summary>
+            <ul class="lista" id="lista-cirurgias"></ul>
+          </details>
+        </div>
+
         <div class="cartao">
           <h2><i data-ic="pilula"></i>Remédios em uso</h2>
           <ul class="lista" id="lista-remedios"></ul>
@@ -1487,10 +1756,31 @@ textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
     <!-- Próxima etapa: Backup -->
     <!-- ===================== DIÁRIO ===================== -->
     <section id="aba-diario" class="aba" hidden>
-      <div class="subabas" id="subabas-diario" role="tablist" aria-label="Seções do diário">
+      <div class="subabas subabas-4" id="subabas-diario" role="tablist" aria-label="Seções do diário">
         <button type="button" class="subaba" data-subaba-diario="sintomas" aria-selected="true" role="tab">Sintomas</button>
         <button type="button" class="subaba" data-subaba-diario="consultas" aria-selected="false" role="tab">Consultas</button>
         <button type="button" class="subaba" data-subaba-diario="gastos" aria-selected="false" role="tab">Gastos</button>
+        <button type="button" class="subaba" data-subaba-diario="passeios" aria-selected="false" role="tab" id="subaba-passeios">Passeios</button>
+      </div>
+
+      <!-- Passeios / brincadeiras -->
+      <div id="diario-passeios" hidden>
+        <div class="cartao">
+          <h2><i data-ic="relogio"></i><span id="passeio-titulo">Passeios</span></h2>
+          <div id="passeio-meta"></div>
+          <div class="botoes-rapidos" id="passeio-rapidos" role="group" aria-label="Registrar agora"></div>
+          <details class="historico">
+            <summary>Registrar outro dia ou duração</summary>
+            <form id="form-passeio" class="linha alinhar-base" novalidate>
+              <label>Data<input type="date" id="passeio-data"></label>
+              <label>Minutos<input type="number" id="passeio-min" inputmode="numeric" min="1" max="600" placeholder="ex.: 40"></label>
+              <button type="submit" class="btn primario curto">Salvar</button>
+            </form>
+            <p class="erro" id="passeio-erro" role="alert" hidden></p>
+          </details>
+          <h3>Últimos registros</h3>
+          <ul class="lista" id="lista-passeios"></ul>
+        </div>
       </div>
 
       <!-- Sintomas -->
@@ -1927,7 +2217,7 @@ const ESPECIES = { cao: { nome: 'Cão' }, gato: { nome: 'Gato' } };
 
 /* ---------- Estado e armazenamento ---------- */
 // Listas de registros (cada item tem id). A sincronização entre aparelhos usa esta lista.
-const COLECOES = ['pets', 'pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'mudancasRacao'];
+const COLECOES = ['pets', 'pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'mudancasRacao', 'cirurgias', 'passeios', 'contatos'];
 function estadoVazio() {
   const e = { versao: 1, petAtual: null, sync: { apagados: {} } };
   for (const k of COLECOES) e[k] = [];
@@ -1952,7 +2242,7 @@ function sanearEstado(e) {
   const petsOk = new Set(e.pets.map((p) => p.id));
   for (const k of COLECOES) {
     if (k === 'pets') continue;
-    e[k] = e[k].filter((r) => r && typeof r === 'object' && (r.id === undefined || ID_SEGURO.test(r.id)) && petsOk.has(r.petId));
+    e[k] = e[k].filter((r) => r && typeof r === 'object' && (r.id === undefined || ID_SEGURO.test(r.id)) && (k === 'contatos' ? !r.petId : petsOk.has(r.petId)));
     for (const r of e[k]) if (r.fotoId && !ID_SEGURO.test(r.fotoId)) delete r.fotoId;
     for (const r of e[k]) if (r.foto && !ID_SEGURO.test(r.foto)) delete r.foto;
   }
@@ -2078,6 +2368,22 @@ function lerNumero(txt) {
   const n = limpo === '' ? NaN : Number(limpo);
   return Number.isFinite(n) ? n : NaN;
 }
+function vazioIlustrado(icone, texto, botao, alvo) {
+  const gato = (typeof petAtual === 'function' && petAtual()?.especie) === 'gato';
+  const orelhas = gato ? '<path d="M45 42l1-17 13 10M75 42l-1-17-13 10"/>' : '<path d="M43 38c-9-3-13 9-9 19 3 4 8 2 10-3M77 38c9-3 13 9 9 19-3 4-8 2-10-3"/>';
+  const bigodes = gato ? '<path d="M38 55h10M38 59l10-2M82 55H72M82 59l-10-2"/>' : '';
+  return `<div class="vazio-ilustrado">
+    <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false">
+      <circle cx="60" cy="48" r="40" class="vz-fundo"/>
+      <g class="vz-traco">${orelhas}<ellipse cx="60" cy="51" rx="20" ry="18" class="vz-cabeca"/>${bigodes}<path d="M60 58v3M55.5 62c2.5 2.5 6.5 2.5 9 0"/></g>
+      <circle cx="53" cy="48" r="2.2" class="vz-olho"/><circle cx="67" cy="48" r="2.2" class="vz-olho"/><ellipse cx="60" cy="55.5" rx="3.6" ry="2.6" class="vz-olho"/>
+      <circle cx="88" cy="68" r="14" class="vz-selo"/>
+      <svg x="79" y="59" width="18" height="18" viewBox="0 0 24 24" class="vz-ic">${(typeof IC !== 'undefined' && IC[icone]) || ''}</svg>
+    </svg>
+    <p>${texto}</p>
+    ${botao ? `<button type="button" class="btn pequeno primario" data-vazio-ir="${alvo}">${botao}</button>` : ''}
+  </div>`;
+}
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -2188,8 +2494,10 @@ function limparFormPet() {
   atualizarSugestoesRaca();
   fotoForm = '';
   iconeForm = '';
+  corForm = '';
   atualizarPreviaAvatar();
   atualizarRotuloCastrado();
+  if (typeof renderCoresPet === 'function') renderCoresPet();
 }
 
 function editarPet(id) {
@@ -2205,7 +2513,10 @@ function editarPet(id) {
   atualizarSugestoesRaca();
   fotoForm = p.foto || '';
   iconeForm = p.icone || '';
+  corForm = p.cor || '';
+  $('#pet-porte').value = p.porte || '';
   atualizarPreviaAvatar();
+  if (typeof renderCoresPet === 'function') renderCoresPet();
   $('#pet-nasc').value = p.nascimento || '';
   $('#pet-idade-anos').value = '';
   $('#pet-idade-meses').value = '';
@@ -2229,7 +2540,7 @@ function removerPet(id, btn) {
     for (const x of seguidores.slice(1)) x.sacoDe = novoDono.id;
   }
   estado.pets = estado.pets.filter((x) => x.id !== id);
-  for (const k of ['pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda']) estado[k] = estado[k].filter((r) => r.petId !== id);
+  for (const k of ['pesos', 'racoes', 'saude', 'banhos', 'doencas', 'remedios', 'ecc', 'checagens', 'sintomas', 'consultas', 'gastos', 'agenda', 'cirurgias', 'passeios']) estado[k] = estado[k].filter((r) => r.petId !== id);
   const eraAtual = estado.petAtual === id;
   if (eraAtual) estado.petAtual = estado.pets[0]?.id || null;
   salvar();
@@ -2276,10 +2587,10 @@ $('#form-pet').addEventListener('submit', (ev) => {
   if (id && !existente) { limparFormPet(); erro.textContent = 'Este pet foi excluído. Cadastre de novo, se quiser.'; erro.hidden = false; return; }
   if (existente) {
     if (existente.raca !== raca || existente.especie !== especie) existente.racaGuia = '';
-    Object.assign(existente, { nome, especie, raca, sexo, castrado, nascimento, nascAprox, foto: fotoForm, icone: iconeForm });
+    Object.assign(existente, { nome, especie, raca, sexo, castrado, nascimento, nascAprox, foto: fotoForm, icone: iconeForm, cor: corForm, porte: $('#pet-porte').value });
     if (castrado !== undefined && existente.nutri) existente.nutri.castrado = castrado;
   } else {
-    const p = { id: novoId(), nome, especie, raca, sexo, castrado, nascimento, nascAprox, foto: fotoForm, icone: iconeForm };
+    const p = { id: novoId(), nome, especie, raca, sexo, castrado, nascimento, nascAprox, foto: fotoForm, icone: iconeForm, cor: corForm, porte: $('#pet-porte').value };
     estado.pets.push(p);
     estado.petAtual = p.id;
   }
@@ -2362,7 +2673,7 @@ function renderPeso() {
   // Histórico (mais recente primeiro), com variação em relação ao registro anterior
   const ul = $('#lista-peso');
   if (!regs.length) {
-    ul.innerHTML = '<li class="vazio">Nenhum peso registrado ainda.</li>';
+    ul.innerHTML = `<li class="vazio">${vazioIlustrado('peso', 'Nenhum peso registrado ainda.', 'Registrar o primeiro peso', 'peso|registro|#peso-kg')}</li>`;
   } else {
     const recentes = regs.map((r, i) => [r, regs[i - 1]]).reverse();
     ul.innerHTML = listaLimitada('peso', recentes, ([r, ant]) => {
@@ -2398,8 +2709,9 @@ function renderPeso() {
     est.innerHTML = '';
   }
 
-  desenharGrafico($('#grafico-peso'), regs, ultimaAvaliacao()?.pesoIdeal || null);
+  desenharGrafico($('#grafico-peso'), regs, ultimaAvaliacao()?.pesoIdeal || null, faixaDoGrafico());
   // Variação em cerca de 30 dias: acima de 10% merece atenção
+  if (typeof renderFaixaPeso === 'function') { try { renderFaixaPeso(regs); } catch (e) { console.warn('faixa de peso', e); } }
   const vp = $('#peso-variacao');
   const ultimoPeso = regs[regs.length - 1];
   const ref = ultimoPeso && [...regs].reverse().find((r) => diasEntre(r.data, ultimoPeso.data) >= 20 && diasEntre(r.data, ultimoPeso.data) <= 45);
@@ -2414,9 +2726,14 @@ function renderPeso() {
 }
 
 /* ---------- Gráfico de linha (SVG) ---------- */
-function desenharGrafico(cont, regs, ideal = null) {
+// Faixa de peso da raça (definida no último <script>): só para adultos com raça ou porte conhecidos
+function faixaDoGrafico() {
+  try { const f = typeof faixaPeso === 'function' && petAtual() ? faixaPeso(petAtual()) : null; return f && f.adulto ? f : null; } catch (e) { return null; }
+}
+function desenharGrafico(cont, regs, ideal = null, faixa = null) {
   if (regs.length < 2) {
-    cont.innerHTML = `<p class="vazio">${regs.length ? 'Registre mais um peso para ver o gráfico.' : 'Sem dados ainda.'}</p>`;
+    cont.innerHTML = regs.length ? `<p class="vazio">Registre mais um peso para ver o gráfico.</p>`
+      : vazioIlustrado('peso', 'O gráfico aparece a partir do segundo peso.', 'Registrar o primeiro peso', 'peso|registro|#peso-kg');
     return;
   }
   const L = Math.max(280, cont.clientWidth || 320);
@@ -2429,7 +2746,7 @@ function desenharGrafico(cont, regs, ideal = null) {
   const ys = regs.map((r) => r.kg);
   let x0 = Math.min(...xs), x1 = Math.max(...xs);
   if (x0 === x1) { x0 -= 864e5; x1 += 864e5; }
-  let y0 = Math.min(...ys, ideal ?? Infinity), y1 = Math.max(...ys, ideal ?? -Infinity);
+  let y0 = Math.min(...ys, ideal ?? Infinity, faixa ? faixa.min : Infinity), y1 = Math.max(...ys, ideal ?? -Infinity, faixa ? faixa.max : -Infinity);
   const folga = Math.max((y1 - y0) * 0.15, 0.1);
   y0 -= folga; y1 += folga;
 
@@ -2459,6 +2776,8 @@ function desenharGrafico(cont, regs, ideal = null) {
         <text class="eixo" x="${m.l - 6}" y="${py(v) + 4}" text-anchor="end">${fmtNum(v, casasY)}</text>`).join('')}
       ${ticksX.map((iso, k) => `
         <text class="eixo" x="${Math.min(Math.max(px(dataLocal(iso).getTime()), m.l), L - m.r)}" y="${A - 6}" text-anchor="${k === 0 ? 'start' : k === ticksX.length - 1 ? 'end' : 'middle'}">${fmtDataCurta(iso)}</text>`).join('')}
+      ${faixa ? `<rect class="faixa-raca" x="${m.l}" y="${py(faixa.max)}" width="${w}" height="${Math.max(1, py(faixa.min) - py(faixa.max))}"/>
+        <text class="eixo rotulo-faixa" x="${L - m.r - 6}" y="${py(faixa.min) - 6}" text-anchor="end">faixa ${esc(faixa.curto)}: ${fmtNum(faixa.min, 1)}–${fmtNum(faixa.max, 1)} kg</text>` : ''}
       ${ideal ? `<line class="linha-ideal" x1="${m.l}" x2="${L - m.r}" y1="${py(ideal)}" y2="${py(ideal)}"/>
         <text class="eixo rotulo-ideal" x="${L - m.r}" y="${py(ideal) - 5}" text-anchor="end">peso ideal ${fmtNum(ideal)}</text>` : ''}
       <path class="linha-serie" d="${d}"/>
@@ -2503,7 +2822,7 @@ function desenharGrafico(cont, regs, ideal = null) {
 let tRedim;
 window.addEventListener('resize', () => {
   clearTimeout(tRedim);
-  tRedim = setTimeout(() => petAtual() && desenharGrafico($('#grafico-peso'), pesosDoPet(), ultimaAvaliacao()?.pesoIdeal || null), 150);
+  tRedim = setTimeout(() => petAtual() && desenharGrafico($('#grafico-peso'), pesosDoPet(), ultimaAvaliacao()?.pesoIdeal || null, faixaDoGrafico()), 150);
 });
 
 /* ---------- Saúde: vacinas, vermífugo, antipulgas ---------- */
@@ -2706,7 +3025,7 @@ function renderSaude() {
     const ul = document.querySelector(`[data-lista-tipo="${tipo}"]`);
     const doTipo = regs.filter((r) => r.tipo === tipo);
     if (!doTipo.length) {
-      ul.innerHTML = `<li class="vazio">Nenhum registro de ${TIPOS[tipo].nome.toLowerCase()}.</li>`;
+      ul.innerHTML = `<li class="vazio">${vazioIlustrado(TIPOS[tipo].ic, `Nenhum registro de ${TIPOS[tipo].nome.toLowerCase()}.`, `Registrar ${TIPOS[tipo].nome.toLowerCase()}`, `saude|prevencao|#saude-nome|${tipo}`)}</li>`;
       continue;
     }
     // Vigentes primeiro (ordenados pela próxima dose), histórico depois
@@ -4222,7 +4541,7 @@ function renderClinico() {
   const antigos = rs.filter((r) => !remedioAtivo(r));
   $('#lista-remedios').innerHTML = ativos.length
     ? ativos.map((r) => itemRemedio(r, true)).join('')
-    : '<li class="vazio">Nenhum remédio em uso.</li>';
+    : `<li class="vazio">${vazioIlustrado('pilula', 'Nenhum remédio em uso.', 'Adicionar remédio', 'saude|clinico|#remedio-nome')}</li>`;
   $('#det-remedios-antigos').hidden = !antigos.length;
   $('#lista-remedios-antigos').innerHTML = antigos.map((r) => itemRemedio(r, false)).join('');
   const cm = $('#contador-remedios');
@@ -5532,6 +5851,7 @@ function avatarHTML(p, tam = 48) {
 
 let fotoForm = '';
 let iconeForm = '';
+let corForm = ''; // cor do pet escolhida no formulário ('' = automática)
 function atualizarPreviaAvatar() {
   const especie = $('#pet-especie').value;
   if (iconeForm && ICONES[iconeForm]?.especie !== especie) iconeForm = '';
@@ -7042,7 +7362,7 @@ function renderGastos() {
         <span class="trilho"><span class="barra" style="width:${Math.max(2, (v / porCat[0][1]) * 100)}%"></span></span>
         <span class="val">${fmtReais(v)} ${deltaCat(k, v)}</span></li>`).join('')}</ul>
     <p class="dica-campo">▲▼ comparam cada categoria com o mês passado.</p>` : ''}`
-    : '<p class="vazio-texto">Nenhum gasto ainda. Adicione abaixo; consultas com valor e sacos de ração com preço entram sozinhos.</p>';
+    : vazioIlustrado('moedas', 'Nenhum gasto ainda. Consultas com valor e sacos de ração com preço entram sozinhos.', 'Adicionar gasto', 'diario|gastos|#gasto-valor');
 
   const item = (g) => {
     const auto = g.origem ? (g.origem.tipo === 'consulta' ? 'veio de Consultas' : 'veio do estoque de ração') : '';
@@ -7267,7 +7587,7 @@ function renderSintomas() {
         ${miniatura(s.fotoId)}
       </li>`;
   };
-  $('#lista-sintomas').innerHTML = recentes.length ? recentes.map(item).join('') : '<li class="vazio">Nenhum sintoma nos últimos 30 dias.</li>';
+  $('#lista-sintomas').innerHTML = recentes.length ? recentes.map(item).join('') : `<li class="vazio">${vazioIlustrado('check', 'Nenhum sintoma nos últimos 30 dias. Que bom!', '', '')}</li>`;
   $('#det-sintomas-antigos').hidden = !antigos.length;
   $('#lista-sintomas-antigos').innerHTML = $('#det-sintomas-antigos').open ? listaLimitada('sintomas-antigos', antigos, item) : '';
   carregarFotos($('#diario-sintomas'));
@@ -7424,7 +7744,7 @@ function renderConsultas() {
         </div>
         ${miniatura(c.fotoId)}
       </li>`;
-  }).join('') : '<li class="vazio">Nenhuma consulta registrada.</li>';
+  }).join('') : `<li class="vazio">${vazioIlustrado('estetoscopio', 'Nenhuma consulta registrada.', 'Registrar consulta', 'diario|consultas|#consulta-data')}</li>`;
   carregarFotos($('#diario-consultas'));
 }
 
@@ -7432,13 +7752,14 @@ function renderConsultas() {
 let subabaDiario = 'sintomas';
 try {
   const salva = localStorage.getItem('diario-pet-subaba-diario');
-  if (['sintomas', 'consultas', 'gastos'].includes(salva)) subabaDiario = salva;
+  if (['sintomas', 'consultas', 'gastos', 'passeios'].includes(salva)) subabaDiario = salva;
 } catch (e) { /* ignora */ }
 function mostrarSubabaDiario(nome) {
   subabaDiario = nome;
   try { localStorage.setItem('diario-pet-subaba-diario', nome); } catch (e) { /* ignora */ }
   document.querySelectorAll('[data-subaba-diario]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.subabaDiario === nome)));
-  for (const k of ['sintomas', 'consultas', 'gastos']) $(`#diario-${k}`).hidden = k !== nome;
+  for (const k of ['sintomas', 'consultas', 'gastos', 'passeios']) $(`#diario-${k}`).hidden = k !== nome;
+  if (nome === 'passeios' && typeof renderPasseios === 'function' && petAtual()) renderPasseios();
 }
 $('#subabas-diario').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-subaba-diario]');
@@ -7448,6 +7769,7 @@ function renderDiario() {
   renderSintomas();
   renderConsultas();
   renderGastos();
+  if (typeof renderPasseios === 'function') { try { renderPasseios(); } catch (e) { console.warn('passeios', e); } }
 }
 
 /* ---------- Avisos do pet (todos os tipos) ---------- */
@@ -7498,29 +7820,58 @@ function avisosDoPet(petId) {
   const urgente = estado.sintomas.find((s) => s.petId === petId && urgenteSintoma(s.tipo, p) && s.data >= somarDias(hoje, -1));
   if (urgente) lista.push({ nivel: 'atrasada', icone: 'urgente', aba: 'diario', ordem: -99,
     html: `<strong>${esc(nomeSintoma(urgente))}</strong> registrado: ${esc(urgenteSintoma(urgente.tipo, p))}` });
+  if (typeof avisosExtras === 'function') { try { lista.push(...avisosExtras(p)); } catch (e) { console.warn('avisos extras', e); } }
   return lista.sort((a, b) => (a.nivel === b.nivel ? a.ordem - b.ordem : a.nivel === 'atrasada' ? -1 : 1));
 }
 
 /* ---------- Resumo do pet (topo) ---------- */
 function renderResumo() {
   const p = petAtual();
-  $('#resumo-emoji').innerHTML = avatarHTML(p, 52);
+  $('#resumo-emoji').innerHTML = avatarHTML(p, 88);
   $('#resumo-nome').textContent = p.nome;
   $('#resumo-det').innerHTML = [esc(ESPECIES[p.especie].nome), SEXOS[p.sexo] ? esc(sexoTexto(p)) : '<button type="button" class="link" data-informar-sexo>informar sexo</button>', esc(p.raca)].filter(Boolean).join(' · ');
 
   const pesos = pesosDoPet();
   const banho = banhosDoPet().find(semTosa);
   const idade = idadeDoPet(p);
+  const ultPeso = pesos[pesos.length - 1];
+  $('#resumo-linha').textContent = [idade, ultPeso ? fmtKg(ultPeso.kg) : ''].filter(Boolean).join(' · ');
+
+  // Anel em volta da foto: vermelho (algo atrasado), amarelo (algo perto) ou verde (tudo em dia)
+  const avisos = avisosDoPet(p.id);
+  // vacina essencial sem nenhuma dose registrada também conta (aparece no Hoje)
+  const semReg = eventosDoPet(p.id, hojeISO(), hojeISO()).filter((e) => /^semreg-/.test(e.chave)).length;
+  const nAtras = avisos.filter((a) => a.nivel === 'atrasada').length, nPerto = avisos.length - nAtras + semReg;
+  const nivel = nAtras ? 'atrasada' : nPerto ? 'perto' : 'ok';
+  $('#resumo-anel').className = 'anel-pet anel-' + nivel;
+  $('#resumo-status').innerHTML = `<span class="selo ${nivel}">${nAtras ? (nAtras === 1 ? '1 item atrasado' : `${nAtras} itens atrasados`) + (nPerto ? ` · ${nPerto} perto` : '')
+    : nPerto ? (nPerto === 1 ? '1 item para os próximos dias' : `${nPerto} itens para os próximos dias`) : '✓ Tudo em dia'}</span>`;
+
+  // Números grandes: o valor em destaque e a unidade pequena ao lado
+  const grande = (txt) => {
+    const m = /^(\D*?)(≈\s*)?(\d[\d.,]*)(.*)$/.exec(String(txt));
+    return m ? `${m[1] ? `<span class="un">${esc(m[1])}</span>` : ''}<span class="num">${esc((m[2] || '') + m[3])}</span><span class="un">${esc(m[4])}</span>` : `<span class="num txt">${esc(txt)}</span>`;
+  };
+  const hoje = hojeISO();
+  const diasBanho = banho ? diasEntre(banho.data, hoje) : null;
+  const proxVac = eventosDoPet(p.id, hoje, somarDias(hoje, 400)).find((e) => e.ic === 'vacina' && !e.feito && !/^semreg-/.test(e.chave));
+  const diasVac = proxVac ? diasEntre(hoje, proxVac.data) : null;
+  const vacAtrasada = proxVac && /atrasada/.test(proxVac.detalhe || '');
+  const mes = hoje.slice(0, 7);
+  const gastoMes = estado.gastos.filter((g) => g.petId === p.id && String(g.data || '').startsWith(mes)).reduce((t, g) => t + (Number(g.valor) || 0), 0);
   const fatos = [
-    ['Idade', idade || '<button type="button" class="link" data-informar-idade>Informar</button>',
+    ['Peso', ultPeso ? grande(fmtKg(ultPeso.kg)) : '<span class="num txt">—</span>',
+      [ultPeso ? fmtData(ultPeso.data) : '', ultimaAvaliacao() ? `ECC ${ultimaAvaliacao().escore}/9` : ''].filter(Boolean).join(' · ')],
+    ['Idade', idade ? grande(idade) : '<button type="button" class="link" data-informar-idade>Informar</button>',
       p.nascimento ? (p.nascAprox ? 'estimada' : 'nasc. ' + fmtData(p.nascimento)) : ''],
-    ['Peso', pesos.length ? fmtKg(pesos[pesos.length - 1].kg) : '—',
-      [pesos.length ? fmtData(pesos[pesos.length - 1].data) : '', ultimaAvaliacao() ? `ECC ${ultimaAvaliacao().escore}/9` : ''].filter(Boolean).join(' · ')],
-    ['Ração por dia', racaoDoPet() ? fmtG(totalDia(racaoDoPet().refeicoes)) : '—', racaoDoPet() ? plural(racaoDoPet().refeicoes.length, 'refeição', 'refeições') : ''],
-    ['Último banho', banho ? textoHaDias(banho.data) : '—', banho ? fmtData(banho.data) : ''],
+    ['Próxima vacina', vacAtrasada ? '<span class="num txt atrasada">Atrasada</span>' : proxVac ? (diasVac === 0 ? '<span class="num txt">Hoje</span>' : grande(plural(diasVac, 'dia', 'dias'))) : '<span class="num txt">—</span>',
+      proxVac ? esc(proxVac.titulo.replace(/^[^:]+:\s*/, '')) : 'nenhuma marcada'],
+    ['Gastos no mês', grande(fmtReais(gastoMes)), ''],
+    ['Ração por dia', racaoDoPet() ? grande(fmtG(totalDia(racaoDoPet().refeicoes))) : '<span class="num txt">—</span>', racaoDoPet() ? plural(racaoDoPet().refeicoes.length, 'refeição', 'refeições') : ''],
+    ['Último banho', banho ? (diasBanho === 0 ? '<span class="num txt">Hoje</span>' : grande(plural(diasBanho, 'dia', 'dias'))) : '<span class="num txt">—</span>', banho ? (diasBanho ? 'atrás · ' : '') + fmtData(banho.data) : ''],
   ];
   $('#resumo-fatos').innerHTML = fatos
-    .map(([rot, val, sub]) => `<div><dt>${rot}</dt><dd>${val}${sub ? `<small>${sub}</small>` : ''}</dd></div>`)
+    .map(([rot, val, sub]) => `<div><dt>${rot}</dt><dd>${val}</dd>${sub ? `<small>${sub}</small>` : ''}</div>`)
     .join('');
 
   const emUso = estado.remedios.filter((r) => r.petId === p.id && remedioAtivo(r) && r.inicio <= hojeISO());
@@ -7529,7 +7880,7 @@ function renderResumo() {
     ? `${ic('pilula')} <span><strong>Em uso:</strong> ${emUso.map((r) => esc(r.nome) + (r.frequencia ? ` (${esc(r.frequencia)})` : '')).join(', ')}</span>`
     : '';
 
-  const al = avisosDoPet(p.id);
+  const al = avisos;
   $('#alertas').innerHTML = al.map((a) => `
       <li class="alerta ${a.nivel}">
         ${ic(a.icone)}
@@ -7578,7 +7929,7 @@ function mostrarSubabaPeso(nome) {
   for (const s of SUBABAS_PESO) $('#peso-' + s).hidden = subabaPeso !== s;
   if (!petAtual()) return;
   if (subabaPeso === 'corpo') { preencherFormEcc(); renderListaEcc(); }
-  if (subabaPeso === 'registro') desenharGrafico($('#grafico-peso'), pesosDoPet(), ultimaAvaliacao()?.pesoIdeal || null);
+  if (subabaPeso === 'registro') desenharGrafico($('#grafico-peso'), pesosDoPet(), ultimaAvaliacao()?.pesoIdeal || null, faixaDoGrafico());
   if (subabaPeso === 'racao') { renderRacao(); renderSaco(); }
   if (subabaPeso === 'alimentos') renderAlimentos();
 }
@@ -7779,6 +8130,7 @@ function eventosDoPet(petId, ini, fim) {
         nivel: feito ? 'ok' : '', aba: 'agenda', compromisso: c, ocorrencia: d, feito, google });
     }
   }
+  if (typeof eventosExtras === 'function') { try { ev.push(...eventosExtras(p, dentro, hoje)); } catch (e) { console.warn('eventos extras', e); } }
   return ev.sort((a, b) => (a.data + (a.hora || '')).localeCompare(b.data + (b.hora || '')));
 }
 
@@ -7863,16 +8215,20 @@ function renderHoje() {
   let html = '';
   if (doses.length) {
     html += `<h3 class="lemb-grupo">Remédios de hoje <span class="selo-n ${doses.every((d) => d.feita) ? '' : 'perto'}">${doses.filter((d) => d.feita).length}/${doses.length}</span></h3><ul class="lista">`
-      + doses.map((d) => `<li class="dose-hoje"><div class="info"><div class="principal">${esc(d.hora)} · ${esc(nomeDe(d.r.petId) + d.r.nome)}</div><div class="secundario">${esc(d.r.dose || '')}</div></div>
+      + doses.map((d) => `<li class="dose-hoje${d.feita ? '' : ' deslizavel'}"${d.feita ? '' : ` data-deslizar="dose|${d.r.id}|${esc(d.hora)}"`}><div class="info"><div class="principal">${esc(d.hora)} · ${esc(nomeDe(d.r.petId) + d.r.nome)}</div><div class="secundario">${esc(d.r.dose || '')}</div></div>
         <button type="button" class="btn pequeno${d.feita ? '' : ' primario'}" data-dose-remedio="${d.r.id}|${d.hora}" aria-pressed="${d.feita}">${d.feita ? '✓ Dada' : 'Marcar como dada'}</button></li>`).join('') + '</ul>';
   }
   const bloco = (titulo, lista, cls) => (lista.length
     ? `<h3 class="lemb-grupo">${titulo} <span class="selo-n ${cls}">${lista.length}</span></h3><ul class="lista proximos">`
-      + lista.slice(0, 4).map((e) => itemEvento(varios ? { ...e, titulo: nomePet(e.petId) + ': ' + e.titulo } : e)).join('')
+      + lista.slice(0, 4).map((e) => {
+        const h = itemEvento(varios ? { ...e, titulo: nomePet(e.petId) + ': ' + e.titulo } : e);
+        return e.compromisso && !e.feito ? h.replace('<li class="clicavel"', `<li class="clicavel deslizavel" data-deslizar="comp|${e.compromisso.id}|${e.ocorrencia}"`) : h;
+      }).join('')
       + (lista.length > 4 ? `<li class="vazio">e mais ${lista.length - 4} na agenda</li>` : '') + '</ul>' : '');
   html += bloco('Atrasados', atras, 'atrasada') + bloco('Para hoje', deHoje, 'perto');
   if (semana.length) html += `<p class="dica-campo">Mais ${plural(semana.length, 'item', 'itens')} nos próximos 7 dias (veja em Próximos).</p>`;
-  box.innerHTML = html || '<p class="vazio-texto">Tudo em dia por hoje. Nada atrasado nem marcado.</p>';
+  box.innerHTML = html || vazioIlustrado('check', 'Tudo em dia por hoje. Nada atrasado nem marcado.', '', '');
+  if (html && box.querySelector('.deslizavel')) box.insertAdjacentHTML('beforeend', '<p class="dica-campo dica-deslizar">Dica: deslize para a direita para marcar como feito.</p>');
 }
 $('#hoje-conteudo').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-dose-remedio]');
@@ -7889,7 +8245,7 @@ function renderProximos() {
     .filter((e) => !e.feito);
   $('#lista-proximos').innerHTML = evs.length
     ? evs.slice(0, 8).map((e) => itemEvento(e)).join('') + (evs.length > 8 ? `<li class="vazio">e mais ${evs.length - 8} no calendário</li>` : '')
-    : '<li class="vazio">Nada marcado para os próximos 60 dias. Registre vacinas com a próxima dose, retornos e o saco de ração para eles aparecerem aqui.</li>';
+    : `<li class="vazio">${vazioIlustrado('agenda', 'Nada marcado para os próximos 60 dias. Vacinas com a próxima dose, retornos e o saco de ração aparecem aqui.', 'Registrar vacina', 'saude|prevencao|#saude-nome|vacina')}</li>`;
 }
 $('#lista-proximos').addEventListener('click', irDoEvento);
 $('#btn-ver-agenda').addEventListener('click', () => irPara('agenda'));
@@ -8111,14 +8467,15 @@ function renderTudo() {
   $('#resumo-pet').hidden = !temPet;
   $('#abas').hidden = !temPet;
   for (const a of ABAS) $('#aba-' + a).hidden = !temPet || abaAtual !== a;
+  if (typeof aplicarCorPet === 'function') { try { aplicarCorPet(); } catch (e) { console.warn('cor do pet', e); } }
   if (!temPet) return;
   renderResumo();
   // (as partes de padrões, vários pets e lembretes ficam no último <script>, carregado depois)
-  if (abaAtual === 'inicio') { renderProximos(); if (typeof renderPadroes === 'function') { renderPadroes(); renderTodosPets(); } }
+  if (abaAtual === 'inicio') { renderProximos(); if (typeof renderPadroes === 'function') { renderPadroes(); renderTodosPets(); } if (typeof renderContatos === 'function') { try { renderContatos(); } catch (e) { console.warn('contatos', e); } } }
   else if (abaAtual === 'agenda') { renderAgenda(); if (typeof renderLembretes === 'function') renderLembretes(); }
   else if (abaAtual === 'peso') { renderPeso(); renderEcc(); renderListaEcc(); renderRacao(); renderSaco(); renderAlimentos(); }
   else if (abaAtual === 'diario') renderDiario();
-  else { renderSaude(); renderClinico(); renderRaca(); }
+  else { renderSaude(); renderClinico(); renderRaca(); if (typeof renderCirurgias === 'function') { try { renderCirurgias(); } catch (e) { console.warn('cirurgias', e); } } }
 }
 
 $('#peso-data').value = hojeISO();
@@ -8151,6 +8508,7 @@ const NOTIF_CATS = {
   retornos: { nome: 'Retornos no veterinário', re: /^ret-/ },
   agenda: { nome: 'Compromissos da agenda', re: /^cmp-/ },
   datas: { nome: 'Aniversário e cio', re: /^(niver-|cio-)/ },
+  cirurgia: { nome: 'Recuperação de cirurgia (pontos e retorno)', re: /^cir-/ },
 };
 function categoriaNotif(chave) { return Object.keys(NOTIF_CATS).find((k) => NOTIF_CATS[k].re.test(chave || '')) || ''; }
 function prefsNotif() {
@@ -8429,6 +8787,7 @@ const CORES_FUNDO = {
   padrao: ['Padrão', '#f3f4f6', '#257de0'], azul: ['Azul', '#e6f0fb', '#1f6fd1'], amarelo: ['Amarelo', '#fbf3d5', '#8a5a00'],
   verde: ['Verde', '#e5f3e8', '#1d7a3a'], vermelho: ['Vermelho', '#fbe7e5', '#b3261e'], roxo: ['Roxo', '#ece6f8', '#5e35b1'],
   lilas: ['Lilás', '#f5ecfa', '#8e44ad'], laranja: ['Laranja', '#fdeedd', '#a84f00'],
+  coral: ['Coral', '#fdece7', '#c0392b'], terracota: ['Terracota', '#f7ece4', '#9c4221'], 'verde-agua': ['Verde-água', '#e0f4f1', '#0f766e'], petroleo: ['Petróleo', '#e3eef2', '#155e75'], rosa: ['Rosa', '#fcebf3', '#be185d'], creme: ['Creme', '#f8f3e8', '#7c5a2a'], ardosia: ['Ardósia', '#e9edf2', '#475569'],
 };
 let corFundo = 'padrao';
 try { const c = localStorage.getItem('diario-pet-cor'); if (CORES_FUNDO[c]) corFundo = c; } catch (e) { /* ignora */ }
@@ -9912,6 +10271,680 @@ $('#form-lote').addEventListener('submit', (ev) => {
 });
 
 /* Primeira pintura das partes novas (o render geral já rodou antes deste bloco) */
+renderTudo();
+  </script>
+  <script>
+/* Diário do Pet — partes novas: cor de cada pet, tamanho do texto, faixa de peso da raça,
+   recuperação de cirurgia, passeios, contatos, deslizar para marcar e estados vazios.
+   Bloco separado: um erro aqui não impede o resto do app de carregar. */
+
+/* ---------- Cor de cada pet ---------- */
+// [nome, matiz, saturação]: a luminosidade é calculada para dar contraste no claro e no escuro
+const PET_CORES = {
+  coral: ['Coral', 8, 75], laranja: ['Laranja', 26, 85], caramelo: ['Caramelo', 34, 60], mostarda: ['Mostarda', 45, 85],
+  verde: ['Verde', 140, 55], 'verde-agua': ['Verde-água', 172, 70], azul: ['Azul', 212, 78], indigo: ['Índigo', 235, 60],
+  roxo: ['Roxo', 272, 55], rosa: ['Rosa', 330, 70], vinho: ['Vinho', 346, 58], grafite: ['Grafite', 215, 14],
+};
+function hslHex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+  return '#' + [f(0), f(8), f(4)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+function luminancia(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+// Par de cores (tema claro, tema escuro) com texto legível por cima e sobre o fundo
+function coresDoTom(h, s) {
+  let lc = 46; while (lc > 15 && contraste(hslHex(h, s, lc), '#ffffff') < 4.6) lc -= 2;
+  let le = 58; while (le < 90 && (contraste(hslHex(h, s, le), '#111111') < 6 || contraste(hslHex(h, s, le), '#1c1d20') < 4.6)) le += 2;
+  return [hslHex(h, s, lc), hslHex(h, s, le)];
+}
+// Cor da foto: o tom mais presente entre os pixels coloridos (ignora cinzas, pretos e brancos)
+const corFotoCache = new Map();
+function chaveFoto(p) { return p.id + ':' + p.foto.length + ':' + p.foto.slice(-24); }
+function calcularCorDaFoto(p) {
+  const k = chaveFoto(p);
+  if (corFotoCache.has(k)) return;
+  corFotoCache.set(k, null); // em cálculo
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const cv = document.createElement('canvas'); cv.width = 40; cv.height = 40;
+      const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, 40, 40);
+      const d = cx.getImageData(0, 0, 40, 40).data;
+      const bins = new Array(24).fill(0), somaS = new Array(24).fill(0);
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
+        if (dl < 0.08 || l < 0.12 || l > 0.92) continue;
+        const sat = dl / (1 - Math.abs(2 * l - 1));
+        if (sat < 0.18) continue;
+        let h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
+        h = (h * 60 + 360) % 360;
+        const bi = Math.floor(h / 15);
+        bins[bi] += sat; somaS[bi] += sat;
+      }
+      const melhor = bins.indexOf(Math.max(...bins));
+      const total = bins.reduce((a, b) => a + b, 0);
+      // poucos pixels coloridos (pet preto, branco ou cinza): sem cor da foto
+      corFotoCache.set(k, total > 40 ? [melhor * 15 + 7, Math.max(35, Math.min(80, Math.round((somaS[melhor] / (bins[melhor] || 1)) * 100)))] : false);
+    } catch (e) { corFotoCache.set(k, false); }
+    aplicarCorPet();
+  };
+  img.onerror = () => { corFotoCache.set(k, false); };
+  img.src = p.foto;
+}
+function tomDoPet(p) {
+  if (p.cor && PET_CORES[p.cor]) return PET_CORES[p.cor].slice(1);
+  if (p.foto) {
+    const c = corFotoCache.get(chaveFoto(p));
+    if (c === undefined) calcularCorDaFoto(p);
+    if (c) return c;
+  }
+  const chaves = Object.keys(PET_CORES).filter((k) => k !== 'grafite');
+  const i = Math.max(0, estado.pets.findIndex((x) => x.id === p.id));
+  return PET_CORES[chaves[(i * 5 + 4) % chaves.length]].slice(1); // pets vizinhos ganham cores bem diferentes
+}
+function corPetLigada() { try { return localStorage.getItem('diario-pet-cor-pet') !== '0'; } catch (e) { return true; } }
+function aplicarCorPet() {
+  const raiz = document.documentElement, p = petAtual();
+  if (!p || !corPetLigada()) { delete raiz.dataset.petCor; return; }
+  const [h, s] = tomDoPet(p);
+  const [claro, escuro] = coresDoTom(h, s);
+  raiz.style.setProperty('--pet-claro', claro);
+  raiz.style.setProperty('--pet-escuro', escuro);
+  raiz.dataset.petCor = '1';
+}
+function renderCoresPet() {
+  const box = $('#pet-cores');
+  if (!box) return;
+  const auto = `<button type="button" class="cor-pet auto" role="radio" aria-checked="${!corForm}" data-cor-pet="" title="Automática${fotoForm ? ' (da foto)' : ''}" aria-label="Automática${fotoForm ? ', tirada da foto' : ''}">Auto</button>`;
+  box.innerHTML = auto + Object.entries(PET_CORES).map(([k, [nome, h, s]]) =>
+    `<button type="button" class="cor-pet" role="radio" aria-checked="${corForm === k}" data-cor-pet="${k}" title="${nome}" aria-label="${nome}" style="background:${coresDoTom(h, s)[0]}"></button>`).join('');
+}
+$('#pet-cores').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-cor-pet]');
+  if (!b) return;
+  corForm = b.dataset.corPet;
+  renderCoresPet();
+});
+$('#cfg-cor-pet').checked = corPetLigada();
+$('#cfg-cor-pet').addEventListener('change', (ev) => {
+  try { localStorage.setItem('diario-pet-cor-pet', ev.target.checked ? '1' : '0'); } catch (e) { /* ignora */ }
+  aplicarCorPet();
+});
+// Porte: só faz sentido para cães (raças com variedades e SRD)
+function ajustarPorte() { $('#pet-porte-rot').hidden = $('#pet-especie').value !== 'cao'; }
+$('#pet-especie').addEventListener('change', ajustarPorte);
+$('#pet-foto').addEventListener('change', () => setTimeout(renderCoresPet, 600));
+ajustarPorte();
+renderCoresPet();
+
+/* ---------- Tamanho do texto ---------- */
+let textoTam = 'normal';
+try { const t = localStorage.getItem('diario-pet-texto'); if (t === 'grande' || t === 'maior') textoTam = t; } catch (e) { /* ignora */ }
+function aplicarTexto() { if (textoTam === 'normal') delete document.documentElement.dataset.texto; else document.documentElement.dataset.texto = textoTam; }
+document.querySelectorAll('input[name="texto-tam"]').forEach((el) => {
+  el.checked = el.value === textoTam;
+  el.addEventListener('change', () => {
+    textoTam = el.value;
+    try { localStorage.setItem('diario-pet-texto', textoTam); } catch (e) { /* ignora */ }
+    aplicarTexto();
+    if (petAtual() && abaAtual === 'peso') renderTudo(); // o gráfico é redesenhado na nova largura
+  });
+});
+aplicarTexto();
+
+/* ---------- Faixa de peso da raça ---------- */
+// Pesos de adulto dos padrões das raças (FCI, AKC e CBKC). f = fêmea, m = macho (quando o padrão separa).
+const FAIXAS_CAO = [
+  { re: /yorkshire|yorkie/, n: 'Yorkshire', f: [2, 3.2] },
+  { re: /chihuahua/, n: 'Chihuahua', f: [1.5, 3] },
+  { re: /spitz|pomerania|lulu/, n: 'Spitz Alemão anão', f: [1.9, 3.5] },
+  { re: /maltes/, n: 'Maltês', f: [2, 4] },
+  { re: /pinscher/, n: 'Pinscher miniatura', f: [4, 6] },
+  { re: /shih ?tzu|shitzu/, n: 'Shih Tzu', f: [4.5, 8] },
+  { re: /lhasa/, n: 'Lhasa Apso', f: [5, 8] },
+  { re: /pequines/, n: 'Pequinês', f: [3.5, 6] },
+  { re: /\bpug\b/, n: 'Pug', f: [6.3, 8.1] },
+  { re: /bulldog frances|buldogue frances/, n: 'Bulldog Francês', f: [8, 13], m: [9, 14] },
+  { re: /bulldog ingles|buldogue ingles|english bulldog|\bbulldog$/, n: 'Bulldog Inglês', f: [18, 23], m: [23, 25] },
+  { re: /jack russell|jack russel|\bjrt\b|parson/, n: 'Jack Russell', f: [5, 8] },
+  { re: /fox paulistinha|paulistinha|terrier brasileiro/, n: 'Fox Paulistinha', f: [6, 10] },
+  { re: /bichon/, n: 'Bichon Frisé', f: [5, 8] },
+  { re: /cavalier/, n: 'Cavalier King Charles', f: [5.4, 8.2] },
+  { re: /west highland|westie/, n: 'West Highland', f: [6.5, 9] },
+  { re: /beagle/, n: 'Beagle', f: [9, 14] },
+  { re: /cocker americano/, n: 'Cocker Americano', f: [9, 13] },
+  { re: /cocker/, n: 'Cocker Spaniel', f: [12, 15] },
+  { re: /corgi/, n: 'Corgi', f: [10, 14] },
+  { re: /border collie/, n: 'Border Collie', f: [12, 19], m: [14, 20] },
+  { re: /staffordshire bull|staff bull|staffbull/, n: 'Staffordshire Bull Terrier', f: [11, 15.5], m: [13, 17] },
+  { re: /american staff|amstaff/, n: 'American Staffordshire', f: [18, 25], m: [25, 32] },
+  { re: /pit ?bull|american pit/, n: 'Pit Bull', f: [14, 23], m: [16, 27] },
+  { re: /shar ?pei/, n: 'Shar Pei', f: [18, 25], m: [20, 27] },
+  { re: /basset/, n: 'Basset Hound', f: [20, 29] },
+  { re: /husky/, n: 'Husky Siberiano', f: [16, 23], m: [20, 27] },
+  { re: /samoied|samoyed/, n: 'Samoieda', f: [16, 23], m: [20, 30] },
+  { re: /chow/, n: 'Chow Chow', f: [20, 27], m: [25, 32] },
+  { re: /dalmata/, n: 'Dálmata', f: [20, 27], m: [24, 32] },
+  { re: /boxer/, n: 'Boxer', f: [25, 29], m: [27, 32] },
+  { re: /golden/, n: 'Golden Retriever', f: [25, 30], m: [29, 34] },
+  { re: /labrador/, n: 'Labrador', f: [25, 32], m: [29, 36] },
+  { re: /malinois|pastor belga/, n: 'Pastor Belga', f: [20, 25], m: [25, 30] },
+  { re: /pastor australiano|australian shepherd/, n: 'Pastor Australiano', f: [16, 25], m: [23, 32] },
+  { re: /shetland|sheltie/, n: 'Pastor de Shetland', f: [6, 12] },
+  { re: /pastor alemao|german shepherd/, n: 'Pastor Alemão', f: [22, 32], m: [30, 40] },
+  { re: /weimaraner/, n: 'Weimaraner', f: [25, 35], m: [30, 40] },
+  { re: /doberman/, n: 'Dobermann', f: [32, 35], m: [40, 45] },
+  { re: /rottweiler|rottweiller/, n: 'Rottweiler', f: [35, 48], m: [43, 60] },
+  { re: /cane corso/, n: 'Cane Corso', f: [40, 45], m: [45, 50] },
+  { re: /akita/, n: 'Akita', f: [30, 45], m: [35, 55] },
+  { re: /fila/, n: 'Fila Brasileiro', f: [40, 50], m: [50, 65] },
+  { re: /sao bernardo|saint bernard/, n: 'São Bernardo', f: [54, 70], m: [64, 82] },
+  { re: /dogue alemao|great dane/, n: 'Dogue Alemão', f: [45, 59], m: [54, 80] },
+  // raças com variedades de tamanho: a palavra no nome decide
+  { re: /poodle/, var: [[/toy|micro/, 'Poodle toy', [2, 4]], [/mini|anao/, 'Poodle miniatura', [4, 7]], [/medio/, 'Poodle médio', [7, 12]], [/standard|gigante|grande/, 'Poodle gigante', [20, 32]]] },
+  { re: /schnauzer/, var: [[/gigante/, 'Schnauzer gigante', [25, 48]], [/standard|medio/, 'Schnauzer médio', [14, 20]], [/.*/, 'Schnauzer miniatura', [5, 8]]] },
+  { re: /dachshund|salsicha|teckel|cofap/, var: [[/mini|kaninchen|anao/, 'Dachshund miniatura', [3.5, 5.5]], [/.*/, 'Dachshund padrão', [6.5, 12]]] },
+];
+const FAIXAS_GATO = [
+  { re: /persa|himalaio/, n: 'Persa', f: [3, 5.5] },
+  { re: /siames/, n: 'Siamês', f: [2.5, 4.5] },
+  { re: /maine coon/, n: 'Maine Coon', f: [4.5, 6], m: [6, 9] },
+  { re: /angora/, n: 'Angorá', f: [2.5, 4.5] },
+  { re: /ragdoll/, n: 'Ragdoll', f: [4.5, 6.5], m: [6, 9] },
+  { re: /british|britanico/, n: 'British Shorthair', f: [4, 6], m: [5, 8] },
+  { re: /bengal/, n: 'Bengal', f: [3.5, 5.5], m: [4.5, 7] },
+  { re: /sphynx|esfinge/, n: 'Sphynx', f: [3, 5] },
+  { re: /russo azul/, n: 'Azul Russo', f: [3, 5] },
+];
+const PORTES = { mini: ['porte mini', [1.5, 4]], pequeno: ['porte pequeno', [4, 10]], medio: ['porte médio', [10, 25]], grande: ['porte grande', [25, 45]], gigante: ['porte gigante', [45, 80]] };
+function faixaPeso(p) {
+  const t = normalizar(p.raca);
+  let nome = '', fx = null, origem = 'raca';
+  const lista = p.especie === 'gato' ? FAIXAS_GATO : FAIXAS_CAO;
+  const r = t ? lista.find((x) => x.re.test(t)) : null;
+  if (r && r.var) { const v = r.var.find(([re]) => re.test(t)); if (v) { nome = v[1]; fx = v[2]; } }
+  else if (r) {
+    nome = r.n;
+    fx = !r.m ? r.f : p.sexo === 'macho' ? r.m : p.sexo === 'femea' ? r.f : [Math.min(r.f[0], r.m[0]), Math.max(r.f[1], r.m[1])];
+    if (r.m && SEXOS[p.sexo]) nome += p.sexo === 'macho' ? ' macho' : ' fêmea';
+  }
+  if (!fx && p.especie === 'cao' && PORTES[p.porte]) { [nome, fx] = PORTES[p.porte]; origem = 'porte'; }
+  if (!fx && p.especie === 'gato') { nome = 'gato sem raça definida'; fx = [3.5, 5.5]; origem = 'srd'; }
+  if (!fx) return null;
+  const meses = idadeEmMeses(p.nascimento);
+  const mesesAdulto = p.especie === 'gato' ? 12 : fx[1] <= 10 ? 10 : fx[1] <= 25 ? 12 : fx[1] <= 45 ? 15 : 18;
+  return { min: fx[0], max: fx[1], nome, curto: nome.length > 22 ? nome.split(' ')[0] : nome, origem, mesesAdulto, adulto: meses === null || meses >= mesesAdulto };
+}
+function situacaoPeso(f, kg) {
+  if (kg > f.max) return { pct: Math.round(((kg - f.max) / f.max) * 100), lado: 'acima' };
+  if (kg < f.min) return { pct: Math.round(((f.min - kg) / f.min) * 100), lado: 'abaixo' };
+  return { pct: 0, lado: 'dentro' };
+}
+function renderFaixaPeso(regs) {
+  const el = $('#peso-faixa'), p = petAtual();
+  if (!el || !p) return;
+  const f = faixaPeso(p);
+  if (!f) {
+    el.hidden = false;
+    el.innerHTML = `<p>Para ver a faixa de peso de referência, informe a raça ou o porte em <button type="button" class="link" data-editar-pet-atual>Meus pets → Editar</button>.</p>`;
+    return;
+  }
+  const ult = regs[regs.length - 1];
+  const fonte = f.origem === 'porte' ? `faixa típica de cães de ${f.nome}` : f.origem === 'srd' ? 'faixa típica de gatos adultos sem raça definida (varia com a estrutura)' : `padrão da raça ${f.nome}`;
+  if (!f.adulto) {
+    el.hidden = false;
+    el.innerHTML = `<p><strong>Filhote em crescimento.</strong> A faixa de adulto (${fmtNum(f.min, 1)} a ${fmtNum(f.max, 1)} kg, ${esc(fonte)}) vale a partir de cerca de ${f.mesesAdulto} meses. Até lá, o importante é ganhar peso de forma constante.</p>`;
+    return;
+  }
+  const ideal = ultimaAvaliacao()?.pesoIdeal;
+  let regua = '', txt = '';
+  if (ult) {
+    const lo = Math.min(f.min * 0.75, ult.kg * 0.95), hi = Math.max(f.max * 1.25, ult.kg * 1.05);
+    const pos = (v) => ((v - lo) / (hi - lo)) * 100;
+    regua = `<div class="regua" role="img" aria-label="Último peso ${fmtKg(ult.kg)}; faixa de ${fmtNum(f.min, 1)} a ${fmtNum(f.max, 1)} kg">
+      <span class="ok" style="left:${pos(f.min).toFixed(1)}%;width:${(pos(f.max) - pos(f.min)).toFixed(1)}%"></span>
+      <span class="marca" style="left:${pos(ult.kg).toFixed(1)}%"></span></div>
+      <div class="escala"><span>${fmtNum(lo, 1)} kg</span><span>${fmtNum(hi, 1)} kg</span></div>`;
+    const st = situacaoPeso(f, ult.kg);
+    txt = st.lado === 'dentro' ? `<span class="selo ok">Dentro da faixa</span>`
+      : `<span class="selo ${st.pct > 10 ? 'atrasada' : 'perto'}">${st.pct}% ${st.lado} da faixa</span>`;
+  }
+  el.hidden = false;
+  el.innerHTML = `<strong>Peso de referência:</strong> ${fmtNum(f.min, 1)} a ${fmtNum(f.max, 1)} kg <span class="delta">(${esc(fonte)})</span>
+    ${regua}${txt ? `<p>${ult ? `Último peso: <strong>${fmtKg(ult.kg)}</strong> ` : ''}${txt}</p>` : '<p>Registre um peso para comparar.</p>'}
+    <p class="nota">${ideal ? `O escore corporal indica peso ideal de <strong>${fmtKg(ideal)}</strong> para ${esc(p.nome)}: ele vale mais que a faixa da raça. ` : ''}Cada pet tem uma estrutura: use a faixa como referência e o escore corporal (Corpo) para decidir.</p>`;
+}
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('[data-editar-pet-atual]')) return;
+  abrirPainelPets(); editarPet(estado.petAtual); $('#pet-porte').focus();
+});
+
+/* ---------- Recuperação de cirurgia ---------- */
+const TIPOS_CIRURGIA = { castracao: 'Castração', dental: 'Limpeza ou extração dentária', pele: 'Cirurgia de pele / nódulo', outra: 'Cirurgia' };
+// Prazos usuais de recuperação (dias depois da cirurgia). O veterinário que operou pode orientar diferente.
+function protocoloCirurgia(c, p) {
+  const gato = p.especie === 'gato', femea = p.sexo === 'femea';
+  let pr;
+  if (c.tipo === 'castracao') {
+    pr = femea ? { repouso: 14, colar: 14, pontos: 10, retorno: 10 }
+      : gato ? { repouso: 5, colar: 7, pontos: 10, retorno: 0 } : { repouso: 10, colar: 10, pontos: 10, retorno: 10 };
+  } else if (c.tipo === 'dental') pr = { repouso: 2, colar: 0, pontos: 0, retorno: 10, mole: 10 };
+  else if (c.tipo === 'pele') pr = { repouso: 7, colar: 12, pontos: 12, retorno: 12 };
+  else pr = { repouso: 14, colar: 12, pontos: 12, retorno: 12 };
+  if (c.pontos !== 'retirar') pr.pontos = 0;
+  const notas = [];
+  if (pr.repouso) notas.push(`Repouso por ${pr.repouso} dias: sem correr, pular, subir em sofá ou escada.${c.tipo === 'castracao' && femea ? ' Na castração de fêmea o corte é na barriga: o repouso evita hérnia e abertura dos pontos.' : ''}`);
+  if (pr.colar) notas.push(`Colar elisabetano ou roupa cirúrgica o tempo todo por ${pr.colar} dias${pr.pontos ? ' (até tirar os pontos)' : ''}: lamber abre e infecciona o corte.`);
+  if (pr.mole) notas.push(`Comida úmida ou ração amolecida por ${pr.mole} dias; nada de ossos, petiscos duros ou brinquedos de morder até liberar.`);
+  if (c.tipo !== 'dental') notas.push('Sem banho e sem molhar o corte até a retirada dos pontos ou a liberação do veterinário.');
+  if (c.tipo === 'castracao' && gato && !femea) notas.push('Na castração de gato macho, troque a areia por papel picado ou areia sem pó nos primeiros dias.');
+  notas.push('Dê os remédios pelo tempo inteiro receitado, mesmo que o pet pareça bem. Siga sempre a orientação de quem operou.');
+  const fim = Math.max(pr.repouso, pr.colar, pr.pontos, pr.retorno, pr.mole || 0, 3);
+  const dataPontos = pr.pontos ? (c.retorno && c.pontos === 'retirar' ? c.retorno : somarDias(c.data, pr.pontos)) : '';
+  const dataRetorno = c.retorno || (pr.retorno ? somarDias(c.data, pr.retorno) : '');
+  return { ...pr, notas, fim, dataFim: somarDias(c.data, fim), dataPontos, dataRetorno };
+}
+function itensChecklist(c, pr, dia) {
+  const it = [];
+  it.push(c.tipo === 'dental' ? ['boca', 'Boca: sem sangramento e comendo sem dor aparente'] : ['corte', 'Olhei o corte: limpo, seco, sem inchaço, pus ou sangue']);
+  if (pr.colar && dia <= pr.colar) it.push(['colar', 'Colar ou roupa no lugar: não lambeu nem mordeu o corte']);
+  if (pr.repouso && dia <= pr.repouso) it.push(['repouso', 'Ficou em repouso (sem correr nem pular)']);
+  it.push(['comeu', 'Comeu e bebeu água']);
+  it.push(['xixi', 'Fez xixi e cocô']);
+  it.push(['remedio', 'Deu os remédios na hora certa (se houver)']);
+  return it;
+}
+const cirurgiasDoPet = (id) => estado.cirurgias.filter((c) => c.petId === id).sort((a, b) => b.data.localeCompare(a.data));
+function cirurgiaAtiva(p) {
+  const hoje = hojeISO();
+  return cirurgiasDoPet(p.id).find((c) => !c.encerrada && c.data <= hoje && protocoloCirurgia(c, p).dataFim >= hoje) || null;
+}
+function diaDaRecuperacao(c) { return diasEntre(c.data, hojeISO()); }
+function renderCirurgias() {
+  const p = petAtual();
+  if (!p) return;
+  const box = $('#cirurgia-ativa'), hoje = hojeISO();
+  const c = cirurgiaAtiva(p);
+  $('#nova-cirurgia-sum').textContent = c ? 'Registrar outra cirurgia' : 'Registrar cirurgia ou castração';
+  if (!c) {
+    box.innerHTML = vazioIlustrado('curativo', 'Nenhuma recuperação em andamento. Depois de uma castração ou cirurgia, registre aqui: o app mostra o checklist do dia, quando tirar os pontos e o retorno.', 'Registrar cirurgia', 'saude|clinico|#cir-tipo');
+  } else {
+    const pr = protocoloCirurgia(c, p), dia = diaDaRecuperacao(c);
+    const feitos = (c.dias || {})[hoje] || [];
+    const itens = itensChecklist(c, pr, dia);
+    const marcos = [];
+    if (pr.repouso) marcos.push(['Fim do repouso', somarDias(c.data, pr.repouso), '']);
+    if (pr.colar && somarDias(c.data, pr.colar) !== pr.dataPontos) marcos.push(['Pode tirar o colar', somarDias(c.data, pr.colar), '']);
+    if (pr.mole) marcos.push(['Volta à comida normal', somarDias(c.data, pr.mole), '']);
+    if (pr.dataPontos) marcos.push([pr.dataRetorno === pr.dataPontos ? 'Retorno e retirada dos pontos' : 'Retirar os pontos', pr.dataPontos, 'pontos']);
+    if (pr.dataRetorno && pr.dataRetorno !== pr.dataPontos) marcos.push(['Retorno no veterinário', pr.dataRetorno, 'retorno']);
+    marcos.sort((a, b) => a[1].localeCompare(b[1]));
+    const feitoMarco = (k) => (k === 'pontos' && c.pontosFeito) || (k === 'retorno' && c.retornoFeito);
+    box.innerHTML = `
+      <div class="rec-cab"><span class="rec-dia">Dia ${dia}</span><span class="rec-de">de ${pr.fim} · ${esc(TIPOS_CIRURGIA[c.tipo] || 'Cirurgia')} em ${fmtData(c.data)}</span></div>
+      <div class="barra-rec" role="progressbar" aria-valuemin="0" aria-valuemax="${pr.fim}" aria-valuenow="${dia}"><span style="width:${Math.min(100, (dia / pr.fim) * 100).toFixed(0)}%"></span></div>
+      <h3>Checklist de hoje <span class="selo-n ${feitos.length >= itens.length ? '' : 'perto'}">${itens.filter(([k]) => feitos.includes(k)).length}/${itens.length}</span></h3>
+      <ul class="checklist">${itens.map(([k, t]) => `<li><label><input type="checkbox" data-check-cir="${c.id}|${k}"${feitos.includes(k) ? ' checked' : ''}><span>${t}</span></label></li>`).join('')}</ul>
+      <ul class="marcos">${marcos.map(([t, d, k]) => {
+        const n = diasEntre(hoje, d), ok = feitoMarco(k);
+        return `<li class="${ok || (n < 0 && !k) ? 'passou' : n === 0 ? 'hoje-m' : ''}">${ic(k ? 'estetoscopio' : 'relogio')}<span>${t}<br><span class="delta">${fmtData(d)}</span></span>
+          <span class="quando">${ok ? '✓ feito' : n < 0 ? (k ? 'atrasado' : 'passou') : n === 0 ? 'hoje' : `em ${plural(n, 'dia', 'dias')}`}</span>
+          ${k && !ok && n <= 2 ? `<button type="button" class="btn pequeno" data-marco-cir="${c.id}|${k}">Feito</button>` : ''}</li>`;
+      }).join('')}</ul>
+      <ul class="notas-meta">${pr.notas.map((n) => `<li>${n}</li>`).join('')}</ul>
+      <p class="urgente">${ic('urgente')} Procure o veterinário se: sangramento que não para, corte abrindo, pus ou cheiro ruim, inchaço que aumenta, apatia forte, vômitos, mais de 24 h sem comer ou sem fazer xixi, gengiva pálida.</p>
+      ${c.obs ? `<p class="nota">${esc(c.obs)}</p>` : ''}
+      <div class="acoes"><button type="button" class="btn pequeno" data-encerrar-cir="${c.id}">Encerrar acompanhamento</button>
+        <button type="button" class="btn pequeno perigo" data-remover-cir="${c.id}">Excluir</button></div>`;
+  }
+  const antigas = cirurgiasDoPet(p.id).filter((x) => x !== c);
+  $('#det-cirurgias-antigas').hidden = !antigas.length;
+  $('#lista-cirurgias').innerHTML = antigas.map((x) => `<li><span class="ic-lista">${ic('curativo')}</span><div class="info"><div class="principal">${esc(TIPOS_CIRURGIA[x.tipo] || 'Cirurgia')}</div>
+    <div class="secundario">${fmtData(x.data)}${x.data > hoje ? ' (agendada)' : ''}${x.obs ? ' · ' + esc(x.obs) : ''}</div></div>
+    <button type="button" class="btn pequeno perigo" data-remover-cir="${x.id}">Excluir</button></li>`).join('');
+  atualizarDicaCirurgia();
+}
+function atualizarDicaCirurgia() {
+  const p = petAtual();
+  if (!p) return;
+  const c = { tipo: $('#cir-tipo').value, pontos: $('#cir-pontos').value, data: $('#cir-data').value || hojeISO(), retorno: '' };
+  const pr = protocoloCirurgia(c, p);
+  $('#cir-dica').textContent = `Plano: ${[pr.repouso ? `repouso de ${pr.repouso} dias` : '', pr.colar ? `colar por ${pr.colar} dias` : '', pr.pontos ? `pontos com ~${pr.pontos} dias` : '', pr.retorno ? `retorno com ~${pr.retorno} dias` : '', pr.mole ? `comida mole por ${pr.mole} dias` : ''].filter(Boolean).join(', ')}. Se o veterinário marcou outra data, informe o retorno.`
+    + (c.tipo === 'castracao' ? ` O cadastro de ${p.nome} passa a constar como castrad${oa(p)}${p.sexo === 'femea' ? ' (e a previsão de cio é desligada)' : ''}.` : '');
+}
+$('#cir-tipo').addEventListener('change', () => {
+  const p = petAtual();
+  // castração de gato macho e procedimentos dentários em geral não têm pontos para tirar
+  $('#cir-pontos').value = $('#cir-tipo').value === 'dental' || ($('#cir-tipo').value === 'castracao' && p?.especie === 'gato' && p?.sexo !== 'femea') ? 'sem' : 'retirar';
+  atualizarDicaCirurgia();
+});
+$('#cir-pontos').addEventListener('change', atualizarDicaCirurgia);
+$('#cir-data').value = hojeISO();
+$('#cir-data').max = somarDias(hojeISO(), 60);
+$('#form-cirurgia').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const p = petAtual(), erro = $('#cir-erro');
+  if (!p) return;
+  const data = $('#cir-data').value, retorno = $('#cir-retorno').value;
+  if (!data) { erro.textContent = 'Informe a data da cirurgia.'; erro.hidden = false; return; }
+  if (retorno && retorno < data) { erro.textContent = 'O retorno não pode ser antes da cirurgia.'; erro.hidden = false; return; }
+  erro.hidden = true;
+  const tipo = $('#cir-tipo').value;
+  estado.cirurgias.push({ id: novoId(), petId: p.id, tipo: TIPOS_CIRURGIA[tipo] ? tipo : 'outra', data, retorno, pontos: $('#cir-pontos').value, obs: $('#cir-obs').value.trim(), dias: {}, criado: Date.now() });
+  if (tipo === 'castracao' && p.castrado !== true) { p.castrado = true; if (p.nutri) p.nutri.castrado = true; }
+  salvar();
+  $('#form-cirurgia').reset();
+  $('#cir-data').value = hojeISO();
+  $('#det-nova-cirurgia').open = false;
+  renderTudo();
+  $('#cartao-cirurgia').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#cartao-cirurgia').addEventListener('change', (ev) => {
+  const ch = ev.target.closest('[data-check-cir]');
+  if (!ch) return;
+  const [id, k] = ch.dataset.checkCir.split('|');
+  const c = estado.cirurgias.find((x) => x.id === id);
+  if (!c) return;
+  const hoje = hojeISO();
+  c.dias = c.dias || {};
+  const s = new Set(c.dias[hoje] || []);
+  if (ch.checked) s.add(k); else s.delete(k);
+  c.dias[hoje] = [...s];
+  if (ch.checked && navigator.vibrate) navigator.vibrate(12);
+  salvar(); renderTudo();
+});
+$('#cartao-cirurgia').addEventListener('click', (ev) => {
+  let b;
+  if ((b = ev.target.closest('[data-marco-cir]'))) {
+    const [id, k] = b.dataset.marcoCir.split('|');
+    const c = estado.cirurgias.find((x) => x.id === id);
+    if (c) { c[k === 'pontos' ? 'pontosFeito' : 'retornoFeito'] = hojeISO(); salvar(); renderTudo(); }
+  } else if ((b = ev.target.closest('[data-encerrar-cir]'))) {
+    const c = estado.cirurgias.find((x) => x.id === b.dataset.encerrarCir);
+    if (c && pedeConfirmacao(b, 'Encerrar?')) { c.encerrada = true; salvar(); renderTudo(); }
+  } else if ((b = ev.target.closest('[data-remover-cir]'))) {
+    if (pedeConfirmacao(b, 'Excluir?')) { estado.cirurgias = estado.cirurgias.filter((x) => x.id !== b.dataset.removerCir); salvar(); renderTudo(); }
+  }
+});
+
+/* ---------- Passeios (cães) e brincadeiras (gatos) ---------- */
+const ENERGIA_ALTA = /border collie|jack russell|jack russel|\bjrt\b|parson|husky|malamute|pastor|malinois|labrador|golden|dalmata|boxer|weimaraner|pit ?bull|staffordshire|american staff|beagle|paulistinha|terrier brasileiro|doberman|vizsla|pointer|setter|springer|schnauzer gigante|cane corso|bull terrier/;
+const ENERGIA_BAIXA = /\bpug\b|bulldog|buldogue|shih ?tzu|shitzu|lhasa|pequines|maltes|basset|chow|sao bernardo|cavalier|bichon|shar ?pei/;
+const BRAQUI = /\bpug\b|bulldog|buldogue|shih ?tzu|shitzu|pequines|boston|boxer|lhasa|cavalier|persa|exotico/;
+function metaAtividade(p) {
+  const t = normalizar(p.raca), meses = idadeEmMeses(p.nascimento), notas = [];
+  const f = faixaPeso(p);
+  if (p.especie === 'gato') {
+    let min = 30;
+    if (meses !== null && meses >= 132) { min = 20; notas.push('Gato idoso: sessões mais curtas e calmas, no chão (sem exigir saltos).'); }
+    notas.push('Faça 2 a 3 sessões de 10 a 15 minutos com varinha, bolinha ou petisco escondido, de preferência antes das refeições (imita a caça).');
+    notas.push('Termine deixando ele "pegar" o brinquedo: evita frustração.');
+    if (BRAQUI.test(t)) notas.push('Raça de focinho curto: pare se ficar ofegante de boca aberta.');
+    return { min, rotulo: 'brincadeira ativa', energia: '', notas };
+  }
+  let energia = ENERGIA_ALTA.test(t) ? 'alta' : ENERGIA_BAIXA.test(t) ? 'baixa' : 'media';
+  let min = energia === 'alta' ? 90 : energia === 'baixa' ? 30 : (f && f.max <= 10 ? 45 : 60);
+  if (meses !== null && meses < 12) {
+    min = Math.min(min, Math.max(10, meses * 10));
+    notas.push(`Filhote: a regra prática é cerca de 5 minutos por mês de idade, até 2 vezes por dia (${Math.max(5, meses * 5)} min por passeio agora), em ritmo calmo e sem corrida longa.`);
+    notas.push('Antes de completar as vacinas, passeie só onde não circulam outros cães, ou pergunte ao veterinário.');
+  } else if (meses !== null && meses >= (f && f.max > 25 ? 84 : 96)) {
+    min = Math.round((min * 0.7) / 5) * 5;
+    notas.push('Idoso: prefira vários passeios curtos e calmos a um passeio longo. Pare se ele mancar, cansar ou ficar para trás.');
+  }
+  if (BRAQUI.test(t)) notas.push('Focinho curto: evite calor e sol forte (passeie cedo ou à noite). Respiração ruidosa ou língua roxa: pare e procure sombra.');
+  const ult = pesosDoPet()[pesosDoPet().length - 1];
+  if (f && f.adulto && ult && ult.kg > f.max * 1.1) notas.push('Acima do peso: aumente aos poucos (uns 5 minutos a mais por semana) e combine com o ajuste da ração.');
+  notas.push('Asfalto quente queima as patas: encoste a mão no chão por 7 segundos; se não aguentar, está quente demais.');
+  return { min, rotulo: 'de passeio', energia, notas };
+}
+const passeiosDoPet = (id) => estado.passeios.filter((x) => x.petId === id).sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
+const LETRAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+function renderPasseios() {
+  const p = petAtual();
+  if (!p) return;
+  const gato = p.especie === 'gato';
+  $('#subaba-passeios').textContent = gato ? 'Brincadeiras' : 'Passeios';
+  $('#passeio-titulo').textContent = gato ? 'Brincadeiras' : 'Passeios';
+  const meta = metaAtividade(p), hoje = hojeISO();
+  const regs = passeiosDoPet(p.id);
+  const porDia = {};
+  for (const r of regs) porDia[r.data] = (porDia[r.data] || 0) + (Number(r.min) || 0);
+  const dias = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i - 6));
+  const total = dias.reduce((t, d) => t + (porDia[d] || 0), 0), metaSem = meta.min * 7;
+  const falta = Math.max(0, metaSem - total);
+  const energiaTxt = meta.energia ? ` · energia ${meta.energia === 'media' ? 'média' : meta.energia}${p.raca ? '' : ' (sem raça informada)'}` : '';
+  $('#passeio-meta').innerHTML = `
+    <div class="meta-semana"><span class="meta-num">${fmtInt(total)}</span><span class="meta-de">de ${fmtInt(metaSem)} min nos últimos 7 dias</span></div>
+    <div class="barra-rec"><span style="width:${Math.min(100, (total / metaSem) * 100).toFixed(0)}%"></span></div>
+    <div class="dias-semana" aria-hidden="true">${dias.map((d) => {
+      const v = porDia[d] || 0, pct = Math.min(100, (v / meta.min) * 100);
+      return `<div class="dia${d === hoje ? ' hoje-d' : ''}"><span>${v || ''}</span><span class="barra-dia ${v >= meta.min ? 'cheia' : v ? 'parcial' : ''}" style="height:${Math.max(4, pct * 0.6).toFixed(0)}px"></span><span>${LETRAS_SEMANA[dataLocal(d).getDay()]}</span></div>`;
+    }).join('')}</div>
+    <p>${falta ? `Faltam <strong>${fmtInt(falta)} min</strong> para a meta da semana.` : '<span class="selo ok">✓ Meta da semana cumprida</span>'} Meta para ${esc(p.nome)}: <strong>~${meta.min} min por dia</strong> ${meta.rotulo}${energiaTxt}.</p>
+    <details class="historico"><summary>Por que essa meta</summary><ul class="notas-meta">${meta.notas.map((n) => `<li>${n}</li>`).join('')}</ul>
+      <p class="nota">Referência geral (PDSA e Kennel Club, Reino Unido). Cada pet é um: ajuste com o veterinário, principalmente com problema de coluna, articulação, coração ou respiração.</p></details>`;
+  $('#passeio-rapidos').innerHTML = [15, 30, 45, 60].map((m) => `<button type="button" class="btn" data-passeio-rapido="${m}">+${m} min</button>`).join('');
+  $('#lista-passeios').innerHTML = regs.length ? regs.slice(0, 12).map((r) => `<li><span class="ic-lista">${ic(gato ? 'pata' : 'relogio')}</span>
+      <div class="info"><div class="principal">${fmtInt(r.min)} min</div><div class="secundario">${DIAS_SEMANA[dataLocal(r.data).getDay()]}, ${fmtData(r.data)}</div></div>
+      <button type="button" class="btn pequeno perigo" data-remover-passeio="${r.id}" aria-label="Excluir registro de ${fmtData(r.data)}">Excluir</button></li>`).join('')
+    : `<li class="vazio">${vazioIlustrado(gato ? 'pata' : 'relogio', gato ? 'Nenhuma brincadeira registrada. Toque em +15 min depois de brincar.' : 'Nenhum passeio registrado. Toque em +30 min quando voltar.', '', '')}</li>`;
+}
+function registrarPasseio(data, min) {
+  const p = petAtual();
+  if (!p) return;
+  estado.passeios.push({ id: novoId(), petId: p.id, data, min, criado: Date.now() });
+  for (const x of estado.passeios.filter((r) => r.petId === p.id && r.data < somarDias(hojeISO(), -400))) estado.passeios.splice(estado.passeios.indexOf(x), 1); // guarda ~1 ano
+  if (navigator.vibrate) navigator.vibrate(12);
+  salvar(); renderTudo();
+}
+$('#passeio-rapidos').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-passeio-rapido]');
+  if (b) registrarPasseio(hojeISO(), Number(b.dataset.passeioRapido));
+});
+$('#passeio-data').value = hojeISO();
+$('#passeio-data').max = hojeISO();
+$('#form-passeio').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const data = $('#passeio-data').value, min = Number($('#passeio-min').value), erro = $('#passeio-erro');
+  if (!data || data > hojeISO()) { erro.textContent = 'Escolha uma data até hoje.'; erro.hidden = false; return; }
+  if (!Number.isFinite(min) || min < 1 || min > 600) { erro.textContent = 'Informe de 1 a 600 minutos.'; erro.hidden = false; return; }
+  erro.hidden = true;
+  registrarPasseio(data, Math.round(min));
+  $('#passeio-min').value = '';
+});
+$('#lista-passeios').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-remover-passeio]');
+  if (b && pedeConfirmacao(b, 'Excluir?')) { estado.passeios = estado.passeios.filter((x) => x.id !== b.dataset.removerPasseio); salvar(); renderTudo(); }
+});
+
+/* ---------- Contatos (valem para todos os pets) ---------- */
+const TIPOS_CONTATO = {
+  veterinario: ['Veterinário', 'estetoscopio'], emergencia: ['Emergência 24 h', 'urgente'], clinica: ['Clínica / hospital', 'saude'],
+  petshop: ['Pet shop', 'saco'], banho: ['Banho e tosa', 'banho'], hotel: ['Hotel / creche', 'inicio'],
+  cuidador: ['Cuidador / passeador', 'pata'], outro: ['Outro', 'celular'],
+};
+$('#contato-tipo').innerHTML = Object.entries(TIPOS_CONTATO).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
+// Número internacional para ligar e para o WhatsApp (sem país: assume Brasil, +55)
+function numeroIntl(tel) {
+  let d = String(tel || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0') && (d.length === 11 || d.length === 12)) d = '55' + d.slice(1);
+  else if (d.length === 10 || d.length === 11) d = '55' + d;
+  return d;
+}
+function renderContatos() {
+  const ordem = Object.keys(TIPOS_CONTATO);
+  const lista = [...estado.contatos].sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo) || String(a.nome).localeCompare(String(b.nome)));
+  $('#lista-contatos').innerHTML = lista.length ? lista.map((c) => {
+    const [tn, ti] = TIPOS_CONTATO[c.tipo] || TIPOS_CONTATO.outro;
+    const n = numeroIntl(c.tel);
+    return `<li><span class="ic-lista${c.tipo === 'emergencia' ? ' alerta-ic' : ''}">${ic(ti)}</span>
+      <div class="info"><div class="principal">${esc(c.nome || tn)}</div><div class="secundario">${esc(tn)}${c.tel ? ' · ' + esc(c.tel) : ''}${c.obs ? ' · ' + esc(c.obs) : ''}</div></div>
+      <div class="acoes-contato">
+        ${n.length >= 8 ? `<a class="btn pequeno" href="tel:+${n}">${ic('celular')}Ligar</a>` : ''}
+        ${n.length >= 10 && c.zap !== false ? `<a class="btn pequeno zap" href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        <button type="button" class="btn pequeno" data-editar-contato="${c.id}">Editar</button>
+        <button type="button" class="btn pequeno perigo" data-remover-contato="${c.id}">Excluir</button>
+      </div></li>`;
+  }).join('') : `<li class="vazio">${vazioIlustrado('celular', 'Guarde o veterinário, a emergência 24 h, o pet shop e quem cuida do pet: ligar ou chamar no WhatsApp fica a um toque.', 'Adicionar contato', '||#btn-novo-contato')}</li>`;
+}
+function abrirFormContato(c) {
+  const f = $('#form-contato');
+  f.hidden = false;
+  $('#contato-id').value = c ? c.id : '';
+  $('#contato-tipo').value = c && TIPOS_CONTATO[c.tipo] ? c.tipo : (estado.contatos.some((x) => x.tipo === 'veterinario') ? 'emergencia' : 'veterinario');
+  $('#contato-nome').value = c ? c.nome || '' : '';
+  $('#contato-tel').value = c ? c.tel || '' : '';
+  $('#contato-zap').value = c && c.zap === false ? 'nao' : 'sim';
+  $('#contato-obs').value = c ? c.obs || '' : '';
+  $('#form-contato-titulo').textContent = c ? 'Editar contato' : 'Novo contato';
+  $('#contato-erro').hidden = true;
+  $('#btn-novo-contato').hidden = true;
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('#contato-nome').focus({ preventScroll: true });
+}
+function fecharFormContato() { $('#form-contato').hidden = true; $('#btn-novo-contato').hidden = false; }
+$('#btn-novo-contato').addEventListener('click', () => abrirFormContato(null));
+$('#btn-cancelar-contato').addEventListener('click', fecharFormContato);
+$('#form-contato').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const nome = $('#contato-nome').value.trim(), tel = $('#contato-tel').value.trim(), erro = $('#contato-erro');
+  if (!nome) { erro.textContent = 'Informe o nome.'; erro.hidden = false; return; }
+  if (tel.replace(/\D/g, '').length < 8) { erro.textContent = 'Informe o telefone com DDD.'; erro.hidden = false; return; }
+  const dados = { tipo: $('#contato-tipo').value, nome, tel, zap: $('#contato-zap').value !== 'nao', obs: $('#contato-obs').value.trim() };
+  const id = $('#contato-id').value, c = id && estado.contatos.find((x) => x.id === id);
+  if (c) Object.assign(c, dados); else estado.contatos.push({ id: novoId(), ...dados, criado: Date.now() });
+  salvar(); fecharFormContato(); renderTudo();
+});
+$('#lista-contatos').addEventListener('click', (ev) => {
+  let b;
+  if ((b = ev.target.closest('[data-editar-contato]'))) abrirFormContato(estado.contatos.find((x) => x.id === b.dataset.editarContato));
+  else if ((b = ev.target.closest('[data-remover-contato]')) && pedeConfirmacao(b, 'Excluir?')) {
+    estado.contatos = estado.contatos.filter((x) => x.id !== b.dataset.removerContato); salvar(); renderTudo();
+  }
+});
+
+/* ---------- Avisos e eventos das partes novas (chamados por avisosDoPet e eventosDoPet) ---------- */
+function avisosExtras(p) {
+  const out = [], hoje = hojeISO();
+  const f = faixaPeso(p), pesos = estado.pesos.filter((r) => r.petId === p.id).sort((a, b) => a.data.localeCompare(b.data));
+  const ult = pesos[pesos.length - 1];
+  if (f && f.adulto && ult && diasEntre(ult.data, hoje) <= 120) {
+    const st = situacaoPeso(f, ult.kg);
+    if (st.lado !== 'dentro' && st.pct >= 10) out.push({ nivel: 'perto', icone: 'peso', aba: 'peso', sub: 'registro', ordem: 5,
+      html: `<strong>Peso ${st.lado} da faixa</strong> — ${fmtKg(ult.kg)} (referência ${fmtNum(f.min, 1)} a ${fmtNum(f.max, 1)} kg): confira o escore corporal` });
+  }
+  const c = cirurgiaAtiva(p);
+  if (c) {
+    const pr = protocoloCirurgia(c, p), dia = diaDaRecuperacao(c);
+    const feitos = ((c.dias || {})[hoje] || []).length, total = itensChecklist(c, pr, dia).length;
+    if (feitos < total) out.push({ nivel: 'perto', icone: 'curativo', aba: 'saude', sub: 'clinico', ordem: 0,
+      html: `<strong>Recuperação (dia ${dia})</strong> — checklist de hoje: ${feitos} de ${total}` });
+    for (const [k, d, t] of [['pontos', pr.dataPontos, 'Retirar os pontos'], ['retorno', pr.dataRetorno !== pr.dataPontos ? pr.dataRetorno : '', 'Retorno da cirurgia']]) {
+      if (!d || (k === 'pontos' ? c.pontosFeito : c.retornoFeito)) continue;
+      const n = diasEntre(hoje, d);
+      if (n <= 1) out.push({ nivel: n < 0 ? 'atrasada' : 'perto', icone: 'estetoscopio', aba: 'saude', sub: 'clinico', ordem: n,
+        html: `<strong>${t}</strong> — ${n < 0 ? `atrasado (era ${fmtData(d)})` : n === 0 ? 'hoje' : 'amanhã'}` });
+    }
+  }
+  return out;
+}
+function eventosExtras(p, dentro, hoje) {
+  const ev = [];
+  for (const c of cirurgiasDoPet(p.id).filter((x) => !x.encerrada)) {
+    const pr = protocoloCirurgia(c, p), nome = TIPOS_CIRURGIA[c.tipo] || 'Cirurgia';
+    const marcos = [];
+    if (pr.dataPontos && !c.pontosFeito) marcos.push(['pontos', pr.dataPontos, pr.dataRetorno === pr.dataPontos ? 'Retorno e retirada dos pontos' : 'Retirar os pontos']);
+    if (pr.dataRetorno && pr.dataRetorno !== pr.dataPontos && !c.retornoFeito) marcos.push(['ret', pr.dataRetorno, 'Retorno da cirurgia']);
+    if (pr.repouso && c.data <= hoje) marcos.push(['rep', somarDias(c.data, pr.repouso), 'Fim do repouso']);
+    for (const [k, d, t] of marcos) {
+      const quando = k !== 'rep' && d < hoje ? hoje : d;
+      if (!dentro(quando) || (k === 'rep' && d < hoje)) continue;
+      ev.push({ chave: `cir-${k}-${c.id}`, data: quando, ic: k === 'rep' ? 'relogio' : 'estetoscopio', titulo: t, detalhe: `${nome} de ${fmtData(c.data)}${d < hoje ? ' · atrasado' : ''}`,
+        nivel: d < hoje ? 'alerta' : '', aba: 'saude', sub: 'clinico',
+        google: k === 'rep' ? undefined : { uid: `cir-${k}-${c.id}`, titulo: `${p.nome}: ${t.toLowerCase()}`, detalhes: `${nome} em ${fmtData(c.data)}.\nRegistrado no Diário do Pet.`, data: d, alarmes: ['-PT15H', 'PT8H'] } });
+    }
+  }
+  return ev;
+}
+
+/* ---------- Deslizar para a direita para marcar (doses e compromissos no Hoje) ---------- */
+let arraste = null, suprimirClique = false;
+function acaoDeslizar(alvo) {
+  const [tipo, id, extra] = alvo.split('|');
+  if (navigator.vibrate) navigator.vibrate(15);
+  if (tipo === 'dose') { marcarDose(id, extra); return; }
+  if (tipo === 'comp') {
+    const c = estado.agenda.find((x) => x.id === id);
+    if (!c) return;
+    if (REPETIR[c.repetir]) { const f = new Set(c.feitos || []); f.add(extra); c.feitos = [...f].sort(); } else c.feito = true;
+    salvar(); renderTudo();
+  }
+}
+document.addEventListener('pointerdown', (ev) => {
+  const li = ev.target.closest('.deslizavel');
+  if (!li || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  arraste = { li, x0: ev.clientX, y0: ev.clientY, dx: 0, ativo: false, id: ev.pointerId };
+});
+document.addEventListener('pointermove', (ev) => {
+  const a = arraste;
+  if (!a || ev.pointerId !== a.id) return;
+  const dx = ev.clientX - a.x0, dy = ev.clientY - a.y0;
+  if (!a.ativo) {
+    if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { arraste = null; return; }
+    if (dx < 14 || dx < Math.abs(dy) * 1.4) return;
+    a.ativo = true;
+    a.li.classList.add('arrastando');
+    if (!a.li.querySelector('.deslizar-fundo')) a.li.insertAdjacentHTML('afterbegin', '<span class="deslizar-fundo" aria-hidden="true">✓ Marcar</span>');
+    try { a.li.setPointerCapture(ev.pointerId); } catch (e) { /* ignora */ }
+  }
+  a.dx = Math.max(0, dx);
+  a.li.style.setProperty('--dx', a.dx + 'px');
+  a.li.classList.toggle('pronto', a.dx >= Math.min(120, a.li.offsetWidth * 0.35));
+});
+function soltarArraste(ev, cancelado) {
+  const a = arraste;
+  if (!a || ev.pointerId !== a.id) return;
+  arraste = null;
+  if (!a.ativo) return;
+  suprimirClique = true;
+  setTimeout(() => { suprimirClique = false; }, 400);
+  a.li.classList.remove('arrastando');
+  if (!cancelado && a.dx >= Math.min(120, a.li.offsetWidth * 0.35)) {
+    a.li.style.setProperty('--dx', a.li.offsetWidth + 'px');
+    setTimeout(() => acaoDeslizar(a.li.dataset.deslizar), 160);
+  } else a.li.style.setProperty('--dx', '0px');
+}
+document.addEventListener('pointerup', (ev) => soltarArraste(ev, false));
+document.addEventListener('pointercancel', (ev) => soltarArraste(ev, true));
+document.addEventListener('click', (ev) => { if (suprimirClique && ev.target.closest('.deslizavel')) { ev.stopPropagation(); ev.preventDefault(); suprimirClique = false; } }, true);
+
+/* ---------- Botão dos estados vazios: leva ao formulário certo ---------- */
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-vazio-ir]');
+  if (!b) return;
+  const [aba, sub, sel, extra] = b.dataset.vazioIr.split('|');
+  if (aba) irPara(aba, sub || undefined);
+  setTimeout(() => {
+    if (extra) { const r = document.querySelector(`input[name="saude-tipo"][value="${extra}"]`); if (r && !r.checked) r.click(); }
+    const el = sel && document.querySelector(sel);
+    if (!el) return;
+    const det = el.closest('details');
+    if (det) det.open = true;
+    if (el.tagName === 'BUTTON') { el.click(); return; }
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { el.focus({ preventScroll: true }); } catch (e) { /* ignora */ }
+  }, 60);
+});
+
+/* Primeira pintura com as partes novas */
 renderTudo();
   </script>
 
