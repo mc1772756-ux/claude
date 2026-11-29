@@ -295,6 +295,11 @@
       </div>
       <ul class="alertas" id="alertas" aria-live="polite"></ul>
     </section>
+      <div class="cartao" id="cartao-doencas-atuais">
+        <h2><i data-ic="curativo"></i>Doenças atuais</h2>
+        <ul class="lista" id="lista-doencas-atuais"></ul>
+        <button type="button" class="btn pequeno" id="btn-ver-doencas" style="margin-top:8px">Ver na aba Saúde</button>
+      </div>
       <div class="cartao" id="cartao-hoje">
         <h2><i data-ic="alerta"></i>Hoje</h2>
         <div id="hoje-conteudo"></div>
@@ -754,325 +759,12 @@
 
     <!-- ===================== SAÚDE ===================== -->
     <section id="aba-saude" class="aba" hidden>
-      <div class="subabas" role="tablist" aria-label="Seções de saúde">
+      <div class="subabas subabas-5" role="tablist" aria-label="Seções de saúde">
         <button type="button" class="subaba" data-subaba="prevencao" aria-selected="true" role="tab">Prevenção</button>
+        <button type="button" class="subaba" data-subaba="sintomas" aria-selected="false" role="tab">Sintomas</button>
+        <button type="button" class="subaba" data-subaba="consultas" aria-selected="false" role="tab">Consultas</button>
         <button type="button" class="subaba" data-subaba="clinico" aria-selected="false" role="tab">Doenças e remédios<span class="contador-mini" id="contador-remedios" hidden></span></button>
         <button type="button" class="subaba" data-subaba="raca" aria-selected="false" role="tab">Raça</button>
-      </div>
-
-      <div id="saude-prevencao">
-      <div class="cartao">
-        <h2><i data-ic="banho"></i>Banho e tosa</h2>
-        <p class="destaque" id="banho-ultimo"></p>
-        <div class="nota" id="banho-plano"></div>
-        <form id="form-banho" novalidate>
-          <div class="linha alinhar-base">
-            <label>Data
-              <input type="date" id="banho-data" required>
-            </label>
-            <label>O que foi feito
-              <select id="banho-tipo"><option value="banho">Banho</option><option value="tosa">Tosa</option><option value="ambos">Banho e tosa</option></select>
-            </label>
-            <button type="submit" class="btn primario curto">Registrar</button>
-          </div>
-          <p class="erro" id="banho-erro" role="alert" hidden></p>
-        </form>
-        <details class="historico">
-          <summary>Banhos e tosas anteriores</summary>
-          <ul id="lista-banho" class="lista"></ul>
-        </details>
-      </div>
-
-      <div class="cartao" id="cartao-carteira">
-        <h2><i data-ic="camera"></i>Ler carteira de vacinação</h2>
-        <details class="ajuda" data-ajuda="carteira"><summary><i data-ic="info"></i>Como funciona</summary>
-          <p>Fotografe uma página da carteira, reta e com boa luz. O app lê no próprio aparelho as etiquetas das vacinas (V10, V4, antirrábica, Vanguard, Nobivac, Rabisin…) e as datas, e monta a lista para você conferir. Datas escritas à mão nem sempre são lidas: confira e corrija antes de salvar. Doses já registradas vêm desmarcadas.</p>
-        </details>
-        <div class="linha-botoes" id="carteira-botoes">
-          <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="carteira-camera" accept="image/*" capture="environment"></label>
-          <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="carteira-galeria" accept="image/*"></label>
-        </div>
-        <div class="fotos-emb" id="carteira-fotos"></div>
-        <div class="leitura-status" id="carteira-status" role="status" aria-live="polite" hidden></div>
-        <div id="carteira-resultado" hidden></div>
-      </div>
-
-      <div class="cartao">
-        <h2 id="form-saude-titulo">Registrar vacina, vermífugo ou antipulgas</h2>
-        <form id="form-saude" novalidate>
-          <input type="hidden" id="saude-id">
-          <div class="segmentos" role="radiogroup" aria-label="Tipo">
-            <label class="seg"><input type="radio" name="saude-tipo" value="vacina" checked><span><i data-ic="vacina"></i>Vacina</span></label>
-            <label class="seg"><input type="radio" name="saude-tipo" value="vermifugo"><span><i data-ic="pilula"></i>Vermífugo</span></label>
-            <label class="seg"><input type="radio" name="saude-tipo" value="antipulgas"><span><i data-ic="escudo"></i>Antipulgas</span></label>
-          </div>
-          <label>Nome / produto
-            <input type="text" id="saude-nome" maxlength="60" list="sugestoes-saude" required placeholder="ex.: V10, Antirrábica">
-            <datalist id="sugestoes-saude"></datalist>
-          </label>
-          <div class="linha">
-            <label>Data aplicada
-              <input type="date" id="saude-data" required>
-            </label>
-            <label>Próxima dose
-              <input type="date" id="saude-proxima">
-            </label>
-          </div>
-          <p class="dica-campo" id="saude-proxima-dica" hidden></p>
-          <label>Observação (opcional)
-            <input type="text" id="saude-obs" maxlength="120" placeholder="ex.: clínica, lote, dose">
-          </label>
-          <p class="erro" id="saude-erro" role="alert" hidden></p>
-          <div class="linha-botoes">
-            <button type="submit" class="btn primario" id="btn-salvar-saude">Salvar</button>
-            <button type="button" class="btn" id="btn-cancelar-saude" hidden>Cancelar</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="cartao" id="cartao-plano-vacinas">
-        <h2><i data-ic="agenda"></i>Plano de vacinação</h2>
-        <details class="ajuda" data-ajuda="plano-vacinas"><summary><i data-ic="info"></i>Como funciona</summary>
-          <p>O app calcula as próximas vacinas pela idade, espécie, raça, sexo e pelas doses que você já registrou: série do filhote, reforço e reforço anual. As datas sugeridas aparecem no calendário e no Início. Ao registrar uma dose, a próxima data já vem preenchida.</p>
-        </details>
-        <div id="plano-vacinas"></div>
-      </div>
-
-      <div class="cartao" id="cartao-vacina">
-        <h2><i data-ic="vacina"></i>Vacinas</h2>
-        <ul class="lista" data-lista-tipo="vacina"></ul>
-      </div>
-      <div class="cartao">
-        <h2><i data-ic="pilula"></i>Vermífugo</h2>
-        <ul class="lista" data-lista-tipo="vermifugo"></ul>
-      </div>
-      <div class="cartao">
-        <h2><i data-ic="escudo"></i>Antipulgas</h2>
-        <ul class="lista" data-lista-tipo="antipulgas"></ul>
-      </div>
-      </div>
-
-      <div id="saude-raca" hidden>
-        <div class="cartao">
-          <div id="raca-cabecalho"></div>
-          <label>Raça usada no guia
-            <select id="raca-guia"></select>
-          </label>
-          <div id="grupos-cuidados"></div>
-        </div>
-        <p class="nota aviso-raca">Informações gerais sobre predisposições descritas na literatura veterinária. Não substituem a consulta: leve esta lista ao veterinário e pergunte quais exames fazem sentido para o seu pet.</p>
-      </div>
-
-      <div id="saude-clinico" hidden>
-        <div class="cartao" id="cartao-cirurgia">
-          <h2><i data-ic="curativo"></i>Recuperação de cirurgia</h2>
-          <div id="cirurgia-ativa"></div>
-          <details class="historico" id="det-nova-cirurgia">
-            <summary id="nova-cirurgia-sum">Registrar cirurgia ou castração</summary>
-            <form id="form-cirurgia" novalidate>
-              <div class="linha">
-                <label>O que foi feito
-                  <select id="cir-tipo">
-                    <option value="castracao">Castração</option>
-                    <option value="dental">Limpeza ou extração dentária</option>
-                    <option value="pele">Retirada de nódulo / cirurgia de pele</option>
-                    <option value="outra">Outra cirurgia</option>
-                  </select>
-                </label>
-                <label>Data da cirurgia<input type="date" id="cir-data"></label>
-              </div>
-              <div class="linha">
-                <label>Pontos
-                  <select id="cir-pontos">
-                    <option value="retirar">Precisa tirar</option>
-                    <option value="absorvivel">Absorvíveis (não tira)</option>
-                    <option value="sem">Sem pontos aparentes</option>
-                  </select>
-                </label>
-                <label>Retorno marcado (opcional)<input type="date" id="cir-retorno"></label>
-              </div>
-              <label>Observação (opcional)
-                <input type="text" id="cir-obs" maxlength="80" placeholder="ex.: remédio para dor por 5 dias">
-              </label>
-              <p class="dica-campo" id="cir-dica"></p>
-              <p class="erro" id="cir-erro" role="alert" hidden></p>
-              <button type="submit" class="btn primario">Começar acompanhamento</button>
-            </form>
-          </details>
-          <details class="historico" id="det-cirurgias-antigas" hidden>
-            <summary>Cirurgias anteriores</summary>
-            <ul class="lista" id="lista-cirurgias"></ul>
-          </details>
-        </div>
-
-        <div class="cartao" id="cartao-cronica">
-          <h2><i data-ic="estetoscopio"></i>Doença crônica</h2>
-          <p class="intro">Acompanhe em casa o que o veterinário pediu para medir. Os gráficos ajudam na consulta.</p>
-          <div class="segmentos" role="group" aria-label="Condições acompanhadas" id="cron-condicoes"></div>
-          <div id="cron-conteudo"></div>
-        </div>
-
-        <div class="cartao" id="cartao-receita">
-          <h2><i data-ic="papel"></i>Ler receita do veterinário</h2>
-          <details class="ajuda" data-ajuda="receita"><summary><i data-ic="info"></i>Como funciona</summary>
-            <p>Fotografe a receita inteira, reta e com boa luz. O app lê no aparelho o nome dos remédios, a dose, de quantas em quantas horas e por quantos dias, e monta os horários. Confira tudo antes de salvar: letra de mão nem sempre é lida. A foto não fica guardada.</p>
-          </details>
-          <div class="linha-botoes" id="receita-botoes">
-            <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="receita-camera" accept="image/*" capture="environment"></label>
-            <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="receita-galeria" accept="image/*"></label>
-          </div>
-          <div class="fotos-emb" id="receita-fotos"></div>
-          <div class="leitura-status" id="receita-status" role="status" aria-live="polite" hidden></div>
-          <div id="receita-resultado" hidden></div>
-        </div>
-
-        <div class="cartao">
-          <h2><i data-ic="pilula"></i>Remédios em uso</h2>
-          <ul class="lista" id="lista-remedios"></ul>
-          <details class="historico" id="det-remedios-antigos" hidden>
-            <summary>Remédios encerrados</summary>
-            <ul class="lista" id="lista-remedios-antigos"></ul>
-          </details>
-        </div>
-
-        <div class="cartao">
-          <h2 id="form-remedio-titulo">Adicionar remédio</h2>
-          <form id="form-remedio" novalidate>
-            <input type="hidden" id="remedio-id">
-            <label>Remédio
-              <input type="text" id="remedio-nome" maxlength="60" required placeholder="ex.: Apoquel">
-            </label>
-            <div class="info-remedio" id="remedio-info" hidden></div>
-            <div class="linha">
-              <label>Dose
-                <input type="text" id="remedio-dose" maxlength="60" placeholder="ex.: 1 comprimido de 5,4 mg">
-              </label>
-              <label>Frequência
-                <input type="text" id="remedio-freq" maxlength="40" list="sugestoes-freq" placeholder="ex.: 2x ao dia">
-                <datalist id="sugestoes-freq">
-                  <option value="1x ao dia"></option><option value="2x ao dia"></option><option value="3x ao dia"></option>
-                  <option value="A cada 8 horas"></option><option value="A cada 12 horas"></option>
-                  <option value="Dia sim, dia não"></option><option value="1x por semana"></option><option value="Quando necessário"></option>
-                </datalist>
-              </label>
-            </div>
-            <label>Observação sobre horários (opcional)
-              <input type="text" id="remedio-horarios" maxlength="60" placeholder="ex.: junto com a ração">
-            </label>
-            <fieldset class="grupo">
-              <legend>Lembrete diário (opcional)</legend>
-              <div class="linha horas-lembrete">
-                <label>1º horário<input type="time" id="remedio-hora1"></label>
-                <label>2º horário<input type="time" id="remedio-hora2"></label>
-                <label>3º horário<input type="time" id="remedio-hora3"></label>
-              </div>
-            </fieldset>
-            <fieldset class="grupo">
-              <legend>Estoque (opcional)</legend>
-              <div class="linha">
-                <label>Doses em casa
-                  <input type="text" id="remedio-estoque" inputmode="decimal" placeholder="ex.: 30">
-                </label>
-                <label>Doses por dia
-                  <input type="text" id="remedio-doses-dia" inputmode="decimal" placeholder="ex.: 2">
-                </label>
-              </div>
-              <details class="ajuda" data-ajuda="estoque-remedio"><summary><i data-ic="info"></i>Como funciona</summary><p>Conte comprimidos, pipetas ou mL. Ao comprar mais, edite e informe o novo total. O app avisa quando estiver acabando.</p></details>
-            </fieldset>
-            <div class="linha">
-              <label>Início
-                <input type="date" id="remedio-inicio" required>
-              </label>
-              <label>Término
-                <input type="date" id="remedio-fim">
-              </label>
-            </div>
-            <p class="dica-campo">Deixe o término em branco para uso contínuo.</p>
-            <label>Para tratar (opcional)
-              <select id="remedio-doenca"></select>
-            </label>
-            <label>Observação (opcional)
-              <input type="text" id="remedio-obs" maxlength="120" placeholder="ex.: dar com comida; receitado pela Dra. Ana">
-            </label>
-            <p class="erro" id="remedio-erro" role="alert" hidden></p>
-            <div class="linha-botoes">
-              <button type="submit" class="btn primario" id="btn-salvar-remedio">Adicionar remédio</button>
-              <button type="button" class="btn" id="btn-cancelar-remedio" hidden>Cancelar</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="cartao">
-          <h2><i data-ic="curativo"></i>Doenças e condições</h2>
-          <ul class="lista" id="lista-doencas"></ul>
-          <details class="historico" id="det-doencas-curadas" hidden>
-            <summary>Curadas / resolvidas</summary>
-            <ul class="lista" id="lista-doencas-curadas"></ul>
-          </details>
-        </div>
-
-        <div class="cartao">
-          <h2 id="form-doenca-titulo">Adicionar doença ou condição</h2>
-          <form id="form-doenca" novalidate>
-            <input type="hidden" id="doenca-id">
-            <label>Doença / condição
-              <input type="text" id="doenca-nome" maxlength="60" required list="sugestoes-doenca" placeholder="ex.: Dermatite atópica">
-              <datalist id="sugestoes-doenca"></datalist>
-            </label>
-            <div class="linha">
-              <label>Diagnóstico em
-                <input type="date" id="doenca-data">
-              </label>
-              <label>Situação
-                <select id="doenca-situacao">
-                  <option value="tratamento">Em tratamento</option>
-                  <option value="controlada">Controlada</option>
-                  <option value="observacao">Em observação</option>
-                  <option value="curada">Curada / resolvida</option>
-                </select>
-              </label>
-            </div>
-            <label>Observação (opcional)
-              <input type="text" id="doenca-obs" maxlength="160" placeholder="ex.: piora no verão; evitar frango">
-            </label>
-            <p class="erro" id="doenca-erro" role="alert" hidden></p>
-            <div class="linha-botoes">
-              <button type="submit" class="btn primario" id="btn-salvar-doenca">Adicionar</button>
-              <button type="button" class="btn" id="btn-cancelar-doenca" hidden>Cancelar</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- Próxima etapa: Backup -->
-    <!-- ===================== DIÁRIO ===================== -->
-    <section id="aba-diario" class="aba" hidden>
-      <div class="subabas subabas-4" id="subabas-diario" role="tablist" aria-label="Seções do diário">
-        <button type="button" class="subaba" data-subaba-diario="sintomas" aria-selected="true" role="tab">Sintomas</button>
-        <button type="button" class="subaba" data-subaba-diario="consultas" aria-selected="false" role="tab">Consultas</button>
-        <button type="button" class="subaba" data-subaba-diario="gastos" aria-selected="false" role="tab">Gastos</button>
-        <button type="button" class="subaba" data-subaba-diario="passeios" aria-selected="false" role="tab" id="subaba-passeios">Passeios</button>
-      </div>
-
-      <!-- Passeios / brincadeiras -->
-      <div id="diario-passeios" hidden>
-        <div class="cartao">
-          <h2><i data-ic="relogio"></i><span id="passeio-titulo">Passeios</span></h2>
-          <div id="passeio-meta"></div>
-          <div class="botoes-rapidos" id="passeio-rapidos" role="group" aria-label="Registrar agora"></div>
-          <details class="historico">
-            <summary>Registrar outro dia ou duração</summary>
-            <form id="form-passeio" class="linha alinhar-base" novalidate>
-              <label>Data<input type="date" id="passeio-data"></label>
-              <label>Minutos<input type="number" id="passeio-min" inputmode="numeric" min="1" max="600" placeholder="ex.: 40"></label>
-              <button type="submit" class="btn primario curto">Salvar</button>
-            </form>
-            <p class="erro" id="passeio-erro" role="alert" hidden></p>
-          </details>
-          <h3>Últimos registros</h3>
-          <ul class="lista" id="lista-passeios"></ul>
-        </div>
       </div>
 
       <!-- Sintomas -->
@@ -1190,6 +882,319 @@
         <div class="cartao">
           <h2>Histórico</h2>
           <ul class="lista" id="lista-consultas"></ul>
+        </div>
+      </div>
+
+      <div id="saude-prevencao">
+      <div class="cartao">
+        <h2><i data-ic="banho"></i>Banho e tosa</h2>
+        <p class="destaque" id="banho-ultimo"></p>
+        <div class="nota" id="banho-plano"></div>
+        <form id="form-banho" novalidate>
+          <div class="linha alinhar-base">
+            <label>Data
+              <input type="date" id="banho-data" required>
+            </label>
+            <label>O que foi feito
+              <select id="banho-tipo"><option value="banho">Banho</option><option value="tosa">Tosa</option><option value="ambos">Banho e tosa</option></select>
+            </label>
+            <button type="submit" class="btn primario curto">Registrar</button>
+          </div>
+          <p class="erro" id="banho-erro" role="alert" hidden></p>
+        </form>
+        <details class="historico">
+          <summary>Banhos e tosas anteriores</summary>
+          <ul id="lista-banho" class="lista"></ul>
+        </details>
+      </div>
+
+      <div class="cartao" id="cartao-carteira">
+        <h2><i data-ic="camera"></i>Ler carteira de vacinação</h2>
+        <details class="ajuda" data-ajuda="carteira"><summary><i data-ic="info"></i>Como funciona</summary>
+          <p>Fotografe uma página da carteira, reta e com boa luz. O app lê no próprio aparelho as etiquetas das vacinas (V10, V4, antirrábica, Vanguard, Nobivac, Rabisin…) e as datas, e monta a lista para você conferir. Datas escritas à mão nem sempre são lidas: confira e corrija antes de salvar. Doses já registradas vêm desmarcadas.</p>
+        </details>
+        <div class="linha-botoes" id="carteira-botoes">
+          <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="carteira-camera" accept="image/*" capture="environment"></label>
+          <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="carteira-galeria" accept="image/*"></label>
+        </div>
+        <div class="fotos-emb" id="carteira-fotos"></div>
+        <div class="leitura-status" id="carteira-status" role="status" aria-live="polite" hidden></div>
+        <div id="carteira-resultado" hidden></div>
+      </div>
+
+      <div class="cartao">
+        <h2 id="form-saude-titulo">Registrar vacina, vermífugo ou antipulgas</h2>
+        <form id="form-saude" novalidate>
+          <input type="hidden" id="saude-id">
+          <div class="segmentos" role="radiogroup" aria-label="Tipo">
+            <label class="seg"><input type="radio" name="saude-tipo" value="vacina" checked><span><i data-ic="vacina"></i>Vacina</span></label>
+            <label class="seg"><input type="radio" name="saude-tipo" value="vermifugo"><span><i data-ic="pilula"></i>Vermífugo</span></label>
+            <label class="seg"><input type="radio" name="saude-tipo" value="antipulgas"><span><i data-ic="escudo"></i>Antipulgas</span></label>
+          </div>
+          <label>Nome / produto
+            <input type="text" id="saude-nome" maxlength="60" list="sugestoes-saude" required placeholder="ex.: V10, Antirrábica">
+            <datalist id="sugestoes-saude"></datalist>
+          </label>
+          <div class="linha">
+            <label>Data aplicada
+              <input type="date" id="saude-data" required>
+            </label>
+            <label>Próxima dose
+              <input type="date" id="saude-proxima">
+            </label>
+          </div>
+          <p class="dica-campo" id="saude-proxima-dica" hidden></p>
+          <label>Observação (opcional)
+            <input type="text" id="saude-obs" maxlength="120" placeholder="ex.: clínica, lote, dose">
+          </label>
+          <p class="erro" id="saude-erro" role="alert" hidden></p>
+          <div class="linha-botoes">
+            <button type="submit" class="btn primario" id="btn-salvar-saude">Salvar</button>
+            <button type="button" class="btn" id="btn-cancelar-saude" hidden>Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="cartao" id="cartao-plano-vacinas">
+        <h2><i data-ic="agenda"></i>Plano de vacinação</h2>
+        <details class="ajuda" data-ajuda="plano-vacinas"><summary><i data-ic="info"></i>Como funciona</summary>
+          <p>O app calcula as próximas vacinas pela idade, espécie, raça, sexo e pelas doses que você já registrou: série do filhote, reforço e reforço anual. As datas sugeridas aparecem no calendário e no Início. Ao registrar uma dose, a próxima data já vem preenchida.</p>
+        </details>
+        <div id="plano-vacinas"></div>
+      </div>
+
+      <div class="cartao" id="cartao-vacina">
+        <h2><i data-ic="vacina"></i>Vacinas</h2>
+        <ul class="lista" data-lista-tipo="vacina"></ul>
+      </div>
+      <div class="cartao">
+        <h2><i data-ic="pilula"></i>Vermífugo</h2>
+        <ul class="lista" data-lista-tipo="vermifugo"></ul>
+      </div>
+      <div class="cartao">
+        <h2><i data-ic="escudo"></i>Antipulgas</h2>
+        <ul class="lista" data-lista-tipo="antipulgas"></ul>
+      </div>
+      </div>
+
+      <div id="saude-raca" hidden>
+        <div class="cartao">
+          <div id="raca-cabecalho"></div>
+          <label>Raça usada no guia
+            <select id="raca-guia"></select>
+          </label>
+          <div id="grupos-cuidados"></div>
+        </div>
+        <p class="nota aviso-raca">Informações gerais sobre predisposições descritas na literatura veterinária. Não substituem a consulta: leve esta lista ao veterinário e pergunte quais exames fazem sentido para o seu pet.</p>
+      </div>
+
+      <div id="saude-clinico" hidden>
+        <div class="cartao">
+          <h2><i data-ic="curativo"></i>Doenças e condições</h2>
+          <ul class="lista" id="lista-doencas"></ul>
+          <details class="historico" id="det-doencas-curadas" hidden>
+            <summary>Curadas / resolvidas</summary>
+            <ul class="lista" id="lista-doencas-curadas"></ul>
+          </details>
+        </div>
+
+        <div class="cartao">
+          <h2 id="form-doenca-titulo">Adicionar doença ou condição</h2>
+          <form id="form-doenca" novalidate>
+            <input type="hidden" id="doenca-id">
+            <label>Doença / condição
+              <input type="text" id="doenca-nome" maxlength="60" required list="sugestoes-doenca" placeholder="ex.: Dermatite atópica">
+              <datalist id="sugestoes-doenca"></datalist>
+            </label>
+            <div class="linha">
+              <label>Diagnóstico em
+                <input type="date" id="doenca-data">
+              </label>
+              <label>Situação
+                <select id="doenca-situacao">
+                  <option value="tratamento">Em tratamento</option>
+                  <option value="controlada">Controlada</option>
+                  <option value="observacao">Em observação</option>
+                  <option value="curada">Curada / resolvida</option>
+                </select>
+              </label>
+            </div>
+            <label>Observação (opcional)
+              <input type="text" id="doenca-obs" maxlength="160" placeholder="ex.: piora no verão; evitar frango">
+            </label>
+            <p class="erro" id="doenca-erro" role="alert" hidden></p>
+            <div class="linha-botoes">
+              <button type="submit" class="btn primario" id="btn-salvar-doenca">Adicionar</button>
+              <button type="button" class="btn" id="btn-cancelar-doenca" hidden>Cancelar</button>
+            </div>
+          </form>
+        </div>
+        <div class="cartao">
+          <h2><i data-ic="pilula"></i>Remédios em uso</h2>
+          <ul class="lista" id="lista-remedios"></ul>
+          <details class="historico" id="det-remedios-antigos" hidden>
+            <summary>Remédios encerrados</summary>
+            <ul class="lista" id="lista-remedios-antigos"></ul>
+          </details>
+        </div>
+
+        <div class="cartao">
+          <h2 id="form-remedio-titulo">Adicionar remédio</h2>
+          <form id="form-remedio" novalidate>
+            <input type="hidden" id="remedio-id">
+            <label>Remédio
+              <input type="text" id="remedio-nome" maxlength="60" required placeholder="ex.: Apoquel">
+            </label>
+            <div class="info-remedio" id="remedio-info" hidden></div>
+            <div class="linha">
+              <label>Dose
+                <input type="text" id="remedio-dose" maxlength="60" placeholder="ex.: 1 comprimido de 5,4 mg">
+              </label>
+              <label>Frequência
+                <input type="text" id="remedio-freq" maxlength="40" list="sugestoes-freq" placeholder="ex.: 2x ao dia">
+                <datalist id="sugestoes-freq">
+                  <option value="1x ao dia"></option><option value="2x ao dia"></option><option value="3x ao dia"></option>
+                  <option value="A cada 8 horas"></option><option value="A cada 12 horas"></option>
+                  <option value="Dia sim, dia não"></option><option value="1x por semana"></option><option value="Quando necessário"></option>
+                </datalist>
+              </label>
+            </div>
+            <label>Observação sobre horários (opcional)
+              <input type="text" id="remedio-horarios" maxlength="60" placeholder="ex.: junto com a ração">
+            </label>
+            <fieldset class="grupo">
+              <legend>Lembrete diário (opcional)</legend>
+              <div class="linha horas-lembrete">
+                <label>1º horário<input type="time" id="remedio-hora1"></label>
+                <label>2º horário<input type="time" id="remedio-hora2"></label>
+                <label>3º horário<input type="time" id="remedio-hora3"></label>
+              </div>
+            </fieldset>
+            <fieldset class="grupo">
+              <legend>Estoque (opcional)</legend>
+              <div class="linha">
+                <label>Doses em casa
+                  <input type="text" id="remedio-estoque" inputmode="decimal" placeholder="ex.: 30">
+                </label>
+                <label>Doses por dia
+                  <input type="text" id="remedio-doses-dia" inputmode="decimal" placeholder="ex.: 2">
+                </label>
+              </div>
+              <details class="ajuda" data-ajuda="estoque-remedio"><summary><i data-ic="info"></i>Como funciona</summary><p>Conte comprimidos, pipetas ou mL. Ao comprar mais, edite e informe o novo total. O app avisa quando estiver acabando.</p></details>
+            </fieldset>
+            <div class="linha">
+              <label>Início
+                <input type="date" id="remedio-inicio" required>
+              </label>
+              <label>Término
+                <input type="date" id="remedio-fim">
+              </label>
+            </div>
+            <p class="dica-campo">Deixe o término em branco para uso contínuo.</p>
+            <label>Para tratar (opcional)
+              <select id="remedio-doenca"></select>
+            </label>
+            <label>Observação (opcional)
+              <input type="text" id="remedio-obs" maxlength="120" placeholder="ex.: dar com comida; receitado pela Dra. Ana">
+            </label>
+            <p class="erro" id="remedio-erro" role="alert" hidden></p>
+            <div class="linha-botoes">
+              <button type="submit" class="btn primario" id="btn-salvar-remedio">Adicionar remédio</button>
+              <button type="button" class="btn" id="btn-cancelar-remedio" hidden>Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="cartao" id="cartao-receita">
+          <h2><i data-ic="papel"></i>Ler receita do veterinário</h2>
+          <details class="ajuda" data-ajuda="receita"><summary><i data-ic="info"></i>Como funciona</summary>
+            <p>Fotografe a receita inteira, reta e com boa luz. O app lê no aparelho o nome dos remédios, a dose, de quantas em quantas horas e por quantos dias, e monta os horários. Confira tudo antes de salvar: letra de mão nem sempre é lida. A foto não fica guardada.</p>
+          </details>
+          <div class="linha-botoes" id="receita-botoes">
+            <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="receita-camera" accept="image/*" capture="environment"></label>
+            <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="receita-galeria" accept="image/*"></label>
+          </div>
+          <div class="fotos-emb" id="receita-fotos"></div>
+          <div class="leitura-status" id="receita-status" role="status" aria-live="polite" hidden></div>
+          <div id="receita-resultado" hidden></div>
+        </div>
+
+        <div class="cartao" id="cartao-cirurgia">
+          <h2><i data-ic="curativo"></i>Recuperação de cirurgia</h2>
+          <div id="cirurgia-ativa"></div>
+          <details class="historico" id="det-nova-cirurgia">
+            <summary id="nova-cirurgia-sum">Registrar cirurgia ou castração</summary>
+            <form id="form-cirurgia" novalidate>
+              <div class="linha">
+                <label>O que foi feito
+                  <select id="cir-tipo">
+                    <option value="castracao">Castração</option>
+                    <option value="dental">Limpeza ou extração dentária</option>
+                    <option value="pele">Retirada de nódulo / cirurgia de pele</option>
+                    <option value="outra">Outra cirurgia</option>
+                  </select>
+                </label>
+                <label>Data da cirurgia<input type="date" id="cir-data"></label>
+              </div>
+              <div class="linha">
+                <label>Pontos
+                  <select id="cir-pontos">
+                    <option value="retirar">Precisa tirar</option>
+                    <option value="absorvivel">Absorvíveis (não tira)</option>
+                    <option value="sem">Sem pontos aparentes</option>
+                  </select>
+                </label>
+                <label>Retorno marcado (opcional)<input type="date" id="cir-retorno"></label>
+              </div>
+              <label>Observação (opcional)
+                <input type="text" id="cir-obs" maxlength="80" placeholder="ex.: remédio para dor por 5 dias">
+              </label>
+              <p class="dica-campo" id="cir-dica"></p>
+              <p class="erro" id="cir-erro" role="alert" hidden></p>
+              <button type="submit" class="btn primario">Começar acompanhamento</button>
+            </form>
+          </details>
+          <details class="historico" id="det-cirurgias-antigas" hidden>
+            <summary>Cirurgias anteriores</summary>
+            <ul class="lista" id="lista-cirurgias"></ul>
+          </details>
+        </div>
+
+        <div class="cartao" id="cartao-cronica">
+          <h2><i data-ic="estetoscopio"></i>Doença crônica</h2>
+          <p class="intro">Acompanhe em casa o que o veterinário pediu para medir. Os gráficos ajudam na consulta.</p>
+          <div class="segmentos" role="group" aria-label="Condições acompanhadas" id="cron-condicoes"></div>
+          <div id="cron-conteudo"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Próxima etapa: Backup -->
+    <!-- ===================== DIÁRIO ===================== -->
+    <section id="aba-diario" class="aba" hidden>
+      <div class="subabas subabas-4" id="subabas-diario" role="tablist" aria-label="Seções do diário">
+        <button type="button" class="subaba" data-subaba-diario="gastos" aria-selected="false" role="tab">Gastos</button>
+        <button type="button" class="subaba" data-subaba-diario="passeios" aria-selected="false" role="tab" id="subaba-passeios">Passeios</button>
+      </div>
+
+      <!-- Passeios / brincadeiras -->
+      <div id="diario-passeios" hidden>
+        <div class="cartao">
+          <h2><i data-ic="relogio"></i><span id="passeio-titulo">Passeios</span></h2>
+          <div id="passeio-meta"></div>
+          <div class="botoes-rapidos" id="passeio-rapidos" role="group" aria-label="Registrar agora"></div>
+          <details class="historico">
+            <summary>Registrar outro dia ou duração</summary>
+            <form id="form-passeio" class="linha alinhar-base" novalidate>
+              <label>Data<input type="date" id="passeio-data"></label>
+              <label>Minutos<input type="number" id="passeio-min" inputmode="numeric" min="1" max="600" placeholder="ex.: 40"></label>
+              <button type="submit" class="btn primario curto">Salvar</button>
+            </form>
+            <p class="erro" id="passeio-erro" role="alert" hidden></p>
+          </details>
+          <h3>Últimos registros</h3>
+          <ul class="lista" id="lista-passeios"></ul>
         </div>
       </div>
 

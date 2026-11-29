@@ -264,13 +264,17 @@ function renderRacao() {
 let subabaSaude = 'prevencao';
 try {
   const salva = localStorage.getItem('diario-pet-subaba');
-  subabaSaude = ['prevencao', 'clinico', 'raca'].includes(salva) ? salva : 'prevencao';
+  subabaSaude = ['prevencao', 'sintomas', 'consultas', 'clinico', 'raca'].includes(salva) ? salva : 'prevencao';
 } catch (e) { /* ignora */ }
 function mostrarSubaba(nome) {
   subabaSaude = nome;
   try { localStorage.setItem('diario-pet-subaba', nome); } catch (e) { /* ignora */ }
   document.querySelectorAll('[data-subaba]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.subaba === nome)));
   $('#saude-prevencao').hidden = nome !== 'prevencao';
+  $('#diario-sintomas').hidden = nome !== 'sintomas';
+  $('#diario-consultas').hidden = nome !== 'consultas';
+  if (nome === 'sintomas' && typeof renderSintomas === 'function') renderSintomas();
+  if (nome === 'consultas' && typeof renderConsultas === 'function') renderConsultas();
   $('#saude-clinico').hidden = nome !== 'clinico';
   $('#saude-raca').hidden = nome !== 'raca';
 }
@@ -280,6 +284,14 @@ document.querySelector('#aba-saude .subabas').addEventListener('click', (ev) => 
 });
 
 /* ---------- Doenças e condições ---------- */
+// Início: lista as doenças que ainda estão em acompanhamento (não curadas)
+function renderDoencasAtuais() {
+  const card = $('#cartao-doencas-atuais');
+  if (!card) return;
+  const ativas = petAtual() ? doencasDoPet().filter((d) => d.situacao !== 'curada') : [];
+  $('#lista-doencas-atuais').innerHTML = ativas.length ? ativas.map((d) => `<li class="item-saude"><strong>${esc(d.nome)}</strong> <span class="secundario">${esc(SITUACOES[d.situacao]?.nome || 'Sem situação')}${d.diagnostico ? ' · diagnóstico em ' + esc(fmtData(d.diagnostico)) : ''}</span></li>`).join('') : '<li class="vazio">Nenhuma doença em acompanhamento.</li>';
+}
+$('#btn-ver-doencas').addEventListener('click', () => irPara('saude', 'clinico'));
 const SITUACOES = {
   tratamento: { nome: 'Em tratamento', classe: 'perto' },
   controlada: { nome: 'Controlada', classe: 'ok' },

@@ -513,16 +513,16 @@ function renderConsultas() {
 }
 
 /* ---------- Sub-abas do Diário ---------- */
-let subabaDiario = 'sintomas';
+let subabaDiario = 'gastos';
 try {
   const salva = localStorage.getItem('diario-pet-subaba-diario');
-  if (['sintomas', 'consultas', 'gastos', 'passeios'].includes(salva)) subabaDiario = salva;
+  if (['gastos', 'passeios'].includes(salva)) subabaDiario = salva;
 } catch (e) { /* ignora */ }
 function mostrarSubabaDiario(nome) {
   subabaDiario = nome;
   try { localStorage.setItem('diario-pet-subaba-diario', nome); } catch (e) { /* ignora */ }
   document.querySelectorAll('[data-subaba-diario]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.subabaDiario === nome)));
-  for (const k of ['sintomas', 'consultas', 'gastos', 'passeios']) $(`#diario-${k}`).hidden = k !== nome;
+  for (const k of ['gastos', 'passeios']) $(`#diario-${k}`).hidden = k !== nome;
   if (nome === 'passeios' && typeof renderPasseios === 'function' && petAtual()) renderPasseios();
 }
 $('#subabas-diario').addEventListener('click', (ev) => {
@@ -706,7 +706,8 @@ function irPara(aba, sub) {
   if (aba === 'racao' || aba === 'alimentos') { sub = aba; aba = 'peso'; } // Ração virou sub-aba de "Peso e ração"
   if (aba === 'peso' && sub) mostrarSubabaPeso(sub);
   if (aba === 'saude' && sub) mostrarSubaba(sub);
-  if (aba === 'diario' && sub) mostrarSubabaDiario(sub);
+  if (aba === 'diario' && (sub === 'sintomas' || sub === 'consultas')) { aba = 'saude'; mostrarSubaba(sub); } // movidos para Saúde
+  else if (aba === 'diario' && sub) mostrarSubabaDiario(sub);
   mostrarAba(aba);
   window.scrollTo({ top: 0 });
 }

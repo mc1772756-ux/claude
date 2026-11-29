@@ -502,6 +502,7 @@ setInterval(() => { if (!document.hidden && hojeISO() !== diaAtual) atualizarDia
 
 /* ---------- Render geral ---------- */
 function renderTudo() {
+  if (typeof renderDoencasAtuais === 'function') renderDoencasAtuais();
   if (estado.petAtual && !petAtual()) estado.petAtual = estado.pets[0]?.id || null;
   if (!estado.petAtual && estado.pets.length) estado.petAtual = estado.pets[0].id;
   renderSeletorPet();
