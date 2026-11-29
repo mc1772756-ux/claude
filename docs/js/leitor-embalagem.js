@@ -199,14 +199,17 @@ async function acharGiro(leitor, canvas) {
   const pequena = document.createElement('canvas');
   pequena.width = Math.round(canvas.width * f); pequena.height = Math.round(canvas.height * f);
   pequena.getContext('2d').drawImage(canvas, 0, 0, pequena.width, pequena.height);
-  let melhor = 0, nota = -1;
-  for (const g of [0, 90, 270, 180, 45, 135, 225, 315]) {
-    const { data } = await leitor.recognize(girarFoto(pequena, g));
-    const n = pontosDeTexto(data.text);
+  // a foto como veio conta como base: só gira se outra posição achar bem mais texto
+  // (sem isso, uma foto certa com pouco texto podia ser girada por ruído do leitor)
+  const notaBase = pontosDeTexto((await leitor.recognize(pequena)).data.text);
+  if (notaBase >= 30) return 0;
+  let melhor = 0, nota = notaBase;
+  for (const g of [90, 270, 180, 45, 135, 225, 315]) {
+    const n = pontosDeTexto((await leitor.recognize(girarFoto(pequena, g))).data.text);
     if (n > nota) { nota = n; melhor = g; }
-    if (nota >= 30) break; // já achou texto de sobra: não precisa testar os outros giros
+    if (nota >= 30) break;
   }
-  return melhor;
+  return nota > notaBase * 1.5 + 5 ? melhor : 0;
 }
 
 // "3.800" → 3800 · "3,8" → 3.8 · "10,1" → 10.1
