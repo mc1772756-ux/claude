@@ -99,6 +99,7 @@ const ICONES = {
   'gato-maine-coon': { nome: 'Maine Coon', especie: 'gato', fundo: '#efe5d8', base: '#8a6a4c', listra: '#4f3a28', pelo: 'longo', tufos: true, olhos: '#9fbf3e' },
   'gato-angora': { nome: 'Angorá', especie: 'gato', fundo: '#cfe0f1', base: '#fbfaf6', pelo: 'longo', olhos: '#4aa3df' },
   'gato-tricolor': { nome: 'Tricolor', especie: 'gato', fundo: '#f3e4d0', base: '#f7f4ee', padrao: 'tricolor', olhos: '#d9a23a' },
+  'gato-tricolor-escuro': { nome: 'Tricolor escuro', especie: 'gato', fundo: '#f7e6dc', base: '#2b2522', padrao: 'tricolor-escuro', olhos: '#d9a23a' },
 };
 
 function svgIcone(id, tam = 64) {
@@ -207,6 +208,7 @@ function desenharGato(o) {
   }
   if (o.padrao === 'frajola') s += `<path d="M22,51 Q20,40 26,37 Q29,33 32,33 Q35,33 38,37 Q44,40 42,51 Q37,52 32,52 Q27,52 22,51 Z" fill="#f6f4ef"/>`;
   if (o.padrao === 'escaminha') s += `<path d="M16 33 Q15 22 25 19 Q32 20 30 27 Q28 35 21 36 Q16 37 16 33Z" fill="#d9822b"/><path d="M38 19 Q48 18 48 28 Q47 36 41 33 Q35 30 36 25 Q36 21 38 19Z" fill="#e9a24a"/>`;
+  if (o.padrao === 'tricolor-escuro') s += `<ellipse cx="22" cy="27" rx="8" ry="6" fill="#d9822b"/><ellipse cx="37" cy="23" rx="4" ry="3" fill="#e9a24a"/><path d="M30 19 L34 19 L33 32 L31 32Z" fill="#f7f6f2"/><ellipse cx="32" cy="45" rx="9" ry="6" fill="#f7f6f2"/>`;
   if (o.padrao === 'tricolor') s += `<path d="M16 31 Q17 19 29 18 Q35 20 31 27 Q28 33 22 34 Q15 35 16 31Z" fill="#2b2522"/><path d="M37 20 Q48 17 49 28 Q48 36 42 35 Q36 33 37 27 Z" fill="#d9822b"/><path d="M40 34 Q44 36 42 42 Q38 42 40 34Z" fill="#2b2522"/>`;
   if (o.padrao === 'pontas') s += `<ellipse cx="32" cy="40" rx="11" ry="10" fill="${o.pontaCor}" opacity=".85"/>`;
   // olhos amendoados
