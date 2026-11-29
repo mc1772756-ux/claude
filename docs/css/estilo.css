@@ -865,3 +865,10 @@ a.btn.zap { color: #0a7d3b; }
 .retro-fatos dd { order: -1; margin: 0; }
 .retro-fatos .num { font-size: 1.35rem; font-weight: 900; }
 @media print { .no-print { display: none !important; } .barras-v .bv-b { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* ---------- Ajustes da revisão de telas (toque e contraste) ---------- */
+.resumo-cab #btn-resumo { min-height: 44px; background: var(--cartao); }
+main summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.selo.neutro { color: var(--texto); }
+.fatos .num { white-space: nowrap; font-size: clamp(1.2rem, 6.2vw, 1.75rem); }
+.fatos .num.txt { font-size: clamp(1.05rem, 5vw, 1.25rem); }

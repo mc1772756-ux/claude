@@ -73,7 +73,6 @@ function intervaloSaude(p, tipo, produto = '') {
   const extra = p.especie === 'gato' ? ' (gato que sai de casa ou caça: pergunte sobre intervalo mensal)' : ' (se vai a parques ou come fezes, pergunte sobre intervalo mensal)';
   return { dias: 90, motivo: `${base}adulto: a cada 3 meses${extra}` };
 }
-const intervaloSaudeDias = (p, tipo, produto) => intervaloSaude(p, tipo, produto).dias;
 
 function eventosDoPet(petId, ini, fim) {
   const p = estado.pets.find((x) => x.id === petId);

@@ -148,7 +148,7 @@ function itensParaComprar() {
     if (donos.has(dono.id)) continue;
     donos.add(dono.id);
     const e = estoqueRacao(p);
-    if (e && e.acaba && e.acaba <= lim) out.push({ txt: `Ração${racaoDoPet(dono.id)?.marca ? ' ' + racaoDoPet(dono.id).marca : ''} (${esc(dono.nome)}${estado.pets.some((x) => x.sacoDe === dono.id) ? ' e outros' : ''})`, quando: e.acaba });
+    if (e && e.acaba && e.acaba <= lim) out.push({ txt: `Ração${racaoDoPet(dono.id)?.marca ? ' ' + esc(racaoDoPet(dono.id).marca) : ''} (${esc(dono.nome)}${estado.pets.some((x) => x.sacoDe === dono.id) ? ' e outros' : ''})`, quando: e.acaba });
   }
   for (const k of Object.keys(SUPRIMENTOS)) {
     const s = situacaoSuprimento(k);
@@ -843,7 +843,7 @@ function montarRetrospectiva(p, ano) {
   const anos = anosComDados(p);
   const tabela = (cab, linhas) => (linhas.length ? `<table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="vazio-rel">Nenhum registro no ano.</p>');
   const fato = (v, rot) => `<div><dd><span class="num">${v}</span></dd><dt>${rot}</dt></div>`;
-  const niver = p.nascimento && !p.nascAprox && Number(ano) > Number(p.nascimento.slice(0, 4)) ? `${p.nome} completou ${plural(Number(ano) - Number(p.nascimento.slice(0, 4)), 'ano', 'anos')} em ${fmtData(ano + p.nascimento.slice(4))}.` : '';
+  const niver = p.nascimento && !p.nascAprox && Number(ano) > Number(p.nascimento.slice(0, 4)) ? `${esc(p.nome)} completou ${plural(Number(ano) - Number(p.nascimento.slice(0, 4)), 'ano', 'anos')} em ${fmtData(ano + p.nascimento.slice(4))}.` : '';
   const destaques = [
     niver,
     melhorPasseio.v ? `Mês com mais passeios: ${melhorPasseio.rot} (${fmtInt(melhorPasseio.v)} min).` : '',

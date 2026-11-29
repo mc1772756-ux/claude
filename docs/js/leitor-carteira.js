@@ -26,6 +26,11 @@ function nomeVacinaCarteira(cat, linha, especie) {
   if (cat === 'felv') return 'FeLV';
   if (especie === 'cao') return n && /^(6|7|8|10|11|12)$/.test(n) ? 'V' + n : 'V10';
   if (n && /^[345]$/.test(n)) return 'V' + n;
+  // o nome escrito vale mais que o do produto ("Tríplice Felocell" é V3, não V4)
+  const t = linha.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/triplice/.test(t)) return 'V3';
+  if (/quadrupla/.test(t)) return 'V4';
+  if (/quintupla/.test(t)) return 'V5';
   return /felv|leucemia/i.test(linha) ? 'V5' : 'V4';
 }
 
@@ -35,14 +40,18 @@ function datasDaLinha(l, nasc = '') {
   const out = [];
   if (/licen|minist|agricult|fabr|venc|part\b/i.test(l)) return out; // datas impressas no selo
   if (/nasc|nascido|nascim/i.test(l)) return out; // data de nascimento do cabeçalho não é vacina
-  const re = /(\d{1,2})\s?[\/.\-]\s?(\d{1,2})\s?[\/.\-]\s?(\d{4}|\d{2})(?!\d)/g;
+  // separador "/", "." ou "-"; à mão o leitor às vezes perde um deles e lê espaço ("24-02 26"): aceita, se o outro existir
+  const re = /(\d{1,2})(\s?[\/.\-]\s?|\s)(\d{1,2})(\s?[\/.\-]\s?|\s)(\d{4}|\d{2})(?!\d)/g;
   let m;
   while ((m = re.exec(l))) {
-    const d = Number(m[1]), mes = Number(m[2]);
-    const ano = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    if (!/[\/.\-]/.test(m[2] + m[4])) { re.lastIndex = m.index + 1; continue; }
+    if (m.index > 0 && /\d/.test(l[m.index - 1])) continue; // fim de um número maior (lote "816112 05/2025")
+    const tAno = m[5];
+    const d = Number(m[1]), mes = Number(m[3]);
+    const ano = tAno.length === 2 ? 2000 + Number(tAno) : Number(tAno);
     if (d < 1 || d > 31 || mes < 1 || mes > 12) continue;
     // ano de 2 dígitos colado em lixo ("03/03/20]") é ano de 4 dígitos cortado pelo OCR: não serve
-    const curta = m[3].length === 2;
+    const curta = tAno.length === 2;
     if (curta && /^[\]\[)(}{?!'"`´^~a-zA-Z]/.test(l.slice(m.index + m[0].length))) continue;
     const iso = `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (iso > somarDias(hoje, 3 * 365) || iso < somarDias(hoje, -25 * 365)) continue;

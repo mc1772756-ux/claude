@@ -47,8 +47,52 @@ function sanearEstado(e) {
     if (typeof r.nome !== 'string') r.nome = '?';
   }
   for (const sx of e.sintomas) if (!Object.prototype.hasOwnProperty.call(SINTOMAS, sx.tipo)) sx.tipo = 'outro';
+  sanearNovos(e);
   if (e.petAtual && !petsOk.has(e.petAtual)) e.petAtual = e.pets[0]?.id || null;
   return e;
+}
+// Coleções novas (contatos, lugares, areia/tapete, passeios, cirurgias, doença crônica, exames):
+// dados de outro aparelho ou de backup podem vir com tipos errados. Corrige ou descarta antes de ir para a tela.
+function sanearNovos(e) {
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+  const iso = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const txt = (v, max = 200) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const um = (v, lista, padrao) => (lista.includes(v) ? v : padrao);
+  for (const p of e.pets) {
+    p.cronicas = Array.isArray(p.cronicas) ? p.cronicas.filter((k) => ['diabetes', 'renal', 'cardiaco'].includes(k)) : [];
+    if (p.cor !== undefined && !(typeof p.cor === 'string' && /^[a-z-]{0,20}$/.test(p.cor))) p.cor = '';
+    if (p.porte !== undefined) p.porte = um(p.porte, ['', 'mini', 'pequeno', 'medio', 'grande', 'gigante'], '');
+  }
+  e.contatos = e.contatos.filter((c) => typeof c.nome === 'string');
+  for (const c of e.contatos) { c.tipo = um(c.tipo, ['veterinario', 'emergencia', 'clinica', 'petshop', 'banho', 'hotel', 'cuidador', 'outro'], 'outro'); c.tel = txt(c.tel, 30); c.obs = txt(c.obs); }
+  e.lugares = e.lugares.filter((l) => typeof l.nome === 'string');
+  for (const l of e.lugares) {
+    l.tipo = um(l.tipo, ['veterinario', 'emergencia', 'petshop', 'banho', 'parque', 'praia', 'hotel', 'restaurante', 'outro'], 'outro');
+    l.estrelas = Math.min(5, Math.max(0, Math.round(num(l.estrelas) || 0)));
+    l.lat = num(l.lat); l.lng = num(l.lng);
+    if (l.lat === null || l.lng === null || Math.abs(l.lat) > 90 || Math.abs(l.lng) > 180) { l.lat = null; l.lng = null; }
+    l.endereco = txt(l.endereco); l.nota = txt(l.nota);
+  }
+  e.suprimentos = e.suprimentos.filter((x) => ['areia', 'tapete'].includes(x.tipo) && iso(x.data) && num(x.qtd) > 0);
+  for (const x of e.suprimentos) { x.qtd = num(x.qtd); x.preco = num(x.preco) || 0; x.petIds = Array.isArray(x.petIds) ? x.petIds.filter((id) => ID_SEGURO.test(id)) : []; }
+  e.passeios = e.passeios.filter((x) => iso(x.data) && num(x.min) > 0);
+  for (const x of e.passeios) x.min = Math.min(600, num(x.min));
+  e.cirurgias = e.cirurgias.filter((c) => iso(c.data));
+  for (const c of e.cirurgias) {
+    c.tipo = um(c.tipo, ['castracao', 'dental', 'pele', 'outra'], 'outra');
+    c.pontos = um(c.pontos, ['retirar', 'absorvivel', 'sem'], 'retirar');
+    if (c.retorno && !iso(c.retorno)) c.retorno = '';
+    if (!c.dias || typeof c.dias !== 'object' || Array.isArray(c.dias)) c.dias = {};
+    for (const [d, v] of Object.entries(c.dias)) if (!iso(d) || !Array.isArray(v)) delete c.dias[d];
+    c.obs = txt(c.obs);
+  }
+  e.cronicos = e.cronicos.filter((r) => ['diabetes', 'renal', 'cardiaco'].includes(r.tipo) && iso(r.data));
+  for (const r of e.cronicos) {
+    for (const k of ['glicemia', 'insulina', 'agua', 'creatinina', 'sdma', 'fosforo', 'frpm']) if (r[k] !== undefined) { const v = num(r[k]); if (v === null) delete r[k]; else r[k] = v; }
+    if (r.hora && !/^\d{2}:\d{2}$/.test(r.hora)) r.hora = '';
+  }
+  e.exames = e.exames.filter((x) => iso(x.data) && Array.isArray(x.itens));
+  for (const x of e.exames) x.itens = x.itens.filter((it) => it && typeof it === 'object' && num(it.valor) !== null).map((it) => ({ ...it, valor: num(it.valor), min: num(it.min) ?? 0, max: num(it.max) ?? 0, nome: txt(it.nome, 40), un: txt(it.un, 20), chave: txt(it.chave, 20) }));
 }
 function normalizarEstado(e) {
   for (const k of COLECOES) if (!Array.isArray(e[k])) e[k] = [];

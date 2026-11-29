@@ -359,7 +359,6 @@ function padroesSintomas(p) {
 
 const DIGESTIVOS = ['vomito', 'diarreia', 'apetite', 'sangue'];
 const EFEITOS_REMEDIO = ['vomito', 'diarreia', 'apetite', 'apatia', 'coceira'];
-const nomesTipos = (tipos, p) => [...new Set(estado.sintomas.filter((s) => s.petId === p.id && tipos.includes(s.tipo)).map((s) => SINTOMAS[s.tipo].nome.toLowerCase()))];
 function antesDepois(p, tipos, data, dias) {
   const ep = episodios(p.id, (s) => tipos.includes(s.tipo));
   const depois = ep.filter((e) => e.ini >= data && e.ini <= somarDias(data, dias));

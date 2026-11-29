@@ -6,7 +6,7 @@
 /* ---------- Comum ---------- */
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 // número escrito em português: "6,85" → 6.85; "12.500" → 12500; "1.234,5" → 1234.5
-function numeroBR(t) {
+function numeroLaudo(t) { // nome próprio: "numeroBR" já existe no leitor de embalagem
   let s = String(t).trim().replace(/\s/g, '');
   if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
   else s = s.replace(',', '.');
@@ -120,7 +120,7 @@ function diasReceita(t) {
   return 0;
 }
 function horasDoIntervalo(h) {
-  return { 24: ['08:00'], 12: ['08:00', '20:00'], 8: ['06:00', '14:00', '22:00'], 6: ['06:00', '12:00', '18:00', '23:59'], 48: ['08:00'], 72: ['08:00'] }[h] || [];
+  return { 24: ['08:00'], 12: ['08:00', '20:00'], 8: ['06:00', '14:00', '22:00'], 6: ['00:00', '06:00', '12:00', '18:00'], 48: ['08:00'], 72: ['08:00'] }[h] || [];
 }
 function extrairReceita(texto) {
   const linhas = texto.split(/\n/).map((l) => semPontilhado(l.replace(/[|_]{2,}/g, ' '))).filter((l) => l.length > 2);
@@ -256,11 +256,11 @@ function extrairExame(texto, p) {
     if (!a || vistos.has(a.k)) continue;
     const resto = l.replace(a.re, '');
     // percentual de diferencial ("neutrófilos 65 % 5.200"): pega o valor absoluto se houver
-    const nums = [...resto.matchAll(new RegExp(NUM, 'g'))].map((m) => ({ v: numeroBR(m[1]), i: m.index, t: m[1] }));
+    const nums = [...resto.matchAll(new RegExp(NUM, 'g'))].map((m) => ({ v: numeroLaudo(m[1]), i: m.index, t: m[1] }));
     if (!nums.length) continue;
     const faixa = new RegExp(`${NUM}\\s*(?:a|-|–|ate)\\s*${NUM}`).exec(resto);
     let ref = null;
-    if (faixa) ref = [numeroBR(faixa[1]), numeroBR(faixa[2])];
+    if (faixa) ref = [numeroLaudo(faixa[1]), numeroLaudo(faixa[2])];
     let candidatos = nums.filter((n) => !faixa || n.i < faixa.index);
     if (!candidatos.length) continue;
     // o valor é o número seguido da unidade; sem unidade, o primeiro número
