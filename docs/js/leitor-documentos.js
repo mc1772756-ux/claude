@@ -47,7 +47,9 @@ async function lerFotoDocumento(arquivo, aoProgresso) {
   aoProgresso(0.01, 'Preparando o leitor…');
   try {
     const leitor = await obterLeitor();
-    const canvas = await prepararFoto(arquivo, 3000, 1400, { nivelar: true });
+    const bruta = await prepararFoto(arquivo, 3000, 1400, { nivelar: true });
+    // foto deitada (receita ou exame fotografado de lado): gira antes de ler
+    const canvas = girarFoto(bruta, await acharGiro(leitor, bruta));
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
     const { data } = await leitor.recognize(canvas);
     let texto = data.text;
@@ -136,7 +138,7 @@ async function lerPdf(arquivo, aoProgresso) {
         canvas.width = Math.round(vp.width);
         canvas.height = Math.round(vp.height);
         await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-        texto = (await leitor.recognize(canvas)).data.text;
+        texto = (await leitor.recognize(girarFoto(canvas, await acharGiro(leitor, canvas)))).data.text;
       }
       partes.push(texto);
       aoProgresso(n / total, `Página ${n} de ${total} lida`);

@@ -506,7 +506,9 @@ async function lerCarteira(arquivo) {
   progresso(0.01, 'Preparando o leitor…');
   try {
     const leitor = await obterLeitor();
-    const canvas = await prepararFoto(arquivo, 3000, 1500, { nivelar: true });
+    const bruta = await prepararFoto(arquivo, 3000, 1500, { nivelar: true });
+    // carteira fotografada de lado: gira antes de ler (os selos de lado são tratados à parte)
+    const canvas = girarFoto(bruta, await acharGiro(leitor, bruta));
     const W = canvas.width, H = canvas.height;
     // modo "texto esparso": a carteira é uma grade de caixas, com selos e datas soltos
     await leitor.setParameters({ tessedit_pageseg_mode: '11' });

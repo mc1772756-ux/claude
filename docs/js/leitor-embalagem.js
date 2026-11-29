@@ -174,7 +174,7 @@ function endireitar(c) {
 }
 
 // Foto deitada (verso do saco fotografado de lado): gira a imagem no sentido que dá mais palavras
-function girarCanvas(c, graus) {
+function girarFoto(c, graus) {
   if (!graus) return c;
   const trocado = graus % 180 !== 0;
   const n = document.createElement('canvas');
@@ -198,7 +198,7 @@ async function acharGiro(leitor, canvas) {
   pequena.getContext('2d').drawImage(canvas, 0, 0, pequena.width, pequena.height);
   let melhor = 0, nota = -1;
   for (const g of [0, 90, 270, 180]) {
-    const { data } = await leitor.recognize(girarCanvas(pequena, g));
+    const { data } = await leitor.recognize(girarFoto(pequena, g));
     const n = pontosDeTexto(data.text);
     if (n > nota) { nota = n; melhor = g; }
     if (nota >= 30) break; // já achou texto de sobra: não precisa testar os outros giros
@@ -549,7 +549,7 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
       const bruta = await prepararFoto(fotosEmb[fotoAtual].arquivo);
       const giro = await acharGiro(leitor, bruta);
       giros.push(giro);
-      const canvas = girarCanvas(bruta, giro);
+      const canvas = girarFoto(bruta, giro);
       canvases.push(canvas);
       const { data } = await leitor.recognize(canvas, {}, { text: true, blocks: true });
       texto += '\n' + data.text;
@@ -561,7 +561,7 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
       await leitor.setParameters({ tessedit_pageseg_mode: psm });
       for (fotoAtual = 0; fotoAtual < total; fotoAtual++) {
         if (cancelarEmb) break;
-        const cv = lado ? girarCanvas(await prepararFoto(fotosEmb[fotoAtual].arquivo, lado), giros[fotoAtual]) : canvases[fotoAtual];
+        const cv = lado ? girarFoto(await prepararFoto(fotosEmb[fotoAtual].arquivo, lado), giros[fotoAtual]) : canvases[fotoAtual];
         const { data } = await leitor.recognize(cv, {}, { text: true, blocks: comLinhas });
         texto += '\n' + data.text;
         if (comLinhas) linhas = linhas.concat(linhasDoResultado(data).map((l) => ({ ...l, alt: l.alt / (cv.height || 1) })));

@@ -197,7 +197,9 @@ async function lerNota(arquivo) {
   progresso(0.01, 'Preparando o leitor…');
   try {
     const leitor = await obterLeitor();
-    const canvas = await prepararFoto(arquivo, 3000, 1500);
+    const bruta = await prepararFoto(arquivo, 3000, 1500);
+    // nota fotografada de lado: gira antes de ler
+    const canvas = girarFoto(bruta, await acharGiro(leitor, bruta));
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
     let { data } = await leitor.recognize(canvas);
     let texto = data.text;
