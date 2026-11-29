@@ -1132,11 +1132,12 @@
         <div class="cartao" id="cartao-exame">
           <h2><i data-ic="gota"></i>Exames de sangue</h2>
           <details class="ajuda" data-ajuda="exame"><summary><i data-ic="info"></i>Como funciona</summary>
-            <p>Fotografe o resultado impresso (uma página por vez). O app lê no aparelho os valores, compara com a referência do próprio laboratório (ou, se não achar, com uma referência geral para cães e gatos) e marca o que está alto ou baixo. Confira os números antes de salvar. A foto não fica guardada.</p>
+            <p>Fotografe o resultado impresso (uma página por vez) ou escolha o arquivo PDF do laboratório (até 10 páginas). O app lê no aparelho os valores, compara com a referência do próprio laboratório (ou, se não achar, com uma referência geral para cães e gatos) e marca o que está alto ou baixo. Confira os números antes de salvar. A foto não fica guardada.</p>
           </details>
           <div class="linha-botoes" id="exame-botoes">
             <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="exame-camera" accept="image/*" capture="environment"></label>
             <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="exame-galeria" accept="image/*"></label>
+            <label class="btn pequeno botao-arquivo"><i data-ic="enviar"></i>Escolher arquivo (PDF)<input type="file" id="exame-arquivo" accept="application/pdf,.pdf"></label>
           </div>
           <div class="fotos-emb" id="exame-fotos"></div>
           <div class="leitura-status" id="exame-status" role="status" aria-live="polite" hidden></div>

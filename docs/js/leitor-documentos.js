@@ -69,28 +69,114 @@ function statusDoc(pre, html, classe = '') {
   el.innerHTML = html;
   el.hidden = !html;
 }
+// PDF do laboratório (pdf.js, no aparelho): páginas com texto são lidas direto;
+// páginas digitalizadas (só imagem) são desenhadas e passam pelo mesmo OCR da foto
+let pdfjsPronto = null;
+function obterPdfJs() {
+  if (!pdfjsPronto) {
+    pdfjsPronto = (async () => {
+      if (!window.pdfjsLib) await carregarScript(urlOcr('pdf.min.js'));
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = urlOcr('pdf.worker.min.js');
+      return window.pdfjsLib;
+    })().catch((e) => { pdfjsPronto = null; throw e; });
+  }
+  return pdfjsPronto;
+}
+const MAX_PAGINAS_PDF = 10;
+function linhasDoPdf(conteudo) {
+  const itens = conteudo.items.filter((i) => i.str && i.str.trim());
+  itens.sort((a, b) => (b.transform[5] - a.transform[5]) || (a.transform[4] - b.transform[4]));
+  const linhas = [];
+  for (const it of itens) {
+    const y = it.transform[5];
+    const ult = linhas[linhas.length - 1];
+    if (ult && Math.abs(ult.y - y) < 3) ult.itens.push(it);
+    else linhas.push({ y, itens: [it] });
+  }
+  return linhas.map((l) => {
+    l.itens.sort((a, b) => a.transform[4] - b.transform[4]);
+    let txt = '';
+    let fim = null;
+    for (const it of l.itens) {
+      const x = it.transform[4];
+      if (fim !== null) txt += x - fim > 12 ? '   ' : ' '; // distância grande entre colunas
+      txt += it.str.trim();
+      fim = x + (it.width || 0);
+    }
+    return txt;
+  }).join('\n');
+}
+async function lerPdf(arquivo, aoProgresso) {
+  aoProgresso(0.01, 'Abrindo o PDF…');
+  const pdfjs = await obterPdfJs();
+  let doc;
+  try {
+    doc = await pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise;
+  } catch (e) {
+    if (e && e.name === 'PasswordException') throw new Error('pdf-senha');
+    throw e;
+  }
+  const total = Math.min(doc.numPages, MAX_PAGINAS_PDF);
+  const partes = [];
+  let leitor = null;
+  try {
+    for (let n = 1; n <= total; n++) {
+      const pagina = await doc.getPage(n);
+      let texto = linhasDoPdf(await pagina.getTextContent());
+      if (texto.replace(/\W/g, '').length < 40) { // página digitalizada: lê a imagem
+        leitor = leitor || (await obterLeitor());
+        await leitor.setParameters({ tessedit_pageseg_mode: '6' });
+        aoProgressoOcr = (m) => {
+          if (m.status === 'recognizing text') aoProgresso((n - 1 + m.progress) / total, `Lendo a página ${n} de ${total}…`);
+        };
+        const vp1 = pagina.getViewport({ scale: 1 });
+        const escala = Math.min(3, 3000 / Math.max(vp1.width, vp1.height));
+        const vp = pagina.getViewport({ scale: escala });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(vp.width);
+        canvas.height = Math.round(vp.height);
+        await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        texto = (await leitor.recognize(canvas)).data.text;
+      }
+      partes.push(texto);
+      aoProgresso(n / total, `Página ${n} de ${total} lida`);
+    }
+  } finally {
+    aoProgressoOcr = () => {};
+    doc.destroy();
+  }
+  return partes.join('\n');
+}
+
 function ligarLeitorDoc(pre, aoLer) {
   let lendo = false;
-  for (const sel of [`#${pre}-camera`, `#${pre}-galeria`]) {
+  for (const sel of [`#${pre}-camera`, `#${pre}-galeria`, `#${pre}-arquivo`]) {
+    if (!$(sel)) continue;
     $(sel).addEventListener('change', async (ev) => {
       const arq = ev.target.files[0];
       ev.target.value = '';
-      if (!arq || !arq.type.startsWith('image/') || lendo) return;
+      const ehPdf = !!arq && (arq.type === 'application/pdf' || /\.pdf$/i.test(arq.name));
+      if (!arq || (!ehPdf && !arq.type.startsWith('image/')) || lendo) return;
       lendo = true;
-      const url = URL.createObjectURL(arq);
-      $(`#${pre}-fotos`).innerHTML = `<img src="${url}" alt="Foto lida">`;
+      const url = ehPdf ? '' : URL.createObjectURL(arq);
+      $(`#${pre}-fotos`).innerHTML = ehPdf ? `<span class="secundario">Arquivo: ${esc(arq.name)}</span>` : `<img src="${url}" alt="Foto lida">`;
       $(`#${pre}-resultado`).hidden = true;
       $(`#${pre}-botoes`).querySelectorAll('input').forEach((i) => { i.disabled = true; });
+      const progresso = (pct, txt) => statusDoc(pre, `${esc(txt)}<div class="progresso-ocr"><span style="width:${Math.round(pct * 100)}%"></span></div>`);
       try {
-        const texto = await lerFotoDocumento(arq, (pct, txt) => statusDoc(pre, `${esc(txt)}<div class="progresso-ocr"><span style="width:${Math.round(pct * 100)}%"></span></div>`));
+        const texto = ehPdf ? await lerPdf(arq, progresso) : await lerFotoDocumento(arq, progresso);
         aoLer(texto);
       } catch (e) {
-        console.warn('OCR do documento falhou', e);
-        statusDoc(pre, 'Não foi possível carregar o leitor de fotos. Verifique a internet na primeira vez que usar e tente de novo.', 'erro-leitura');
+        if (e && e.message === 'pdf-senha') {
+          statusDoc(pre, 'Este PDF tem senha. Salve uma cópia sem senha e tente de novo.', 'erro-leitura');
+        } else {
+          console.warn('Leitura do documento falhou', e);
+          statusDoc(pre, ehPdf ? 'Não foi possível ler esse PDF. Verifique a internet na primeira vez que usar e tente de novo.' : 'Não foi possível carregar o leitor de fotos. Verifique a internet na primeira vez que usar e tente de novo.', 'erro-leitura');
+        }
       } finally {
         lendo = false;
         $(`#${pre}-botoes`).querySelectorAll('input').forEach((i) => { i.disabled = false; });
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
       }
     });
   }
