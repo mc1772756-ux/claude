@@ -811,7 +811,7 @@ a.btn.zap { color: #0a7d3b; }
 #lista-lugares li { flex-wrap: wrap; }
 #lista-lugares .acoes-contato { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; width: 100%; padding-left: 46px; }
 #lista-lugares .acoes-contato .btn { justify-content: center; white-space: nowrap; padding-inline: 6px; }
-.estrelas { color: #c98a00; font-size: 0.85rem; letter-spacing: 1px; }
+.estrelas { color: var(--aviso); font-size: 0.85rem; letter-spacing: 1px; }
 
 /* ---------- Doença crônica ---------- */
 #cron-condicoes { flex-wrap: wrap; }
