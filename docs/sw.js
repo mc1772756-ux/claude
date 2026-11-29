@@ -4,7 +4,7 @@
    Leitor de fotos (ocr/, ~10 MB, inclui digitos.json: rede de dígitos à mão): só é baixado na primeira vez que alguém usa o leitor
    e depois sai sempre do guardado (sem baixar de novo a cada uso).
    Ao mudar a lista de arquivos ou o leitor, aumente a VERSAO. */
-const VERSAO = 'diario-pet-v32';
+const VERSAO = 'diario-pet-v33';
 const CACHE_LEMBRETES = 'diario-pet-lembretes'; // resumo dos lembretes escrito pela página (não apagar na atualização)
 const ARQUIVOS = [
   './',
@@ -17,6 +17,20 @@ const ARQUIVOS = [
   './qr/qrcode.min.js',
   './qr/jsQR.min.js',
   './fontes/nunito.woff2',
+  './css/estilo.css',
+  './js/icones.js',
+  './js/dados.js',
+  './js/vacinas.js',
+  './js/leitor-carteira.js',
+  './js/cuidados.js',
+  './js/nutricao.js',
+  './js/leitor-embalagem.js',
+  './js/leitor-nota.js',
+  './js/diario.js',
+  './js/app.js',
+  './js/sincronizacao.js',
+  './js/lembretes-padroes.js',
+  './js/novidades.js',
 ];
 
 self.addEventListener('install', (ev) => {
@@ -31,13 +45,21 @@ self.addEventListener('activate', (ev) => {
   );
 });
 
+// Rede lenta ou "pendurada" (sinal fraco): desiste depois de ms e usa a cópia guardada
+function comPrazo(promessa, ms) {
+  return new Promise((ok, falha) => {
+    const t = setTimeout(() => falha(new Error('prazo')), ms);
+    promessa.then((r) => { clearTimeout(t); ok(r); }, (e) => { clearTimeout(t); falha(e); });
+  });
+}
+
 self.addEventListener('fetch', (ev) => {
   const req = ev.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
     ev.respondWith(
-      fetch(req, { cache: 'no-cache' }) // confere sempre no servidor (o GitHub Pages guarda a página por 10 min)
+      comPrazo(fetch(req, { cache: 'no-cache' }), 4000) // confere sempre no servidor (o GitHub Pages guarda a página por 10 min)
         .then((resp) => {
           // só a própria página do app substitui a cópia guardada (não um ícone ou licença aberto numa aba)
           const caminho = new URL(req.url).pathname;
@@ -45,12 +67,25 @@ self.addEventListener('fetch', (ev) => {
           if (resp.ok && ehApp) { const copia = resp.clone(); ev.waitUntil(caches.open(VERSAO).then((c) => c.put('./index.html', copia))); }
           return resp;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true })),
+        // sem cópia guardada (primeira visita com rede lenta): espera a rede sem prazo
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then((g) => g || fetch(req))),
     );
     return;
   }
 
-  const doLeitor = new URL(req.url).pathname.includes('/ocr/');
+  // Código e estilo do app (js/, css/): a página e o código precisam ser da mesma versão.
+  // Busca na rede primeiro (com prazo, para rede ruim não travar a abertura) e guarda; sem rede, usa o guardado.
+  const caminhoReq = new URL(req.url).pathname;
+  if (/\/(js|css)\/[^/]+\.(js|css)$/.test(caminhoReq)) {
+    const redeApp = comPrazo(fetch(req, { cache: 'no-cache' }), 4000).then((resp) => {
+      if (resp.ok) { const copia = resp.clone(); ev.waitUntil(caches.open(VERSAO).then((c) => c.put(req, copia)).catch(() => {})); }
+      return resp.ok ? resp : caches.match(req, { ignoreSearch: true }).then((g) => g || resp);
+    });
+    ev.respondWith(redeApp.catch(() => caches.match(req, { ignoreSearch: true }).then((g) => g || fetch(req))));
+    return;
+  }
+
+  const doLeitor = caminhoReq.includes('/ocr/');
   const guardadoP = caches.match(req, { ignoreSearch: true });
   let gravar = Promise.resolve();
   // Rede (para atualizar a cópia): não busca de novo o leitor de fotos que já está guardado
