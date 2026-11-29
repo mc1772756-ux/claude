@@ -175,14 +175,17 @@ function endireitar(c) {
 
 // Foto deitada (verso do saco fotografado de lado): gira a imagem no sentido que dá mais palavras
 function girarFoto(c, graus) {
-  if (!graus) return c;
-  const trocado = graus % 180 !== 0;
+  const g = ((graus % 360) + 360) % 360;
+  if (!g) return c;
+  const r = (g * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(r)), sin = Math.abs(Math.sin(r));
   const n = document.createElement('canvas');
-  n.width = trocado ? c.height : c.width; n.height = trocado ? c.width : c.height;
+  n.width = Math.round(c.width * cos + c.height * sin);
+  n.height = Math.round(c.width * sin + c.height * cos);
   const x = n.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0, 0, n.width, n.height);
   x.translate(n.width / 2, n.height / 2);
-  x.rotate((graus * Math.PI) / 180);
+  x.rotate(r);
   x.drawImage(c, -c.width / 2, -c.height / 2);
   return n;
 }
@@ -197,7 +200,7 @@ async function acharGiro(leitor, canvas) {
   pequena.width = Math.round(canvas.width * f); pequena.height = Math.round(canvas.height * f);
   pequena.getContext('2d').drawImage(canvas, 0, 0, pequena.width, pequena.height);
   let melhor = 0, nota = -1;
-  for (const g of [0, 90, 270, 180]) {
+  for (const g of [0, 90, 270, 180, 45, 135, 225, 315]) {
     const { data } = await leitor.recognize(girarFoto(pequena, g));
     const n = pontosDeTexto(data.text);
     if (n > nota) { nota = n; melhor = g; }
