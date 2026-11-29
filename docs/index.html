@@ -764,7 +764,6 @@
         <button type="button" class="subaba" data-subaba="sintomas" aria-selected="false" role="tab">Sintomas</button>
         <button type="button" class="subaba" data-subaba="consultas" aria-selected="false" role="tab">Consultas</button>
         <button type="button" class="subaba" data-subaba="clinico" aria-selected="false" role="tab">Doenças e remédios<span class="contador-mini" id="contador-remedios" hidden></span></button>
-        <button type="button" class="subaba" data-subaba="raca" aria-selected="false" role="tab">Raça</button>
       </div>
 
       <!-- Sintomas -->
@@ -906,6 +905,16 @@
           <summary>Banhos e tosas anteriores</summary>
           <ul id="lista-banho" class="lista"></ul>
         </details>
+      <div id="saude-raca">
+        <div class="cartao">
+          <div id="raca-cabecalho"></div>
+          <label>Raça usada no guia
+            <select id="raca-guia"></select>
+          </label>
+          <div id="grupos-cuidados"></div>
+        </div>
+        <p class="nota aviso-raca">Informações gerais sobre predisposições descritas na literatura veterinária. Não substituem a consulta: leve esta lista ao veterinário e pergunte quais exames fazem sentido para o seu pet.</p>
+      </div>
       </div>
 
       <div class="cartao" id="cartao-carteira">
@@ -977,16 +986,6 @@
       </div>
       </div>
 
-      <div id="saude-raca" hidden>
-        <div class="cartao">
-          <div id="raca-cabecalho"></div>
-          <label>Raça usada no guia
-            <select id="raca-guia"></select>
-          </label>
-          <div id="grupos-cuidados"></div>
-        </div>
-        <p class="nota aviso-raca">Informações gerais sobre predisposições descritas na literatura veterinária. Não substituem a consulta: leve esta lista ao veterinário e pergunte quais exames fazem sentido para o seu pet.</p>
-      </div>
 
       <div id="saude-clinico" hidden>
         <div class="cartao">

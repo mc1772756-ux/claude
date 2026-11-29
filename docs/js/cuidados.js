@@ -264,7 +264,7 @@ function renderRacao() {
 let subabaSaude = 'prevencao';
 try {
   const salva = localStorage.getItem('diario-pet-subaba');
-  subabaSaude = ['prevencao', 'sintomas', 'consultas', 'clinico', 'raca'].includes(salva) ? salva : 'prevencao';
+  subabaSaude = ['prevencao', 'sintomas', 'consultas', 'clinico'].includes(salva) ? salva : 'prevencao';
 } catch (e) { /* ignora */ }
 function mostrarSubaba(nome) {
   subabaSaude = nome;
@@ -276,7 +276,6 @@ function mostrarSubaba(nome) {
   if (nome === 'sintomas' && typeof renderSintomas === 'function') renderSintomas();
   if (nome === 'consultas' && typeof renderConsultas === 'function') renderConsultas();
   $('#saude-clinico').hidden = nome !== 'clinico';
-  $('#saude-raca').hidden = nome !== 'raca';
 }
 document.querySelector('#aba-saude .subabas').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-subaba]');
