@@ -288,7 +288,7 @@ function renderDoencasAtuais() {
   const card = $('#cartao-doencas-atuais');
   if (!card) return;
   const ativas = petAtual() ? doencasDoPet().filter((d) => d.situacao !== 'curada') : [];
-  $('#lista-doencas-atuais').innerHTML = ativas.length ? ativas.map((d) => `<li class="item-saude"><strong>${esc(d.nome)}</strong> <span class="secundario">${esc(SITUACOES[d.situacao]?.nome || 'Sem situação')}${d.diagnostico ? ' · diagnóstico em ' + esc(fmtData(d.diagnostico)) : ''}</span></li>`).join('') : '<li class="vazio">Nenhuma doença em acompanhamento.</li>';
+  $('#lista-doencas-atuais').innerHTML = ativas.length ? ativas.map((d) => `<li class="item-saude doenca-faixa" data-sit="${esc(d.situacao || 'observacao')}"><strong>${esc(d.nome)}</strong><div class="secundario">${esc(SITUACOES[d.situacao]?.nome || 'Sem situação')}${d.diagnostico ? ' · diagnóstico em ' + esc(fmtData(d.diagnostico)) : ''}</div></li>`).join('') : '<li class="vazio">Nenhuma doença em acompanhamento.</li>';
 }
 $('#btn-ver-doencas').addEventListener('click', () => irPara('saude', 'clinico'));
 const SITUACOES = {
@@ -549,13 +549,17 @@ function renderClinico() {
   // Doenças
   const itemDoenca = (d) => {
     const sit = SITUACOES[d.situacao] || SITUACOES.observacao;
-    const meds = rs.filter((r) => r.doencaId === d.id && remedioAtivo(r)).map((r) => esc(r.nome));
+    const ligados = rs.filter((r) => r.doencaId === d.id && remedioAtivo(r));
+    const linhaRemedio = (r) => {
+      const dados = [r.dose, r.frequencia].filter(Boolean).map(esc).join(' · ');
+      return `<li class="remedio-ligado"><strong>${esc(r.nome)}</strong>${dados ? ' <span class="secundario">' + dados + '</span>' : ''}</li>`;
+    };
     return `
-      <li class="item-saude${d.situacao === 'curada' ? ' antigo' : ''}">
+      <li class="item-saude doenca-cartao${d.situacao === 'curada' ? ' antigo' : ''}" data-sit="${esc(d.situacao || 'observacao')}">
         <div class="info">
-          <div class="principal">${esc(d.nome)}</div>
-          <div class="secundario">${d.diagnostico ? 'Diagnóstico em ' + fmtData(d.diagnostico) : 'Sem data de diagnóstico'}${meds.length ? ' · remédios: ' + meds.join(', ') : ''}${d.obs ? ' · ' + esc(d.obs) : ''}</div>
-          <span class="selo ${sit.classe}">${sit.nome}</span>
+          <div class="doenca-cabeca"><span class="principal">${esc(d.nome)}</span> <span class="selo ${sit.classe}">${sit.nome}</span></div>
+          <div class="secundario">${d.diagnostico ? 'Diagnóstico em ' + fmtData(d.diagnostico) : 'Sem data de diagnóstico'}${d.obs ? ' · ' + esc(d.obs) : ''}</div>
+          ${ligados.length ? `<ul class="remedios-ligados">${ligados.map(linhaRemedio).join('')}</ul>` : ''}
           <div class="acoes">
             <button type="button" class="btn pequeno" data-editar-doenca="${d.id}">Editar</button>
             <button type="button" class="btn pequeno perigo" data-remover-doenca="${d.id}">Excluir</button>

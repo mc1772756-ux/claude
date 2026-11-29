@@ -870,3 +870,15 @@ main summary { min-height: 44px; display: flex; align-items: center; gap: 6px; c
 .selo.neutro { color: var(--texto); }
 .fatos .num { white-space: nowrap; font-size: clamp(1.2rem, 6.2vw, 1.75rem); }
 .fatos .num.txt { font-size: clamp(1.05rem, 5vw, 1.25rem); }
+
+/* Doenças: faixa por situação (Início) e cartão com remédios ligados (Saúde) */
+.doenca-faixa { border-left: 6px solid #d97706; padding-left: 10px; border-radius: 6px; }
+.doenca-faixa[data-sit="controlada"] { border-left-color: #16a34a; }
+.doenca-faixa[data-sit="curada"] { border-left-color: #9ca3af; }
+.doenca-cartao { border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.doenca-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.doenca-cabeca .selo { margin-top: 0; }
+.remedios-ligados { list-style: none; margin: 8px 0 0 12px; padding: 0 0 0 10px; border-left: 3px solid #d97706; }
+.remedios-ligados li { font-size: 0.9rem; margin: 2px 0; }
+#lista-doencas-atuais li.doenca-faixa { display: block; margin-bottom: 8px; }
+#lista-doencas-atuais li.doenca-faixa > strong { display: block; }

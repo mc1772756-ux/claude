@@ -46,7 +46,7 @@ function sanearEstado(e) {
     r.tipo = 'vacina';
     if (typeof r.nome !== 'string') r.nome = '?';
   }
-  for (const sx of e.sintomas) if (!Object.prototype.hasOwnProperty.call(SINTOMAS, sx.tipo)) sx.tipo = 'outro';
+  for (const sx of e.sintomas) { if (!Object.prototype.hasOwnProperty.call(SINTOMAS, sx.tipo)) sx.tipo = 'outro'; if (typeof sx.doencaId !== 'string') sx.doencaId = ''; }
   sanearNovos(e);
   if (e.petAtual && !petsOk.has(e.petAtual)) e.petAtual = e.pets[0]?.id || null;
   return e;

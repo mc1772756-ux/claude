@@ -216,10 +216,18 @@ function atualizarAlertaSintoma() {
 function opcoesSintoma(atual = '') {
   $('#sintoma-tipo').innerHTML = sintomasDoSexo(petAtual(), atual).map(([k, v]) => `<option value="${k}">${v.nome}</option>`).join('');
 }
+// Doenças já cadastradas para o vínculo do sintoma (opcional)
+function opcoesDoencaSintoma(atual = '') {
+  const ds = petAtual() ? doencasDoPet() : [];
+  $('#sintoma-doenca').innerHTML = '<option value="">Não vincular</option>' +
+    ds.map((d) => `<option value="${esc(d.id)}">${esc(d.nome)}${d.situacao === 'curada' ? ' (curada)' : ''}</option>`).join('');
+  $('#sintoma-doenca').value = ds.some((d) => d.id === atual) ? atual : '';
+}
 function limparFormSintoma() {
   $('#form-sintoma').reset();
   $('#sintoma-id').value = '';
   opcoesSintoma();
+  opcoesDoencaSintoma();
   $('#sintoma-data').value = hojeISO();
   $('#sintoma-data').max = hojeISO();
   $('#sintoma-hora').value = agoraHHMM();
@@ -270,7 +278,8 @@ $('#form-sintoma').addEventListener('submit', async (ev) => {
       erro.textContent = 'Não foi possível guardar a foto neste navegador. O sintoma foi salvo sem foto.';
       erro.hidden = false;
     }
-    const dados = { tipo, outroNome, data, hora, intensidade, obs, fotoId };
+    const doencaId = $('#sintoma-doenca').value || '';
+    const dados = { tipo, outroNome, data, hora, intensidade, obs, fotoId, doencaId };
     if (existente) Object.assign(existente, dados);
     else estado.sintomas.push({ id: novoIdSintoma, petId: estado.petAtual, ...dados, criado: Date.now() });
     salvar();
@@ -294,6 +303,7 @@ $('#diario-sintomas').addEventListener('click', (ev) => {
     $('#sintoma-hora').value = s.hora || '';
     document.querySelector(`input[name="sintoma-intensidade"][value="${s.intensidade}"]`).checked = true;
     $('#sintoma-obs').value = s.obs || '';
+    opcoesDoencaSintoma(s.doencaId || '');
     $('#sintoma-foto-nome').textContent = s.fotoId ? 'já tem foto (escolha outra para trocar)' : '';
     $('#form-sintoma-titulo').textContent = 'Editar sintoma';
     $('#btn-salvar-sintoma').textContent = 'Salvar alterações';
@@ -342,7 +352,7 @@ function renderSintomas() {
         <span class="ic-lista">${ic(t.ic)}</span>
         <div class="info">
           <div class="principal">${esc(nomeSintoma(s))} <span class="delta">${INTENSIDADES[s.intensidade] || ''}</span></div>
-          <div class="secundario">${fmtData(s.data)}${s.hora ? ' às ' + esc(s.hora) : ''}${s.obs ? ' · ' + esc(s.obs) : ''}</div>
+          <div class="secundario">${fmtData(s.data)}${s.hora ? ' às ' + esc(s.hora) : ''}${s.doencaId && estado.doencas.some((d) => d.id === s.doencaId) ? ' · doença: ' + esc(estado.doencas.find((d) => d.id === s.doencaId).nome) : ''}${s.obs ? ' · ' + esc(s.obs) : ''}</div>
           <div class="acoes">
             <button type="button" class="btn pequeno" data-editar-sintoma="${s.id}">Editar</button>
             <button type="button" class="btn pequeno perigo" data-remover-sintoma="${s.id}">Excluir</button>
