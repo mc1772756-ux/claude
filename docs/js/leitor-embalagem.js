@@ -173,6 +173,39 @@ function endireitar(c) {
   return n;
 }
 
+// Foto deitada (verso do saco fotografado de lado): gira a imagem no sentido que dá mais palavras
+function girarCanvas(c, graus) {
+  if (!graus) return c;
+  const trocado = graus % 180 !== 0;
+  const n = document.createElement('canvas');
+  n.width = trocado ? c.height : c.width; n.height = trocado ? c.width : c.height;
+  const x = n.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, n.width, n.height);
+  x.translate(n.width / 2, n.height / 2);
+  x.rotate((graus * Math.PI) / 180);
+  x.drawImage(c, -c.width / 2, -c.height / 2);
+  return n;
+}
+function pontosDeTexto(t) {
+  const palavras = (t.match(/[A-Za-zÀ-ú]{4,}/g) || []).length;
+  const medidas = (t.match(/\d+[,.]?\d*\s*(%|g|kg|kcal|mg)/gi) || []).length;
+  return palavras + medidas * 3;
+}
+async function acharGiro(leitor, canvas) {
+  const f = Math.min(1, 1100 / Math.max(canvas.width, canvas.height));
+  const pequena = document.createElement('canvas');
+  pequena.width = Math.round(canvas.width * f); pequena.height = Math.round(canvas.height * f);
+  pequena.getContext('2d').drawImage(canvas, 0, 0, pequena.width, pequena.height);
+  let melhor = 0, nota = -1;
+  for (const g of [0, 90, 270, 180]) {
+    const { data } = await leitor.recognize(girarCanvas(pequena, g));
+    const n = pontosDeTexto(data.text);
+    if (n > nota) { nota = n; melhor = g; }
+    if (nota >= 30) break; // já achou texto de sobra: não precisa testar os outros giros
+  }
+  return melhor;
+}
+
 // "3.800" → 3800 · "3,8" → 3.8 · "10,1" → 10.1
 function numeroBR(s) {
   let t = String(s).trim().replace(/\s/g, '');
@@ -508,12 +541,15 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
     const leitor = await obterLeitor();
     let texto = '';
     let linhas = [];
-    const canvases = [];
+    const canvases = [], giros = [];
     // 1ª leitura: bloco único (mantém as linhas da tabela inteiras)
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
     for (fotoAtual = 0; fotoAtual < total; fotoAtual++) {
       if (cancelarEmb) break;
-      const canvas = await prepararFoto(fotosEmb[fotoAtual].arquivo);
+      const bruta = await prepararFoto(fotosEmb[fotoAtual].arquivo);
+      const giro = await acharGiro(leitor, bruta);
+      giros.push(giro);
+      const canvas = girarCanvas(bruta, giro);
       canvases.push(canvas);
       const { data } = await leitor.recognize(canvas, {}, { text: true, blocks: true });
       texto += '\n' + data.text;
@@ -525,7 +561,7 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
       await leitor.setParameters({ tessedit_pageseg_mode: psm });
       for (fotoAtual = 0; fotoAtual < total; fotoAtual++) {
         if (cancelarEmb) break;
-        const cv = lado ? await prepararFoto(fotosEmb[fotoAtual].arquivo, lado) : canvases[fotoAtual];
+        const cv = lado ? girarCanvas(await prepararFoto(fotosEmb[fotoAtual].arquivo, lado), giros[fotoAtual]) : canvases[fotoAtual];
         const { data } = await leitor.recognize(cv, {}, { text: true, blocks: comLinhas });
         texto += '\n' + data.text;
         if (comLinhas) linhas = linhas.concat(linhasDoResultado(data).map((l) => ({ ...l, alt: l.alt / (cv.height || 1) })));
