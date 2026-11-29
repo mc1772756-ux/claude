@@ -294,8 +294,8 @@ const ANALITOS = [
   { k: 'hemacias', n: 'Hemácias', re: /^(hemacias|eritrocitos|globulos vermelhos|rbc)\b/, un: 'milhões/µL', cao: [5.5, 8.5], gato: [5, 10], escala: 1e6 },
   { k: 'hemoglobina', n: 'Hemoglobina', re: /^(hemoglobina|hgb|hb)\b/, un: 'g/dL', cao: [12, 18], gato: [8, 15] },
   { k: 'hematocrito', n: 'Hematócrito', re: /^(hematocrito|volume globular|vg|ht|hct)\b/, un: '%', cao: [37, 55], gato: [24, 45] },
-  { k: 'vcm', n: 'VCM', re: /^(vcm|mcv|volume corpuscular medio)\b/, un: 'fL', cao: [60, 77], gato: [39, 55] },
-  { k: 'chcm', n: 'CHCM', re: /^(chcm|mchc|concentracao de hemoglobina corpuscular media)\b/, un: '%', cao: [32, 36], gato: [30, 36] },
+  { k: 'vcm', n: 'VCM', re: /^(vcm|v\.?c\.?m|mcv|volume corpuscular medio)\b/, un: 'fL', cao: [60, 77], gato: [39, 55] },
+  { k: 'chcm', n: 'CHCM', re: /^(chcm|c\.?h\.?c\.?m|mchc|concentracao de hemoglobina corpuscular media)\b/, un: '%', cao: [32, 36], gato: [30, 36] },
   { k: 'leucocitos', n: 'Leucócitos', re: /^(leucocitos( totais)?|globulos brancos|wbc)\b/, un: 'mil/µL', cao: [6, 17], gato: [5.5, 19.5], escala: 1e3 },
   { k: 'neutrofilos', n: 'Neutrófilos', re: /^(neutrofilos( segmentados)?|segmentados)\b/, un: 'mil/µL', cao: [3, 11.5], gato: [2.5, 12.5], escala: 1e3 },
   { k: 'linfocitos', n: 'Linfócitos', re: /^linfocitos\b/, un: 'mil/µL', cao: [1, 4.8], gato: [1.5, 7], escala: 1e3 },
@@ -335,10 +335,13 @@ function extrairExame(texto, p) {
   let data = '';
   const md = /(?:coleta|colhido|data)\D{0,20}(\d{2})[/.-](\d{2})[/.-](\d{2,4})/i.exec(semAcento(texto));
   if (md) { const a = md[3].length === 2 ? '20' + md[3] : md[3]; const iso = `${a}-${md[2]}-${md[1]}`; if (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(iso) && somarDias(iso, 0) === iso && iso <= hojeISO() && iso > '2000') data = iso; }
+  let anunciado = null; // layout "TGO ( AST )" numa linha e "Resultado ...: 47 U/L" na seguinte
   for (const bruta of texto.split(/\n/)) {
     const l = semPontilhado(semAcento(bruta)).replace(/\S+/g, consertaNumero).toLowerCase().replace(/[;=_]+/g, ' ').replace(/\/\s*mm\s*[3³]\b/g, '/mm').replace(/(\d):(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim();
     if (l.length < 4) continue;
-    const a = ANALITOS.find((x) => x.re.test(l));
+    let a = ANALITOS.find((x) => x.re.test(l));
+    if (!a && anunciado && /^resultado\b/.test(l)) { a = anunciado; anunciado = null; }
+    if (a && !/\d/.test(l)) { anunciado = a; continue; } // só o nome do exame, o valor vem na linha de baixo
     if (!a || vistos.has(a.k)) continue;
     const resto = l.replace(a.re, '');
     // percentual de diferencial ("neutrófilos 65 % 5.200"): pega o valor absoluto se houver
