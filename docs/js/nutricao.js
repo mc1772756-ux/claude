@@ -771,6 +771,7 @@ function renderAlimentos() {
   if (grupoAlim === 'nunca') {
     $('#alim-lista').innerHTML = NUNCA_DAR.filter(([, , esp]) => esp.includes(p.especie)).map(([nome, porque]) => `
       <li class="toxico"><span class="ic-lista">${ic('urgente')}</span><div class="info"><div class="principal">${esc(nome)}</div><div class="secundario">${esc(porque)}</div></div></li>`).join('');
+    if (p.especie === 'cao') $('#alim-avisos').insertAdjacentHTML('beforeend', '<p class="fontes">Fonte: <a href="https://www.msdvetmanual.com/toxicology/food-hazards/xylitol-toxicosis-in-dogs" target="_blank" rel="noopener">Manual Veterinário MSD: toxicose por xilitol em cães</a></p>');
     return;
   }
   const itens = ALIMENTOS.filter((a) => a.g === grupoAlim && a[p.especie]);
