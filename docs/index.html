@@ -1002,11 +1002,14 @@
 
         <div class="cartao">
           <h2 id="form-doenca-titulo">Adicionar doença ou condição</h2>
-          <details class="riscos-pet"><summary><i data-ic="info"></i>Riscos para o pet</summary>
-            <details class="risco-topico"><summary>Quando procurar o veterinário já</summary><p>Falta de ar, desmaio, convulsão, vômito ou fezes com sangue, não urinar, ou muita prostração. Não espere a próxima data marcada.</p></details>
-            <details class="risco-topico"><summary>Doença crônica não se trata sozinho</summary><p>Não pare nem troque remédio por conta própria. Mudanças de dose ou de dieta devem ser combinadas com o veterinário.</p></details>
-            <details class="risco-topico"><summary>Diabetes e insulina</summary><p>Insulina sem comida pode causar hipoglicemia (tremores, fraqueza, convulsão). Em caso de sintomas, dê mel ou glicose oral e procure atendimento.</p></details>
-            <details class="risco-topico"><summary>Doenças que passam para pessoas</summary><p>Algumas doenças (como a esporotricose, em gatos) passam para pessoas. Use luvas ao limpar feridas e lave bem as mãos.</p></details>
+          <details class="riscos-pet">
+            <summary><i data-ic="info"></i>Riscos para o pet<span class="riscos-sub">urgência e cuidados</span></summary>
+            <ul class="riscos-lista">
+              <li class="risco-item grave"><b>Procure o veterinário já</b>Falta de ar, desmaio, convulsão, sangue nas fezes ou não urinar.</li>
+              <li class="risco-item"><b>Não pare o tratamento sozinho</b>Mudança de dose ou de dieta só com o veterinário.</li>
+              <li class="risco-item"><b>Diabetes e insulina</b>Insulina sem comida causa hipoglicemia: tremores e fraqueza.</li>
+              <li class="risco-item"><b>Passa para pessoas</b>Use luvas em feridas e lave bem as mãos.</li>
+            </ul>
           </details>
           <form id="form-doenca" novalidate>
             <input type="hidden" id="doenca-id">
@@ -1048,11 +1051,14 @@
 
         <div class="cartao">
           <h2 id="form-remedio-titulo">Adicionar remédio</h2>
-          <details class="riscos-pet"><summary><i data-ic="info"></i>Riscos para o pet</summary>
-            <details class="risco-topico"><summary>Nunca dê remédio humano sem orientação</summary><p>Paracetamol, dipirona e ibuprofeno são tóxicos para gatos; ibuprofeno e outros anti-inflamatórios podem causar úlcera e insuficiência renal em cães.</p></details>
-            <details class="risco-topico"><summary>Confira a dose pelo peso</summary><p>Confira o peso atual do pet antes de dar. Doses de comprimido, gota ou ml mudam muito de acordo com o peso e a espécie.</p></details>
-            <details class="risco-topico"><summary>Gatos e produtos de cão</summary><p>Antipulgas e carrapaticidas feitos para cães, à base de permetrina, são tóxicos para gatos. Confira a espécie na embalagem.</p></details>
-            <details class="risco-topico"><summary>Sinais de intoxicação</summary><p>Vômito, diarreia, babação, tremores, andar cambaleante ou muito sono depois de um remédio: procure o veterinário na hora e leve a embalagem.</p></details>
+          <details class="riscos-pet">
+            <summary><i data-ic="info"></i>Riscos para o pet<span class="riscos-sub">gatos e doses</span></summary>
+            <ul class="riscos-lista">
+              <li class="risco-item grave"><b>Nunca dê remédio humano</b>Paracetamol, dipirona e ibuprofeno são tóxicos para gatos.</li>
+              <li class="risco-item"><b>Produtos de cão</b>Permetrina é tóxica para gatos: confira a espécie na embalagem.</li>
+              <li class="risco-item"><b>Dose pelo peso</b>Confira o peso atual antes de dar qualquer dose.</li>
+              <li class="risco-item grave"><b>Intoxicação</b>Vômito, tremores ou muito sono depois de um remédio: leve a embalagem ao veterinário.</li>
+            </ul>
           </details>
           <form id="form-remedio" novalidate>
             <input type="hidden" id="remedio-id">
