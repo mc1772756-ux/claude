@@ -1327,6 +1327,8 @@ function avaliarCuidado(chave, daRaca, meses, ecc, p = null) {
   return { chave, daRaca, pontos, motivos: motivos.filter(Boolean) };
 }
 
+let racaCabecalhoAberto = true;
+$('#raca-cabecalho').addEventListener('toggle', (ev) => { if (ev.target.matches('details[data-cabecalho]')) racaCabecalhoAberto = ev.target.open; }, true);
 function renderRaca() {
   const p = petAtual();
   const chave = racaDoGuia(p);
@@ -1352,13 +1354,16 @@ function renderRaca() {
   if (ecc === null) faltando.push('<button type="button" class="link" data-ir-ecc>faça a avaliação de ECC</button>');
   if (!SEXOS[p.sexo] || p.castrado === undefined) faltando.push('<button type="button" class="link" data-informar-idade-raca>informe o sexo e a castração</button>');
 
+  // bloco retrátil: mantém aberto ou fechado como o usuário deixou
   $('#raca-cabecalho').innerHTML = `
-    <h2>Riscos para ${esc(p.nome)}</h2>
+    <details class="raca-retratil" data-cabecalho${racaCabecalhoAberto ? ' open' : ''}>
+    <summary><h2>Riscos para ${esc(p.nome)}</h2></summary>
     <p class="intro">Ordenado pelo que é mais provável agora, cruzando raça, idade, peso, sexo e castração.</p>
     <ul class="perfil">${perfil.map((t) => `<li>${t}</li>`).join('')}</ul>
     ${faltando.length ? `<p class="dica-campo">Para personalizar melhor, ${faltando.join(' e ')}.</p>` : ''}
     ${!raca ? `<p class="dica-campo">${p.raca ? `Ainda não há guia para "${esc(p.raca)}".` : 'Raça não informada.'} Escolha abaixo ou veja só os riscos gerais.</p>` : ''}
-    ${raca && raca.nota ? `<p class="nota-raca">${raca.nota}</p>` : ''}`;
+    ${raca && raca.nota ? `<p class="nota-raca">${raca.nota}</p>` : ''}
+    </details>`;
 
   const itensRaca = raca ? raca.itens : [];
   const todos = [
