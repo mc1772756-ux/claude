@@ -700,7 +700,7 @@ const NUNCA_DAR = [
   ['Uva e uva-passa', 'lesão nos rins, mesmo em pouca quantidade', 'cao gato'],
   ['Chocolate, café e energéticos', 'cafeína e teobromina: tremores, arritmia', 'cao gato'],
   ['Cebola, alho, alho-poró e cebolinha', 'destroem as hemácias (anemia), cru ou cozido', 'cao gato'],
-  ['Xilitol (adoçante de chiclete, bala, pasta de dente)', 'hipoglicemia e lesão no fígado', 'cao gato'],
+  ['Xilitol (adoçante de chiclete, bala, pasta de dente)', 'hipoglicemia e lesão no fígado (só cães: gatos não têm esse risco)', 'cao'],
   ['Macadâmia', 'fraqueza e tremores', 'cao'],
   ['Abacate', 'caroço engasga e obstrui; casca e folhas fazem mal', 'cao gato'],
   ['Ossos cozidos', 'lascam e perfuram o intestino', 'cao gato'],
@@ -708,7 +708,7 @@ const NUNCA_DAR = [
   ['Bebida alcoólica', 'intoxicação grave', 'cao gato'],
   ['Comida temperada, salgada ou gordurosa (churrasco, frituras)', 'pancreatite e vômito', 'cao gato'],
   ['Leite de vaca', 'a maioria dos gatos adultos não digere a lactose', 'gato'],
-  ['Atum de lata com frequência', 'sal e mercúrio; vicia o gato', 'gato'],
+  ['Atum de lata com frequência', 'sal em excesso e mercúrio; só atum causa desequilíbrio nutricional', 'gato'],
   ['Lírios (planta)', 'insuficiência renal em gatos, até o pólen', 'gato'],
   ['Carne ou peixe crus', 'bactérias e parasitas', 'cao gato'],
 ];

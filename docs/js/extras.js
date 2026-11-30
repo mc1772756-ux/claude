@@ -741,7 +741,7 @@ const PERIGOSOS = [
   { re: /permetrin|advantix|pulvex|scalibor|seresto cao|frontline tri.?act/, txt: 'Produto com permetrina (ou feito para cães): é tóxico para gatos, causa tremores e convulsões.', esp: ['gato'] },
   { re: /pseudoefedrin|descongestion|claritin d|allegra d/, txt: 'Descongestionante (pseudoefedrina) intoxica cães e gatos.', esp: ['cao', 'gato'] },
   { re: /xilitol|xylitol/, txt: 'Xilitol causa queda forte de açúcar no sangue e lesão no fígado em cães.', esp: ['cao'] },
-  { re: /\bzinco\b|oxido de zinco|hipogl/, txt: 'Pomadas com óxido de zinco intoxicam se o pet lamber. Use só o que o veterinário indicar.', esp: ['cao', 'gato'] },
+  { re: /\bzinco\b|oxido de zinco|hipogl/, txt: 'Pomadas com óxido de zinco (como as de assadura) causam problema se o pet lamber em grande quantidade. Use só o que o veterinário indicar.', esp: ['cao', 'gato'] },
 ];
 const RACAS_MDR1 = /collie|pastor australiano|australian shepherd|shetland|sheltie|old english|pastor ingles|pastor branco suico|whippet de pelo longo/;
 function infoRemedio(nome) { const t = normalizar(nome); return t ? REMEDIOS_VET.find((r) => r.re.test(t)) || null : null; }
