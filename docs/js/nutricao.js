@@ -697,7 +697,7 @@ const ALIMENTOS = [
   { id: 'sache', g: 'outros', nome: 'Sachê / ração úmida', cao: 1, gato: 1, kcal: 85, un: ['sachê', 85, 'sachês'], prep: 'conta como refeição: desconte da ração seca' },
 ];
 const NUNCA_DAR = [
-  ['Uva e uva-passa', 'lesão nos rins, mesmo em pouca quantidade', 'cao gato'],
+  ['Uva e uva-passa', 'lesão nos rins em cães: mais de 1 uva por 4,5 kg de peso já pode ser risco', 'cao'],
   ['Chocolate, café e energéticos', 'cafeína e teobromina: tremores, arritmia', 'cao gato'],
   ['Cebola, alho, alho-poró e cebolinha', 'destroem as hemácias (anemia), cru ou cozido', 'cao gato'],
   ['Xilitol (adoçante de chiclete, bala, pasta de dente)', 'hipoglicemia e lesão no fígado (só cães: gatos não têm esse risco)', 'cao'],
@@ -710,6 +710,9 @@ const NUNCA_DAR = [
   ['Leite de vaca', 'a maioria dos gatos adultos não digere a lactose', 'gato'],
   ['Atum de lata com frequência', 'sal em excesso e mercúrio; só atum causa desequilíbrio nutricional', 'gato'],
   ['Lírios (planta)', 'insuficiência renal em gatos, até o pólen', 'gato'],
+  ['Raticidas (veneno de rato)', 'bromethalin: gatos são muito mais sensíveis que cães, e não há antídoto; procure veterinário na hora', 'cao gato'],
+  ['Comigo-ninguém-pode, costela-de-adão, jiboia e lírio-da-paz (plantas)', 'dor e queimação na boca e garganta, vômito e inchaço; a planta não deve ficar ao alcance', 'cao gato'],
+  ['Sagu (palmeira-sagu, cycas)', 'extremamente tóxico para cães: vômito, lesão no fígado e no sistema nervoso; procure veterinário na hora', 'cao'],
   ['Carne ou peixe crus', 'bactérias e parasitas', 'cao gato'],
 ];
 const RACAS_ENGORDAM = ['labrador', 'golden', 'pug', 'bulldog-frances', 'dachshund', 'beagle', 'shih-tzu'];
@@ -771,7 +774,7 @@ function renderAlimentos() {
   if (grupoAlim === 'nunca') {
     $('#alim-lista').innerHTML = NUNCA_DAR.filter(([, , esp]) => esp.includes(p.especie)).map(([nome, porque]) => `
       <li class="toxico"><span class="ic-lista">${ic('urgente')}</span><div class="info"><div class="principal">${esc(nome)}</div><div class="secundario">${esc(porque)}</div></div></li>`).join('');
-    if (p.especie === 'cao') $('#alim-avisos').insertAdjacentHTML('beforeend', '<p class="fontes">Fonte: <a href="https://www.msdvetmanual.com/toxicology/food-hazards/xylitol-toxicosis-in-dogs" target="_blank" rel="noopener">Manual Veterinário MSD: toxicose por xilitol em cães</a></p>');
+    $('#alim-avisos').insertAdjacentHTML('beforeend', '<p class="fontes">Fonte: <a href="https://www.msdvetmanual.com/toxicology/food-hazards/xylitol-toxicosis-in-dogs" target="_blank" rel="noopener">Manual Veterinário MSD: toxicose por xilitol em cães</a> · <a href="https://www.msdvetmanual.com/toxicology/food-hazards/raisin-and-grape-toxicosis-in-dogs" target="_blank" rel="noopener">uva e uva-passa em cães</a> · <a href="https://www.msdvetmanual.com/toxicology/poisonous-plants/houseplants-and-ornamentals" target="_blank" rel="noopener">plantas ornamentais tóxicas</a> · <a href="https://www.msdvetmanual.com/toxicology/rodenticide-poisoning/bromethalin" target="_blank" rel="noopener">bromethalin</a></p>');
     return;
   }
   const itens = ALIMENTOS.filter((a) => a.g === grupoAlim && a[p.especie]);
