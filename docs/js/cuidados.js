@@ -443,6 +443,7 @@ $('#btn-cancelar-remedio').addEventListener('click', limparFormRemedio);
 function editarRemedio(id) {
   const r = estado.remedios.find((x) => x.id === id);
   if (!r) return;
+  $('#cartao-remedio-retratil').open = true; // abre o cartão ao editar
   $('#remedio-id').value = r.id;
   $('#remedio-nome').value = r.nome;
   $('#remedio-dose').value = r.dose || '';
