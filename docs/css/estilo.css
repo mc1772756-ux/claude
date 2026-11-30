@@ -902,3 +902,11 @@ details.raca-retratil > summary::-webkit-details-marker { display: none; }
 details.raca-retratil > summary h2 { margin: 0; flex: 1; }
 details.raca-retratil > summary::after { content: '▾'; font-size: 1.1rem; transition: transform .15s; }
 details.raca-retratil:not([open]) > summary::after { transform: rotate(-90deg); }
+
+/* Cartão retrátil (ex.: Adicionar doença) */
+details.cartao-retratil > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.cartao-retratil > summary::-webkit-details-marker { display: none; }
+details.cartao-retratil > summary h2 { margin: 0; flex: 1; }
+details.cartao-retratil > summary::after { content: '▾'; font-size: 1.1rem; transition: transform .15s; }
+details.cartao-retratil:not([open]) > summary::after { transform: rotate(-90deg); }
+details.cartao-retratil[open] > summary { margin-bottom: 10px; }

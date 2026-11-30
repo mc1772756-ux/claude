@@ -345,6 +345,7 @@ $('#btn-cancelar-doenca').addEventListener('click', limparFormDoenca);
 function editarDoenca(id) {
   const r = estado.doencas.find((x) => x.id === id);
   if (!r) return;
+  $('#cartao-doenca-retratil').open = true; // abre o cartão ao editar
   $('#doenca-id').value = r.id;
   $('#doenca-nome').value = r.nome;
   $('#doenca-data').value = r.diagnostico || '';
