@@ -910,3 +910,5 @@ details.cartao-retratil > summary h2 { margin: 0; flex: 1; }
 details.cartao-retratil > summary::after { content: '▾'; font-size: 1.1rem; transition: transform .15s; }
 details.cartao-retratil:not([open]) > summary::after { transform: rotate(-90deg); }
 details.cartao-retratil[open] > summary { margin-bottom: 10px; }
+
+h3.riscos-grupo { font-size: 0.85rem; margin: 10px 0 4px; color: #9a3412; }

@@ -889,6 +889,25 @@
 
       <div id="saude-prevencao">
       <div class="cartao">
+        <details class="riscos-pet riscos-prevencao" open>
+          <summary><i data-ic="info"></i>Riscos para o pet<span class="riscos-sub">doenças e remédios</span></summary>
+          <h3 class="riscos-grupo">Doenças</h3>
+          <ul class="riscos-lista">
+            <li class="risco-item grave"><b>Procure o veterinário já</b>Falta de ar, desmaio, convulsão, sangue nas fezes ou não urinar.</li>
+            <li class="risco-item"><b>Não pare o tratamento sozinho</b>Mudança de dose ou de dieta só com o veterinário.</li>
+            <li class="risco-item"><b>Diabetes e insulina</b>Insulina sem comida causa hipoglicemia: tremores e fraqueza.</li>
+            <li class="risco-item"><b>Passa para pessoas</b>Use luvas em feridas e lave bem as mãos.</li>
+          </ul>
+          <h3 class="riscos-grupo">Remédios</h3>
+          <ul class="riscos-lista">
+            <li class="risco-item grave"><b>Nunca dê remédio humano</b>Paracetamol, dipirona e ibuprofeno são tóxicos para gatos.</li>
+            <li class="risco-item"><b>Produtos de cão</b>Permetrina é tóxica para gatos: confira a espécie na embalagem.</li>
+            <li class="risco-item"><b>Dose pelo peso</b>Confira o peso atual antes de dar qualquer dose.</li>
+            <li class="risco-item grave"><b>Intoxicação</b>Vômito, tremores ou muito sono depois de um remédio: leve a embalagem ao veterinário.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="cartao">
         <h2><i data-ic="banho"></i>Banho e tosa</h2>
         <p class="destaque" id="banho-ultimo"></p>
         <div class="nota" id="banho-plano"></div>
@@ -1005,15 +1024,6 @@
 
         <details class="cartao-retratil" id="cartao-doenca-retratil">
           <summary><h2 id="form-doenca-titulo">Adicionar doença ou condição</h2></summary>
-          <details class="riscos-pet">
-            <summary><i data-ic="info"></i>Riscos para o pet<span class="riscos-sub">urgência e cuidados</span></summary>
-            <ul class="riscos-lista">
-              <li class="risco-item grave"><b>Procure o veterinário já</b>Falta de ar, desmaio, convulsão, sangue nas fezes ou não urinar.</li>
-              <li class="risco-item"><b>Não pare o tratamento sozinho</b>Mudança de dose ou de dieta só com o veterinário.</li>
-              <li class="risco-item"><b>Diabetes e insulina</b>Insulina sem comida causa hipoglicemia: tremores e fraqueza.</li>
-              <li class="risco-item"><b>Passa para pessoas</b>Use luvas em feridas e lave bem as mãos.</li>
-            </ul>
-          </details>
           <form id="form-doenca" novalidate>
             <input type="hidden" id="doenca-id">
             <label>Doença / condição
@@ -1054,15 +1064,6 @@
 
         <details class="cartao-retratil" id="cartao-remedio-retratil">
           <summary><h2 id="form-remedio-titulo">Adicionar remédio</h2></summary>
-          <details class="riscos-pet">
-            <summary><i data-ic="info"></i>Riscos para o pet<span class="riscos-sub">gatos e doses</span></summary>
-            <ul class="riscos-lista">
-              <li class="risco-item grave"><b>Nunca dê remédio humano</b>Paracetamol, dipirona e ibuprofeno são tóxicos para gatos.</li>
-              <li class="risco-item"><b>Produtos de cão</b>Permetrina é tóxica para gatos: confira a espécie na embalagem.</li>
-              <li class="risco-item"><b>Dose pelo peso</b>Confira o peso atual antes de dar qualquer dose.</li>
-              <li class="risco-item grave"><b>Intoxicação</b>Vômito, tremores ou muito sono depois de um remédio: leve a embalagem ao veterinário.</li>
-            </ul>
-          </details>
           <form id="form-remedio" novalidate>
             <input type="hidden" id="remedio-id">
             <label>Remédio
