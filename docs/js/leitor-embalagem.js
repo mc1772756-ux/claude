@@ -10,6 +10,23 @@ let cancelarEmb = false;
 
 const urlOcr = (arq) => new URL('ocr/' + arq, document.baseURI).href;
 
+// Baixa os arquivos do leitor em segundo plano, quando o app está parado, para que a
+// primeira foto não espere o download. O service worker guarda esses arquivos no aparelho.
+// Não faz nada com economia de dados ativa ou conexão lenta.
+let leitorAquecido = false;
+function aquecerLeitor() {
+  if (leitorAquecido) return;
+  leitorAquecido = true;
+  const c = navigator.connection;
+  if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  // Mesmo núcleo que o Tesseract escolhe neste aparelho (com ou sem SIMD)
+  const simd = typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+  const arquivos = ['tesseract.min.js', 'worker.min.js', 'por-traineddata-gz.b64.txt', simd ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'];
+  for (const arq of arquivos) fetch(urlOcr(arq), { cache: 'force-cache' }).then((r) => r.arrayBuffer()).catch(() => {});
+}
+if ('requestIdleCallback' in window) requestIdleCallback(aquecerLeitor, { timeout: 6000 });
+else setTimeout(aquecerLeitor, 3000);
+
 function carregarScript(src) {
   return new Promise((ok, falha) => {
     const s = document.createElement('script');
@@ -22,9 +39,11 @@ let aoProgressoOcr = () => {};
 async function obterLeitor() {
   if (!leitorOcr) {
     leitorOcr = (async () => {
-      if (!window.Tesseract) await carregarScript(urlOcr('tesseract.min.js'));
-      // Idioma português: guardado como base64 (.txt) e entregue direto ao leitor
-      const resp = await fetch(urlOcr('por-traineddata-gz.b64.txt'));
+      // Script do leitor e idioma português baixam juntos (em paralelo)
+      const [, resp] = await Promise.all([
+        window.Tesseract ? null : carregarScript(urlOcr('tesseract.min.js')),
+        fetch(urlOcr('por-traineddata-gz.b64.txt')),
+      ]);
       if (!resp.ok) throw new Error('idioma ' + resp.status);
       const b64 = (await resp.text()).trim();
       const bin = atob(b64);
