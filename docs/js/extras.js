@@ -732,7 +732,7 @@ const REMEDIOS_VET = [
 ];
 // Remédios de gente e produtos que intoxicam (alerta forte)
 const PERIGOSOS = [
-  { re: /paracetamol|tylenol|acetaminofen|dorflex|cimegripe|resfenol|tandrilax/, txt: 'Paracetamol é tóxico para cães e pode matar um gato com um único comprimido.', esp: ['cao', 'gato'] },
+  { re: /paracetamol|tylenol|acetaminofen|dorflex|cimegripe|resfenol|tandrilax/, txt: 'Paracetamol é tóxico para cães e pode matar um gato com um único comprimido. Em gatos, sinais podem aparecer com cerca de 10 mg/kg; em cães, com mais de 100 mg/kg. O antídoto (N-acetilcisteína) só o veterinário pode dar.', esp: ['cao', 'gato'] },
   { re: /ibuprofen|advil|alivium|buscofem/, txt: 'Ibuprofeno causa úlcera no estômago e lesão nos rins em cães e gatos.', esp: ['cao', 'gato'] },
   { re: /naproxen|flanax/, txt: 'Naproxeno é tóxico para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
   { re: /diclofenac|cataflam|voltaren/, txt: 'Diclofenaco de farmácia humana é perigoso para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
