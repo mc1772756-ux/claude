@@ -609,6 +609,8 @@ const F = {
   vetcompassYork: ['VetCompass: Yorkshire Terriers no Reino Unido', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12344897/'],
   shunt: ['Tobias & Rohrbach, 2003 (shunt por raça)', 'https://pubmed.ncbi.nlm.nih.gov/14664452/'],
   hipoglicemia: ['AKC: hipoglicemia em cães', 'https://www.akc.org/expert-advice/health/hypoglycemia-in-dogs/'],
+  msdLeishmaniose: ['Manual Veterinário MSD: leishmaniose em cães (versão para tutores)', 'https://www.msdvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/leishmaniosis-visceral-leishmaniasis-in-dogs'],
+  msdDirofilariose: ['Manual Veterinário MSD: dirofilariose (verme do coração) em cães', 'https://www.msdvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/heartworm-disease-in-dogs'],
   aaha: ['AAHA 2021: nutrição e controle de peso', 'https://www.aaha.org/resources/2021-aaha-nutrition-and-weight-management-guidelines/weight-reduction-in-the-obese-pet/0/'],
 };
 
@@ -739,20 +741,20 @@ const CUIDADOS = {
   leishmaniose: {
     idade: [0, Infinity],
     nome: 'Leishmaniose',
-    sinais: ['Perda de pelo ao redor dos olhos ("óculos")', 'Pele descamando como caspa', 'Unhas crescendo demais', 'Feridas nas pontas das orelhas e no focinho', 'Emagrecimento'],
-    prevenir: 'Coleira repelente específica, trocada no prazo. Evite passeios ao entardecer e à noite, quando o mosquito-palha é mais ativo. Mantenha o quintal limpo, sem folhas e matéria orgânica. Pergunte sobre a vacina.',
-    inicial: 'Não há cuidado caseiro: com perda de pelo nos olhos, unhas grandes ou feridas nas orelhas, marque consulta para teste.',
+    sinais: ['Queda de pelo e pele descamando, começando na cabeça', 'Feridas crônicas na cabeça e nas pernas', 'Sangramento de feridas nas orelhas', 'Emagrecimento e cansaço', 'Falta de apetite, gânglios inchados, manqueira ou sangramento pelo nariz'],
+    prevenir: 'Use inseticida que repele o mosquito-palha, principalmente em áreas onde a doença é comum ou em viagens. Controle os cães errantes e reduza a exposição ao mosquito. Em algumas regiões, incluindo o Brasil, existe vacina: pergunte ao veterinário.',
+    inicial: 'Não há cuidado caseiro: com feridas, queda de pelo ou emagrecimento, marque consulta para teste. A doença costuma evoluir devagar, mas precisa de diagnóstico.',
     quando: 'Qualquer idade.',
-    fontes: [],
+    fontes: [F.msdLeishmaniose],
   },
   dirofilariose: {
     idade: [0, Infinity],
     nome: 'Dirofilariose (verme do coração)',
-    sinais: ['Tosse seca', 'Cansa fácil', 'Perde peso. No início pode não ter sinais'],
-    prevenir: 'Prevenção mensal indicada pelo veterinário, principalmente no litoral. Use repelente e evite passeios no fim da tarde em áreas com muito mosquito.',
-    inicial: 'Com tosse ou cansaço, deixe-o em repouso e marque consulta. Não dê vermífugo comum achando que resolve: o tratamento é diferente.',
+    sinais: ['Tosse', 'Cansa para se exercitar', 'Respiração difícil ou acelerada', 'Gengiva e pele arroxeadas ou azuladas (em casos avançados)', 'Pode não ter sinais no início'],
+    prevenir: 'A doença é transmitida por mosquitos e é evitável. A prevenção é indicada pelo veterinário, e o risco é maior em cães que vivem ao ar livre. Use repelente e pergunte sobre o preventivo.',
+    inicial: 'Com tosse, cansaço ou respiração difícil, deixe o cão em repouso e marque consulta. O tratamento do verme do coração é específico e feito pelo veterinário; não dê vermífugo por conta própria.',
     quando: 'Qualquer idade.',
-    fontes: [],
+    fontes: [F.msdDirofilariose],
   },
   'obesidade-cao': {
     idade: [12, Infinity], obesidade: true,
