@@ -251,7 +251,7 @@ const VACINAS_PLANO = {
       txt: 'Cinomose, parvovirose, hepatite, leptospirose e outras. Essencial para todos os cães.' },
     { id: 'raiva', nome: 'Antirrábica', sugestao: 'Antirrábica', essencial: true, serie: 'doses', re: /raiva|r[aá]bica/i,
       inicioSem: 12, intervalo: 0, doses: 1,
-      txt: 'A partir de 3 meses de idade (cartaz do Ministério da Saúde). Há campanhas com vacina gratuita. Confirme o intervalo do reforço com o veterinário ou na bula.' },
+      txt: 'A partir de 3 meses de idade (cartaz do Ministério da Saúde). Gratuita pelo SUS (cartaz da Campanha Nacional, Ministério da Saúde). Confirme o intervalo do reforço com o veterinário ou na bula.' },
     { id: 'gripe', nome: 'Gripe / tosse dos canis', sugestao: 'Gripe canina (tosse dos canis)', serie: 'doses', re: /gripe|tosse|bordetel|\bkc\b|pneumo|bronchi|parainfl/i,
       inicioSem: 8, intervalo: 21, doses: 2, reiniciaDias: 548,
       txt: 'Para quem frequenta creche, hotel, banho e tosa, parques ou convive com muitos cães. Injetável: 2 doses; oral ou nasal: 1 dose (siga a bula). Reforço anual.' },

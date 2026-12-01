@@ -733,12 +733,12 @@ const REMEDIOS_VET = [
 // Remédios de gente e produtos que intoxicam (alerta forte)
 const PERIGOSOS = [
   { re: /paracetamol|tylenol|acetaminofen|dorflex|cimegripe|resfenol|tandrilax/, txt: 'Paracetamol é tóxico para cães e pode matar um gato com um único comprimido. Em gatos, sinais podem aparecer com cerca de 10 mg/kg; em cães, com mais de 100 mg/kg. O antídoto (N-acetilcisteína) só o veterinário pode dar.', esp: ['cao', 'gato'] },
-  { re: /ibuprofen|advil|alivium|buscofem/, txt: 'Ibuprofeno causa úlcera no estômago e lesão nos rins em cães e gatos.', esp: ['cao', 'gato'] },
+  { re: /ibuprofen|advil|alivium|buscofem/, txt: 'Ibuprofeno tem margem de segurança estreita: causa úlcera no estômago e lesão nos rins. Gatos são mais sensíveis que cães (intoxicação com cerca de metade da dose que causa problema no cão). Não dê sem orientação do veterinário. Fonte: Manual Veterinário MSD.', esp: ['cao', 'gato'] },
   { re: /naproxen|flanax/, txt: 'Naproxeno é tóxico para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
   { re: /diclofenac|cataflam|voltaren/, txt: 'Diclofenaco de farmácia humana é perigoso para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
   { re: /nimesulid|nisulid/, txt: 'Nimesulida de farmácia humana não é segura para cães e gatos.', esp: ['cao', 'gato'] },
   { re: /\baas\b|aspirina|acido acetilsalicilico|melhoral/, txt: 'Aspirina (AAS) é muito perigosa para gatos e só pode ser usada em cães com orientação veterinária.', esp: ['gato'] },
-  { re: /permetrin|advantix|pulvex|scalibor|seresto cao|frontline tri.?act/, txt: 'Produto com permetrina (ou feito para cães): é tóxico para gatos, causa tremores e convulsões.', esp: ['gato'] },
+  { re: /permetrin|advantix|pulvex|scalibor|seresto cao|frontline tri.?act/, txt: 'Produto com permetrina (ou feito para cães): permetrina é um piretroide. Piretroides podem causar salivação, tremores, incoordenação e, em casos graves, convulsões e morte. Em caso de suspeita, procure o veterinário. Fonte: Manual Veterinário MSD (inseticidas).', esp: ['gato'] },
   { re: /pseudoefedrin|descongestion|claritin d|allegra d/, txt: 'Descongestionante (pseudoefedrina) intoxica cães e gatos.', esp: ['cao', 'gato'] },
   { re: /xilitol|xylitol/, txt: 'Xilitol causa queda forte de açúcar no sangue e lesão no fígado em cães.', esp: ['cao'] },
   { re: /\bzinco\b|oxido de zinco|hipogl/, txt: 'Pomadas com óxido de zinco (como as de assadura) causam problema se o pet lamber em grande quantidade. Use só o que o veterinário indicar.', esp: ['cao', 'gato'] },
