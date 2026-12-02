@@ -417,6 +417,7 @@ ligarLeitorDoc('exame', mostrarExame);
 $('#exame-resultado').addEventListener('click', (ev) => {
   if (!ev.target.closest('#btn-exame-salvar') || !leituraExame) return;
   const p = petAtual();
+  if (!p) return;
   const data = $('#exame-data').value && $('#exame-data').value <= hojeISO() ? $('#exame-data').value : hojeISO();
   const itens = leituraExame.itens.map((it, i) => { const { conferir, ...resto } = it; return { ...resto, valor: lerNumero($(`[data-ex-valor="${i}"]`).value) }; }).filter((it) => Number.isFinite(it.valor));
   if (!itens.length) return;

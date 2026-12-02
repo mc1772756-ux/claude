@@ -149,7 +149,7 @@ function renderGastos() {
   carregarFotos($('#diario-gastos'));
 }
 
-$('#det-gastos-antigos').addEventListener('toggle', () => { if ($('#det-gastos-antigos').open) renderGastos(); });
+$('#det-gastos-antigos').addEventListener('toggle', () => { if ($('#det-gastos-antigos').open && petAtual()) renderGastos(); });
 
 /* ---------- Sintomas ---------- */
 const SINTOMAS = {
@@ -367,7 +367,7 @@ function renderSintomas() {
   carregarFotos($('#diario-sintomas'));
 }
 
-$('#det-sintomas-antigos').addEventListener('toggle', () => { if ($('#det-sintomas-antigos').open) renderSintomas(); });
+$('#det-sintomas-antigos').addEventListener('toggle', () => { if ($('#det-sintomas-antigos').open && petAtual()) renderSintomas(); });
 
 /* ---------- Consultas e exames ---------- */
 const TIPOS_CONSULTA = {

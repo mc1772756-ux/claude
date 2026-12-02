@@ -553,7 +553,7 @@ function renderTodosPets() {
       <span class="selos">${nA ? `<span class="selo-n atrasada" title="atrasados">${nA}</span>` : ''}${nP ? `<span class="selo-n perto" title="avisos">${nP}</span>` : ''}</span>
     </li>`;
   }).join('');
-  if ($('#comparar-pets').open) renderComparacao();
+  if ($('#comparar-pets').open && petAtual()) renderComparacao();
 }
 function renderComparacao() {
   const hoje = hojeISO();
@@ -578,7 +578,7 @@ function renderComparacao() {
     <tbody>${linhas.map(([rot, f]) => `<tr><th scope="row">${rot}</th>${estado.pets.map((p) => { let v; try { v = f(p); } catch (e) { v = '—'; } return `<td>${v}</td>`; }).join('')}</tr>`).join('')}</tbody>
   </table>`;
 }
-$('#comparar-pets').addEventListener('toggle', () => { if ($('#comparar-pets').open) renderComparacao(); });
+$('#comparar-pets').addEventListener('toggle', () => { if ($('#comparar-pets').open && petAtual()) renderComparacao(); });
 $('#lista-todos-pets').addEventListener('click', (ev) => {
   const li = ev.target.closest('[data-trocar-pet]');
   if (!li || li.dataset.trocarPet === estado.petAtual) return;
