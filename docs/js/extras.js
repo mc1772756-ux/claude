@@ -734,10 +734,10 @@ const REMEDIOS_VET = [
 const PERIGOSOS = [
   { re: /paracetamol|tylenol|acetaminofen|dorflex|cimegripe|resfenol|tandrilax/, txt: 'Paracetamol é tóxico para cães e pode matar um gato com um único comprimido. Em gatos, sinais podem aparecer com cerca de 10 mg/kg; em cães, com mais de 100 mg/kg. O antídoto (N-acetilcisteína) só o veterinário pode dar.', esp: ['cao', 'gato'] },
   { re: /ibuprofen|advil|alivium|buscofem/, txt: 'Ibuprofeno tem margem de segurança estreita: causa úlcera no estômago e lesão nos rins. Gatos são mais sensíveis que cães (intoxicação com cerca de metade da dose que causa problema no cão). Não dê sem orientação do veterinário. Fonte: Manual Veterinário MSD.', esp: ['cao', 'gato'] },
-  { re: /naproxen|flanax/, txt: 'Naproxeno é tóxico para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
+  { re: /naproxen|flanax/, txt: 'Naproxeno já causou sangramento no intestino em cães: fezes pretas, vômitos frequentes, dor na barriga, fraqueza, gengiva pálida. Gatos podem ser ainda mais sensíveis. Fonte: Manual Veterinário MSD.', esp: ['cao', 'gato'] },
   { re: /diclofenac|cataflam|voltaren/, txt: 'Diclofenaco de farmácia humana é perigoso para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
   { re: /nimesulid|nisulid/, txt: 'Nimesulida de farmácia humana não é segura para cães e gatos.', esp: ['cao', 'gato'] },
-  { re: /\baas\b|aspirina|acido acetilsalicilico|melhoral/, txt: 'Aspirina (AAS) é muito perigosa para gatos e só pode ser usada em cães com orientação veterinária.', esp: ['gato'] },
+  { re: /\baas\b|aspirina|acido acetilsalicilico|melhoral/, txt: 'Aspirina (AAS): doses altas podem matar gatos. Cães toleram melhor, mas o uso prolongado causa úlcera no estômago. Intoxicação causa apatia, febre, respiração rápida e convulsões. Fonte: Manual Veterinário MSD.', esp: ['cao', 'gato'] },
   { re: /permetrin|advantix|pulvex|scalibor|seresto cao|frontline tri.?act/, txt: 'Produto com permetrina (ou feito para cães): permetrina é um piretroide. Piretroides podem causar salivação, tremores, incoordenação e, em casos graves, convulsões e morte. Em caso de suspeita, procure o veterinário. Fonte: Manual Veterinário MSD (inseticidas).', esp: ['gato'] },
   { re: /pseudoefedrin|descongestion|claritin d|allegra d/, txt: 'Descongestionante (pseudoefedrina) intoxica cães e gatos.', esp: ['cao', 'gato'] },
   { re: /xilitol|xylitol/, txt: 'Xilitol causa queda forte de açúcar no sangue e lesão no fígado em cães.', esp: ['cao'] },
