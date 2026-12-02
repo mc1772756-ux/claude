@@ -684,55 +684,55 @@ $('#cartao-triagem').addEventListener('change', (ev) => {
 // Faixas de dose por administração (mg por kg) das referências veterinárias usuais (Plumb's Veterinary Drug Handbook).
 // O app NÃO calcula dose: só confere a que o veterinário receitou e avisa quando foge muito do usual.
 const REMEDIOS_VET = [
-  { n: 'Meloxicam', re: /meloxicam|maxicam|metacam|movatec|loxicom/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [0.05, 0.2], gato: [0.01, 0.1] },
+  { n: 'Meloxicam', re: /meloxicam|maxicam|metacam|movatec|loxicom/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [0.1, 0.2], gato: [0.02, 0.05] },
     efeitos: 'vômito, diarreia, fezes escuras, falta de apetite', cuidados: 'Dar com comida. Não juntar com outro anti-inflamatório nem com corticoide. Cuidado com doença renal. Em gatos, só pelo tempo exato receitado.' },
-  { n: 'Carprofeno', re: /carprofen|rimadyl|carprodyl|carproflan/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [1, 4.4] }, soCao: true,
+  { n: 'Carprofeno', re: /carprofen|rimadyl|carprodyl|carproflan/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [2.2, 4.4] }, soCao: true,
     efeitos: 'vômito, diarreia, fezes escuras, falta de apetite', cuidados: 'Dar com comida. Não juntar com outro anti-inflamatório nem corticoide. Não é indicado para uso repetido em gatos.' },
-  { n: 'Firocoxibe', re: /firocox|previcox/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [4, 6] }, soCao: true,
+  { n: 'Firocoxibe', re: /firocox|previcox/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [5, 5] }, soCao: true,
     efeitos: 'vômito, diarreia, fezes escuras', cuidados: 'Não juntar com outro anti-inflamatório nem corticoide.' },
-  { n: 'Robenacoxibe', re: /robenacox|onsior/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [1, 2.4], gato: [1, 2.4] },
+  { n: 'Robenacoxibe', re: /robenacox|onsior/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [1, 2], gato: [1, 2] },
     efeitos: 'vômito, diarreia', cuidados: 'Não juntar com outro anti-inflamatório nem corticoide.' },
-  { n: 'Cetoprofeno', re: /cetoprofen|ketoprofen|ketofen/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [0.5, 2], gato: [0.5, 2] },
+  { n: 'Cetoprofeno', re: /cetoprofen|ketoprofen|ketofen/, classe: 'Anti-inflamatório (AINE)', aine: true, dose: { cao: [1, 1], gato: [1, 1] },
     efeitos: 'vômito, diarreia', cuidados: 'Uso curto. Não juntar com outro anti-inflamatório nem corticoide.' },
-  { n: 'Prednisolona / prednisona', re: /predniso|prediderm|meticorten|prelone/, classe: 'Corticoide', cortico: true, dose: { cao: [0.1, 2.2], gato: [0.1, 4.4] },
+  { n: 'Prednisolona / prednisona', re: /predniso|prediderm|meticorten|prelone/, classe: 'Corticoide', cortico: true, dose: { cao: [0.5, 2], gato: [1, 2] },
     efeitos: 'mais sede, mais xixi e mais fome; ofegar', cuidados: 'Não parar de repente depois de vários dias: o veterinário diz como reduzir. Não juntar com anti-inflamatório (AINE).' },
   { n: 'Dexametasona', re: /dexametason|azium|decadron/, classe: 'Corticoide', cortico: true,
     efeitos: 'mais sede, mais xixi e mais fome', cuidados: 'Não juntar com anti-inflamatório (AINE). Não parar de repente depois de uso longo.' },
-  { n: 'Amoxicilina + clavulanato', re: /amoxicilina|clavulan|synulox|clavamox|agemoxi/, classe: 'Antibiótico', dose: { cao: [10, 25], gato: [10, 25] },
+  { n: 'Amoxicilina + clavulanato', re: /amoxicilina|clavulan|synulox|clavamox|agemoxi/, classe: 'Antibiótico',
     efeitos: 'vômito, diarreia, falta de apetite', cuidados: 'Dar até o fim, mesmo que melhore antes. Com comida incomoda menos o estômago.' },
-  { n: 'Cefalexina', re: /cefalexin|rilexine|celesporin|keflex/, classe: 'Antibiótico', dose: { cao: [10, 30], gato: [10, 30] },
+  { n: 'Cefalexina', re: /cefalexin|rilexine|celesporin|keflex/, classe: 'Antibiótico',
     efeitos: 'vômito, diarreia', cuidados: 'Dar até o fim, mesmo que melhore antes.' },
   { n: 'Metronidazol', re: /metronidaz|flagyl|giardicid/, classe: 'Antibiótico / antiprotozoário', dose: { cao: [7.5, 25], gato: [7.5, 25] },
     efeitos: 'gosto amargo (baba), vômito; em dose alta, andar cambaleante', cuidados: 'Cambalear, tremer ou olhar "dançando" é sinal de excesso: pare e ligue para o veterinário.' },
   { n: 'Doxiciclina', re: /doxicicl|doxifin|vibramicina/, classe: 'Antibiótico', dose: { cao: [5, 10], gato: [5, 10] },
     efeitos: 'vômito, falta de apetite', cuidados: 'Em gatos, dê água ou um petisco logo depois do comprimido: se ficar parado no esôfago, machuca.' },
-  { n: 'Enrofloxacino', re: /enrofloxac|baytril|zelotril|flotril/, classe: 'Antibiótico', dose: { cao: [5, 20], gato: [2.5, 5] },
+  { n: 'Enrofloxacino', re: /enrofloxac|baytril|zelotril|flotril/, classe: 'Antibiótico', dose: { cao: [5, 20], gato: [5, 5] },
     efeitos: 'vômito, falta de apetite', cuidados: 'Em gatos, acima de 5 mg/kg por dia pode causar cegueira. Evitar em filhotes de cães em crescimento.' },
-  { n: 'Dipirona (metamizol)', re: /dipiron|metamizol|novalgin/, classe: 'Analgésico e antitérmico', dose: { cao: [12.5, 28], gato: [12.5, 25] },
+  { n: 'Dipirona (metamizol)', re: /dipiron|metamizol|novalgin/, classe: 'Analgésico e antitérmico',
     efeitos: 'baba (gosto amargo), vômito', cuidados: 'Só a dose receitada, principalmente em gatos.' },
-  { n: 'Tramadol', re: /tramadol|tramal|cronidor/, classe: 'Analgésico (opioide)', dose: { cao: [2, 5], gato: [1, 4] },
+  { n: 'Tramadol', re: /tramadol|tramal|cronidor/, classe: 'Analgésico (opioide)',
     efeitos: 'sonolência, baba, prisão de ventre', cuidados: 'Muito amargo para gatos. Não juntar com certos antidepressivos sem orientação.' },
-  { n: 'Gabapentina', re: /gabapentin|neurontin/, classe: 'Analgésico (dor de nervo) / calmante', dose: { cao: [2.5, 20], gato: [3, 30] },
+  { n: 'Gabapentina', re: /gabapentin|neurontin/, classe: 'Analgésico (dor de nervo) / calmante',
     efeitos: 'sonolência, andar desequilibrado', cuidados: 'Não use o xarope de farmácia humana: alguns têm xilitol, que é tóxico para cães.' },
-  { n: 'Omeprazol', re: /omeprazol|gaviz|peprazol/, classe: 'Protetor gástrico', dose: { cao: [0.5, 1.5], gato: [0.5, 1.5] },
+  { n: 'Omeprazol', re: /omeprazol|gaviz|peprazol/, classe: 'Protetor gástrico',
     efeitos: 'raros', cuidados: 'Dar antes da refeição.' },
-  { n: 'Ondansetrona', re: /ondansetron|vonau|zofran/, classe: 'Antivômito', dose: { cao: [0.1, 1], gato: [0.1, 1] }, efeitos: 'prisão de ventre', cuidados: '' },
-  { n: 'Maropitant', re: /maropitant|cerenia/, classe: 'Antivômito / enjoo', dose: { cao: [1, 8], gato: [0.5, 1.2] }, efeitos: 'baba, sonolência', cuidados: 'Para enjoo de viagem a dose é diferente da de vômito: siga a receita.' },
-  { n: 'Furosemida', re: /furosemid|lasix|zalix/, classe: 'Diurético', dose: { cao: [0.5, 4], gato: [0.5, 2] },
+  { n: 'Ondansetrona', re: /ondansetron|vonau|zofran/, classe: 'Antivômito', efeitos: 'prisão de ventre', cuidados: '' },
+  { n: 'Maropitant', re: /maropitant|cerenia/, classe: 'Antivômito / enjoo', dose: { cao: [1, 8], gato: [1, 1] }, efeitos: 'baba, sonolência', cuidados: 'Para enjoo de viagem a dose é diferente da de vômito: siga a receita.' },
+  { n: 'Furosemida', re: /furosemid|lasix|zalix/, classe: 'Diurético',
     efeitos: 'muito xixi, sede; desidratação', cuidados: 'Água fresca sempre à vontade. Fraqueza ou nada de xixi: ligue para o veterinário.' },
-  { n: 'Pimobendan', re: /pimoben|vetmedin|cardisure/, classe: 'Remédio do coração', dose: { cao: [0.1, 0.35], gato: [0.1, 0.35] }, efeitos: 'falta de apetite, diarreia', cuidados: 'Dar 1 hora antes da comida. Não parar sem orientação.' },
-  { n: 'Enalapril / benazepril', re: /enalapril|benazepril|fortekor|lotensin|renitec/, classe: 'Remédio do coração e dos rins', dose: { cao: [0.2, 0.55], gato: [0.2, 0.55] }, efeitos: 'fraqueza, falta de apetite', cuidados: 'O veterinário costuma pedir exame de rim depois de começar.' },
-  { n: 'Fenobarbital', re: /fenobarbit|gardenal/, classe: 'Anticonvulsivante', dose: { cao: [1, 5], gato: [1, 2.5] },
+  { n: 'Pimobendan', re: /pimoben|vetmedin|cardisure/, classe: 'Remédio do coração', efeitos: 'falta de apetite, diarreia', cuidados: 'Dar 1 hora antes da comida. Não parar sem orientação.' },
+  { n: 'Enalapril / benazepril', re: /enalapril|benazepril|fortekor|lotensin|renitec/, classe: 'Remédio do coração e dos rins', dose: { cao: [0.25, 0.5] }, efeitos: 'fraqueza, falta de apetite', cuidados: 'O veterinário costuma pedir exame de rim depois de começar.' },
+  { n: 'Fenobarbital', re: /fenobarbit|gardenal/, classe: 'Anticonvulsivante',
     efeitos: 'sonolência e desequilíbrio nas primeiras semanas, fome, sede', cuidados: 'Nunca parar de repente (pode causar convulsão). Exames de sangue de controle.' },
-  { n: 'Levotiroxina', re: /levotirox|puran|synthroid|euthyrox|soloxine/, classe: 'Hormônio da tireoide', dose: { cao: [0.01, 0.025] }, efeitos: 'agitação, sede, perda de peso se a dose estiver alta', cuidados: 'Mesmo horário todo dia.' },
-  { n: 'Oclacitinib', re: /oclacitin|apoquel/, classe: 'Antialérgico (coceira)', dose: { cao: [0.4, 0.65] }, soCao: true, efeitos: 'vômito, diarreia', cuidados: 'Não indicado para cães com menos de 12 meses.' },
-  { n: 'Cetirizina', re: /cetirizin|zyrtec/, classe: 'Antialérgico', dose: { cao: [0.5, 1.1] }, efeitos: 'sonolência', cuidados: 'Não use versões com descongestionante (pseudoefedrina): são tóxicas.' },
+  { n: 'Levotiroxina', re: /levotirox|puran|synthroid|euthyrox|soloxine/, classe: 'Hormônio da tireoide', dose: { cao: [0.02, 0.02] }, efeitos: 'agitação, sede, perda de peso se a dose estiver alta', cuidados: 'Mesmo horário todo dia.' },
+  { n: 'Oclacitinib', re: /oclacitin|apoquel/, classe: 'Antialérgico (coceira)', soCao: true, efeitos: 'vômito, diarreia', cuidados: 'Não indicado para cães com menos de 12 meses.' },
+  { n: 'Cetirizina', re: /cetirizin|zyrtec/, classe: 'Antialérgico', efeitos: 'sonolência', cuidados: 'Não use versões com descongestionante (pseudoefedrina): são tóxicas.' },
   { n: 'Ivermectina', re: /ivermectin|ivomec|revectina|mectimax/, classe: 'Antiparasitário', efeitos: 'tremores, desequilíbrio, pupilas dilatadas (sinais de intoxicação)', cuidados: 'Raças com o gene MDR1 (collie, border collie, pastor australiano, pastor de shetland, old english) podem se intoxicar: só com orientação do veterinário.', mdr1: true },
   { n: 'Insulina', re: /insulin|caninsulin|vetsulin|lantus|glargin|nph|humulin/, classe: 'Hormônio (diabetes)', efeitos: 'glicemia baixa: fraqueza, tremor, andar cambaleando, convulsão', cuidados: 'Só aplicar depois de comer. Use a seringa certa (U-40 ou U-100) para a insulina. Nunca mude a dose sozinho.' },
 ];
 // Remédios de gente e produtos que intoxicam (alerta forte)
 const PERIGOSOS = [
-  { re: /paracetamol|tylenol|acetaminofen|dorflex|cimegripe|resfenol|tandrilax/, txt: 'Paracetamol é tóxico para cães e pode matar um gato com um único comprimido. Em gatos, sinais podem aparecer com cerca de 10 mg/kg; em cães, com mais de 100 mg/kg. O antídoto (N-acetilcisteína) só o veterinário pode dar.', esp: ['cao', 'gato'] },
+  { re: /paracetamol|tylenol|acetaminofen|dorflex|cimegripe|resfenol|tandrilax/, txt: 'Paracetamol pode matar um gato com um único comprimido; em cães só é seguro na dose indicada pelo veterinário. Em gatos, sinais podem aparecer com cerca de 10 mg/kg; em cães, com mais de 100 mg/kg. O antídoto (N-acetilcisteína) só o veterinário pode dar.', esp: ['cao', 'gato'] },
   { re: /ibuprofen|advil|alivium|buscofem/, txt: 'Ibuprofeno tem margem de segurança estreita: causa úlcera no estômago e lesão nos rins. Gatos são mais sensíveis que cães (intoxicação com cerca de metade da dose que causa problema no cão). Não dê sem orientação do veterinário. Fonte: Manual Veterinário MSD.', esp: ['cao', 'gato'] },
   { re: /naproxen|flanax/, txt: 'Naproxeno já causou sangramento no intestino em cães: fezes pretas, vômitos frequentes, dor na barriga, fraqueza, gengiva pálida. Gatos podem ser ainda mais sensíveis. Fonte: Manual Veterinário MSD.', esp: ['cao', 'gato'] },
   { re: /diclofenac|cataflam|voltaren/, txt: 'Diclofenaco de farmácia humana é perigoso para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
@@ -782,8 +782,8 @@ function htmlInfoRemedio(nome, dose, p, outros = []) {
     if (info.mdr1 && p.especie === 'cao' && RACAS_MDR1.test(normalizar(p.raca))) partes.push(`<p class="urgente">${ic('urgente')} ${esc(p.raca)} pode ter o gene MDR1: ivermectina pode intoxicar. Só com orientação do veterinário.</p>`);
     const c = conferirDose({ nome, dose }, p);
     if (c) partes.push(c.fora
-      ? `<p class="nota-raca">${ic('alerta')} ${fmtNum(c.mg, c.mg % 1 ? 2 : 0)} mg para ${fmtKg(c.kg)} = ${fmtNum(c.mgkg, 2)} mg/kg, ${c.fora} da faixa usual (${fmtNum(c.lo, 2)} a ${fmtNum(c.hi, 2)} mg/kg por dose). Pode ser intencional: confirme com o veterinário antes de dar.</p>`
-      : `<p class="nota">Dose: ${fmtNum(c.mgkg, 2)} mg/kg, dentro da faixa usual das referências.</p>`);
+      ? `<p class="nota-raca">${ic('alerta')} ${fmtNum(c.mg, c.mg % 1 ? 2 : 0)} mg para ${fmtKg(c.kg)} = ${fmtNum(c.mgkg, 2)} mg/kg, ${c.fora} da faixa usual do Manual Veterinário MSD (${fmtNum(c.lo, 2)} a ${fmtNum(c.hi, 2)} mg/kg por dose). Pode ser intencional: confirme com o veterinário antes de dar.</p>`
+      : `<p class="nota">Dose: ${fmtNum(c.mgkg, 2)} mg/kg, dentro da faixa usual do Manual Veterinário MSD.</p>`);
     const juntos = outros.map((o) => infoRemedio(o.nome)).filter(Boolean);
     if ((info.aine && juntos.some((o) => o.aine && o.n !== info.n)) || (info.aine && juntos.some((o) => o.cortico)) || (info.cortico && juntos.some((o) => o.aine)))
       partes.push(`<p class="urgente">${ic('urgente')} Junto com outro anti-inflamatório ou corticoide em uso: a combinação aumenta muito o risco de úlcera. Confirme com o veterinário.</p>`);

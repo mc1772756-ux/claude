@@ -607,7 +607,8 @@ const F = {
   esporotricoseSP: ['Secretaria da Saúde de SP: esporotricose', 'https://www.saude.sp.gov.br/resources/coordenadoria-de-defesa-e-saude-animal/homepage/acesso-rapido/acesso-rapido-zoonoses/esporotricose_serie_zoonoses.pdf'],
   vetcompassYork: ['VetCompass: Yorkshire Terriers no Reino Unido', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12344897/'],
   shunt: ['Tobias & Rohrbach, 2003 (shunt por raça)', 'https://pubmed.ncbi.nlm.nih.gov/14664452/'],
-  hipoglicemia: ['AKC: hipoglicemia em cães', 'https://www.akc.org/expert-advice/health/hypoglycemia-in-dogs/'],
+  hipoglicemia: ['Fuchs et al., 2024 (UNESP): hipoglicemia neonatal em cães', 'https://doi.org/10.3389/fvets.2024.1345933'],
+  msdPancreasCao: ['Manual Veterinário MSD: doenças do pâncreas em cães (sinais de açúcar baixo)', 'https://www.msdvetmanual.com/dog-owners/hormonal-disorders-of-dogs/disorders-of-the-pancreas-in-dogs'],
   msdLeishmaniose: ['Manual Veterinário MSD: leishmaniose em cães (versão para tutores)', 'https://www.msdvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/leishmaniosis-visceral-leishmaniasis-in-dogs'],
   msdDirofilariose: ['Manual Veterinário MSD: dirofilariose (verme do coração) em cães', 'https://www.msdvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/heartworm-disease-in-dogs'],
   msdTraqueia: ['Manual Veterinário MSD: colapso de traqueia em cães', 'https://www.msdvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/tracheal-collapse-in-dogs'],
@@ -650,6 +651,17 @@ const F = {
   msdLepto: ['Manual Veterinário MSD: leptospirose em cães', 'https://www.msdvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/leptospirosis-in-dogs'],
   msdPanleuco: ['Manual Veterinário MSD: panleucopenia felina', 'https://www.msdvetmanual.com/cat-owners/disorders-affecting-multiple-body-systems-of-cats/feline-panleukopenia'],
   msdGripeGato: ['Manual Veterinário MSD: complexo respiratório felino (rinotraqueíte e calicivirose)', 'https://www.msdvetmanual.com/cat-owners/lung-and-airway-disorders-of-cats/feline-respiratory-disease-complex-feline-viral-rhinotracheitis-feline-calicivirus'],
+  msdPif: ['Manual Veterinário MSD: peritonite infecciosa felina (PIF)', 'https://www.msdvetmanual.com/cat-owners/disorders-affecting-multiple-body-systems-of-cats/feline-infectious-peritonitis-fip'],
+  msdToxo: ['Manual Veterinário MSD: toxoplasmose em gatos', 'https://www.msdvetmanual.com/cat-owners/disorders-affecting-multiple-body-systems-of-cats/toxoplasmosis-in-cats'],
+  msdTosse: ['Manual Veterinário MSD: traqueobronquite e tosse dos canis', 'https://www.msdvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/tracheobronchitis-bronchitis-in-dogs'],
+  msdBabesia: ['Manual Veterinário MSD: parasitas do sangue em cães (babesiose)', 'https://www.msdvetmanual.com/dog-owners/blood-disorders-of-dogs/blood-parasites-of-dogs'],
+  msdCobra: ['Manual Veterinário MSD: picada de cobra', 'https://www.msdvetmanual.com/special-pet-topics/poisoning/snakebite'],
+  msdAranha: ['Manual Veterinário MSD: picada de aranha', 'https://www.msdvetmanual.com/special-pet-topics/poisoning/spider-bites'],
+  msdSapo: ['Manual Veterinário MSD: intoxicação por sapo', 'https://www.msdvetmanual.com/special-pet-topics/poisoning/toad-poisoning'],
+  msdRaticida: ['Manual Veterinário MSD: intoxicação por raticidas', 'https://www.msdvetmanual.com/special-pet-topics/poisoning/rodenticide-poisoning'],
+  msdInseticida: ['Manual Veterinário MSD: intoxicação por inseticidas (carbamatos)', 'https://www.msdvetmanual.com/special-pet-topics/poisoning/insecticide-poisoning'],
+  anvisaChumbinho: ['Anvisa: chumbinho', 'https://www.gov.br/anvisa/pt-br/acessoainformacao/perguntasfrequentes/agrotoxicos/chumbinho'],
+  msdEmergencia: ['Manual Veterinário MSD: o que fazer numa emergência', 'https://www.msdvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency'],
   aaha: ['AAHA 2021: nutrição e controle de peso', 'https://www.aaha.org/resources/2021-aaha-nutrition-and-weight-management-guidelines/weight-reduction-in-the-obese-pet/0/'],
 };
 
@@ -677,12 +689,12 @@ const CUIDADOS = {
   hipoglicemia: {
     idade: [0, 4],
     nome: 'Hipoglicemia (açúcar baixo) em filhotes',
-    sinais: ['Fraqueza e sonolência fora do normal', 'Tremores', 'Cambaleia ou anda desequilibrado'],
+    sinais: ['Fraqueza fora do normal', 'Cambaleia ou anda desequilibrado', 'Convulsão ou desmaio'],
     urgente: 'Desmaio ou convulsão: emergência.',
-    prevenir: 'Filhotes de raça pequena precisam de 3 a 4 refeições por dia, sem longos períodos sem comer. Proteja do frio.',
-    inicial: 'Se estiver acordado e conseguir engolir, passe um pouco de mel ou xarope de glicose na gengiva e vá ao veterinário. Se estiver desacordado, não coloque nada na boca.',
+    prevenir: 'Filhotes têm pouca reserva de energia e podem ter o açúcar baixo mesmo depois de pouco tempo sem comer. Não deixe longos períodos sem comida e siga o número de refeições indicado pelo veterinário.',
+    inicial: 'Leve ao veterinário imediatamente. Se estiver desacordado, não coloque nada na boca. Pergunte ao veterinário, numa consulta de rotina, o que fazer em casa numa crise.',
     quando: 'Filhotes até cerca de 4 meses.',
-    fontes: [F.hipoglicemia],
+    fontes: [F.hipoglicemia, F.msdPancreasCao],
   },
   'dentes-leite': {
     idade: [4, 12],
@@ -771,11 +783,11 @@ const CUIDADOS = {
   carrapato: {
     idade: [0, Infinity],
     nome: 'Doenças do carrapato (erliquiose e babesiose)',
-    sinais: ['Fica quieto e sem vontade de brincar', 'Come menos', 'Febre (focinho e orelhas quentes, corpo mole)', 'Manchinhas roxas na pele, sangramento pelo nariz, gengiva pálida'],
+    sinais: ['Fica quieto e sem vontade de brincar', 'Come menos', 'Febre (focinho e orelhas quentes, corpo mole)', 'Manchinhas roxas na pele, sangramento pelo nariz, gengiva pálida', 'Xixi escuro ou avermelhado, olhos ou gengiva amarelados (babesiose)'],
     prevenir: 'Carrapaticida contínuo (coleira, comprimido ou pipeta) no prazo certo. Revise o corpo após passeios em grama ou mato. Trate o ambiente se aparecerem carrapatos em casa.',
     inicial: 'Para tirar um carrapato, puxe firme com pinça, rente à pele, sem torcer nem esmagar. Não use álcool, fogo ou óleo. Com apatia, febre ou sangramento, consulte no mesmo dia.',
     quando: 'Qualquer idade; mais nos meses quentes.',
-    fontes: [F.msdErliquiose],
+    fontes: [F.msdErliquiose, F.msdBabesia],
   },
   leishmaniose: {
     idade: [0, Infinity],
@@ -1213,6 +1225,35 @@ const CUIDADOS = {
     quando: 'Qualquer idade; mais grave em filhotes e idosos.',
     fontes: [F.msdGripeGato],
   },
+  pif: {
+    idade: [0, Infinity],
+    nome: 'Peritonite infecciosa felina (PIF)',
+    sinais: ['Barriga crescendo aos poucos (líquido)', 'Febre que vai e volta por semanas', 'Emagrece e come menos', 'Gengiva ou olhos amarelados', 'Respiração difícil, alterações nos olhos ou no andar'],
+    urgente: 'Respiração difícil ou barriga crescendo rápido: procure o veterinário no mesmo dia.',
+    prevenir: 'O vírus sai nas fezes: limpe a caixa de areia com frequência e tenha caixas suficientes. Gatos com PIF não devem conviver com gatos novos, principalmente filhotes. A vacina contra PIF não é recomendada de rotina.',
+    inicial: 'Marque consulta. Há remédios antivirais novos com bons resultados, mas ainda pouco disponíveis: pergunte ao veterinário. Se o gato morrer de PIF, espere 2 meses antes de trazer outro gato.',
+    quando: 'Mais comum entre 6 meses e 2 anos; mais em gatos de raça e em casas com muitos gatos.',
+    fontes: [F.msdPif],
+  },
+  toxoplasmose: {
+    idade: [0, Infinity],
+    nome: 'Toxoplasmose',
+    sinais: ['Na maioria dos gatos adultos não há sinal nenhum', 'Em filhotes ou gatos com FIV/FeLV: febre, diarreia, tosse, respiração difícil, olhos amarelados, convulsões'],
+    prevenir: 'Não dê carne crua. Limpe a caixa de areia todo dia. Gestantes e pessoas com imunidade baixa não devem limpar a caixa e devem usar luvas na jardinagem. Para pessoas, a principal forma de pegar é comer carne malpassada ou mexer em carne crua: lave bem mãos, facas e tábuas.',
+    inicial: 'Com febre, diarreia ou respiração difícil, marque consulta. Se houver gestante em casa, converse também com o médico dela.',
+    quando: 'Qualquer idade; mais grave em filhotes e em gatos com a imunidade baixa.',
+    fontes: [F.msdToxo],
+  },
+  'tosse-canis': {
+    idade: [0, Infinity],
+    nome: 'Tosse dos canis (traqueobronquite infecciosa)',
+    sinais: ['Crises de tosse seca e forte', 'Depois da tosse, parece que vai vomitar ou engasga', 'Come um pouco menos'],
+    urgente: 'Febre, catarro com pus, prostração ou falta de apetite, principalmente em filhote: pode ser pneumonia ou cinomose. Procure o veterinário no mesmo dia.',
+    prevenir: 'Vacina (gripe canina), principalmente para quem vai a creche, hotel ou banho e tosa. Passa rápido entre cães em lugares fechados.',
+    inicial: 'Afaste de outros cães. Repouso, boa alimentação e ambiente arejado, sem fumaça. A tosse costuma diminuir em 5 dias e passar em 10 a 20 dias. Marque consulta se não melhorar ou se for filhote ou idoso.',
+    quando: 'Qualquer idade; mais grave em filhotes, idosos e cães doentes.',
+    fontes: [F.msdTosse],
+  },
   hipertireoidismo: {
     comumNaIdade: true,
     idade: [120, Infinity],
@@ -1323,9 +1364,36 @@ const RACAS = {
   },
 };
 const GERAIS = {
-  cao: { titulo: 'Para todos os cães no Brasil', itens: ['parvovirose', 'cinomose', 'leptospirose', 'carrapato', 'leishmaniose', 'dirofilariose', 'periodontal-cao', 'obesidade-cao', 'piometra', 'tumor-mama', 'prostata'] },
-  gato: { titulo: 'Para todos os gatos no Brasil', itens: ['panleucopenia', 'gripe-felina', 'drc', 'dtuif', 'dentes-gato', 'obesidade-gato', 'fiv-felv', 'esporotricose', 'hipertireoidismo', 'piometra', 'tumor-mama'] },
+  cao: { titulo: 'Para todos os cães no Brasil', itens: ['tosse-canis', 'parvovirose', 'cinomose', 'leptospirose', 'carrapato', 'leishmaniose', 'dirofilariose', 'periodontal-cao', 'obesidade-cao', 'piometra', 'tumor-mama', 'prostata'] },
+  gato: { titulo: 'Para todos os gatos no Brasil', itens: ['pif', 'toxoplasmose', 'panleucopenia', 'gripe-felina', 'drc', 'dtuif', 'dentes-gato', 'obesidade-gato', 'fiv-felv', 'esporotricose', 'hipertireoidismo', 'piometra', 'tumor-mama'] },
 };
+
+// Primeiros socorros (cães e gatos): o que fazer até chegar ao veterinário
+const SOCORROS = [
+  { id: 'cobra', nome: 'Picada de cobra', sinais: 'Inchaço que se espalha a partir da picada, pele escurecendo em minutos, sangue escuro saindo das marcas. Pelos podem esconder as marcas.',
+    fazer: 'É emergência: vá ao veterinário agora. Mantenha o pet quieto e com o mínimo de movimento. Se for seguro, leve a cobra morta, sem amassar a cabeça, para identificar.',
+    naoFazer: 'Não use gelo, não corte nem chupe o local e não faça torniquete: não ajudam e podem piorar.', fontes: [F.msdCobra] },
+  { id: 'aranha', nome: 'Picada de aranha', sinais: 'Viúva-negra: dor e cãibras fortes nos músculos, agitação, respiração rápida, barriga dura. Aranha-marrom: mancha vermelha que vira bolha em 4 a 8 horas e depois ferida que demora a sarar; dias depois pode haver febre, vômito e xixi com sangue.',
+    fazer: 'Procure o veterinário, mesmo que a picada pareça pequena: os sinais podem demorar de 30 minutos a 6 horas, e o tratamento cedo funciona melhor.', naoFazer: 'Não espere a ferida crescer para ir à consulta.', fontes: [F.msdAranha] },
+  { id: 'sapo', nome: 'Mordeu ou lambeu um sapo', sinais: 'Baba espumosa logo em seguida, balança a cabeça, passa a pata na boca, ânsia e vômito. Casos graves: batimento irregular, respiração difícil, gengiva arroxeada, convulsão.',
+    fazer: 'Lave a boca na hora com bastante água corrente, por vários minutos, sem deixar engolir. Depois vá ao veterinário. Não há antídoto: o tratamento é de suporte.', naoFazer: 'Não espere os sinais piorarem.', fontes: [F.msdSapo] },
+  { id: 'raticida', nome: 'Comeu veneno de rato ou chumbinho', sinais: 'Raticida comum (anticoagulante): fraqueza, gengiva pálida, sangramentos (nariz, fezes, xixi), às vezes dias depois. Chumbinho é ilegal e muitas vezes contém aldicarbe (um carbamato): baba muito, vômito, diarreia, pupilas pequenas, tremores, convulsões e falta de ar.',
+    fazer: 'Vá ao veterinário agora, mesmo sem sinais: o tratamento cedo é o que mais funciona. Leve a embalagem ou uma foto do produto. O raticida anticoagulante tem antídoto (vitamina K1), dado pelo veterinário.', naoFazer: 'Não espere aparecer sangramento e não dê leite, óleo ou remédio caseiro.', fontes: [F.msdRaticida, F.msdInseticida, F.anvisaChumbinho] },
+  { id: 'calor', nome: 'Insolação (calor)', sinais: 'Pele quente, ofega muito, baba, vômito, agitação, anda cambaleando, desmaio. Raças de focinho curto podem passar mal até em dias frescos, com estresse ou agitação.',
+    fazer: 'Tire do calor na hora. Refresque a cabeça e o corpo com água fresca, bolsas de gelo ou toalhas molhadas, principalmente na barriga; um ventilador ajuda. Depois vá ao veterinário, mesmo que melhore.', naoFazer: 'Não deixe o pet no carro parado nem passeie nas horas mais quentes.', fontes: [F.msdEmergencia] },
+];
+function renderSocorros() {
+  const el = document.getElementById('socorros-lista');
+  if (!el) return;
+  el.innerHTML = SOCORROS.map((x) => `
+    <details class="socorro">
+      <summary>${x.nome}</summary>
+      <div class="cuidado-rot">Sinais</div><p class="cuidado-txt">${x.sinais}</p>
+      <div class="cuidado-rot">O que fazer</div><p class="cuidado-txt">${x.fazer}</p>
+      <p class="urgente">${ic('urgente')} ${x.naoFazer}</p>
+      <p class="fontes">Fonte: ${x.fontes.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</p>
+    </details>`).join('');
+}
 
 const normalizar = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 

@@ -239,7 +239,7 @@ function renderSaude() {
 
 /* ---------- Plano de vacinação (calendário futuro) ---------- */
 // Baseado nas diretrizes WSAVA 2024 (Squires et al., J Small Anim Pract 65:277–316) e no
-// calendário usual no Brasil (reforço anual das múltiplas e da antirrábica; Ministério da Saúde).
+// calendário usual no Brasil (reforço anual das múltiplas; antirrábica a partir de 3 meses, cartaz do Ministério da Saúde).
 // Filhotes: doses a cada 3–4 semanas a partir de 6–8 semanas, até uma dose com 16 semanas ou mais;
 // reforço entre 6 meses (26 semanas, WSAVA) e 1 ano; depois anual. Adultos sem histórico: 2 doses
 // com 3–4 semanas (as múltiplas brasileiras têm leptospirose, que precisa de 2 doses iniciais).
@@ -249,7 +249,7 @@ const VACINAS_PLANO = {
     { id: 'multipla', nome: 'Múltipla (V8 / V10)', sugestao: 'V10', essencial: true, serie: 'filhote', re: /\bv\s?(6|7|8|10|11|12)\b|polivalente|m[uú]ltipla|[oó]ctupla|d[eé]ctupla/i,
       inicioSem: 6, intervalo: 21, serieAte: 16, adultoDoses: 2, reiniciaDias: 548,
       txt: 'Cinomose, parvovirose, hepatite, leptospirose e outras. Essencial para todos os cães.' },
-    { id: 'raiva', nome: 'Antirrábica', sugestao: 'Antirrábica', essencial: true, serie: 'doses', re: /raiva|r[aá]bica/i,
+    { id: 'raiva', nome: 'Antirrábica', sugestao: 'Antirrábica', essencial: true, serie: 'doses', re: /raiva|r[aá]bica/i, reforcoConfirmar: true,
       inicioSem: 12, intervalo: 0, doses: 1,
       txt: 'A partir de 3 meses de idade (cartaz do Ministério da Saúde). Gratuita pelo SUS (cartaz da Campanha Nacional, Ministério da Saúde). Confirme o intervalo do reforço com o veterinário ou na bula.' },
     { id: 'gripe', nome: 'Gripe / tosse dos canis', sugestao: 'Gripe canina (tosse dos canis)', serie: 'doses', re: /gripe|tosse|bordetel|\bkc\b|pneumo|bronchi|parainfl/i,
@@ -266,7 +266,7 @@ const VACINAS_PLANO = {
     { id: 'multipla', nome: 'Múltipla (V3 / V4 / V5)', sugestao: 'V4', essencial: true, serie: 'filhote', re: /\bv\s?(3|4|5)\b|tr[ií]plice|qu[aá]drupla|qu[ií]ntupla|polivalente|m[uú]ltipla/i,
       inicioSem: 8, intervalo: 21, serieAte: 16, adultoDoses: 2, reiniciaDias: 730,
       txt: 'Panleucopenia, rinotraqueíte e calicivirose (a V4 inclui clamidiose; a V5, também a FeLV). Essencial para todos os gatos.' },
-    { id: 'raiva', nome: 'Antirrábica', sugestao: 'Antirrábica', essencial: true, serie: 'doses', re: /raiva|r[aá]bica/i,
+    { id: 'raiva', nome: 'Antirrábica', sugestao: 'Antirrábica', essencial: true, serie: 'doses', re: /raiva|r[aá]bica/i, reforcoConfirmar: true,
       inicioSem: 12, intervalo: 0, doses: 1,
       txt: 'A partir de 3 meses de idade, também para gatos que não saem de casa (cartaz do Ministério da Saúde). Confirme o intervalo do reforço com o veterinário ou na bula.' },
     { id: 'felv', nome: 'Leucemia felina (FeLV)', sugestao: 'FeLV', serie: 'doses', re: /felv|leucemia|\bv\s?5\b|qu[ií]ntupla/i,
@@ -300,7 +300,7 @@ function planejarVacina(v, p, regs) {
     if (idadeHoje < v.inicioSem) return { proxima: inicio, rotulo: `1ª dose (com ${v.inicioSem} semanas)`, fonte: 'plano' };
     if (idadeHoje < 26) return { proxima: hoje, rotulo: '1ª dose: já pode tomar', fonte: 'plano' };
     const qtd = v.serie === 'filhote' ? v.adultoDoses : v.doses;
-    return { proxima: null, rotulo: `sem registro. Se nunca tomou: ${qtd > 1 ? `${qtd} doses com 3–4 semanas de intervalo` : '1 dose'}, depois reforço anual`, fonte: null, situacao: 'sem-registro' };
+    return { proxima: null, rotulo: `sem registro. Se nunca tomou: ${qtd > 1 ? `${qtd} doses com 3–4 semanas de intervalo` : '1 dose'}, depois ${v.reforcoConfirmar ? 'reforço no intervalo indicado pelo veterinário' : 'reforço anual'}`, fonte: null, situacao: 'sem-registro' };
   }
   // Atrasada há muito tempo: recomeçar o esquema inicial
   if (v.reiniciaDias && diasEntre(ult, hoje) > v.reiniciaDias && idadeHoje >= 26) {
@@ -330,6 +330,9 @@ function planejarVacina(v, p, regs) {
   let serie = 1;
   for (let i = n - 1; i > 0 && diasEntre(datas[i - 1], datas[i]) <= 60; i--) serie++;
   if (serie < v.doses) return { proxima: somarDias(ult, v.intervalo), rotulo: `${serie + 1}ª dose do esquema inicial`, fonte: 'plano' };
+  // Antirrábica: o intervalo depende da vacina e da campanha local (MSD cita reforço a cada 3 anos nos EUA; o
+  // cartaz do Ministério da Saúde não traz intervalo). A data é só um lembrete para conferir com o veterinário.
+  if (v.reforcoConfirmar) return { proxima: somarMeses(ult, 12), rotulo: 'conferir o reforço com o veterinário (o intervalo depende da vacina e da campanha local)', fonte: 'plano' };
   return { proxima: somarMeses(ult, 12), rotulo: 'reforço anual', fonte: 'plano' };
 }
 

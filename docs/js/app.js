@@ -519,7 +519,7 @@ function renderTudo() {
   else if (abaAtual === 'agenda') { renderAgenda(); if (typeof renderLembretes === 'function') renderLembretes(); }
   else if (abaAtual === 'peso') { renderPeso(); renderEcc(); renderListaEcc(); renderRacao(); renderSaco(); renderAlimentos(); }
   else if (abaAtual === 'diario') renderDiario();
-  else { renderSaude(); renderClinico(); renderRaca(); if (typeof renderCirurgias === 'function') { try { renderCirurgias(); } catch (e) { console.warn('cirurgias', e); } } }
+  else { renderSaude(); renderClinico(); renderRaca(); renderSocorros(); if (typeof renderCirurgias === 'function') { try { renderCirurgias(); } catch (e) { console.warn('cirurgias', e); } } }
   // partes do js/extras.js (lugares, custo da ração, areia e tapete, doença crônica, triagem, exames)
   if (typeof renderExtras === 'function') { try { renderExtras(abaAtual); } catch (e) { console.warn('extras', e); } }
 }

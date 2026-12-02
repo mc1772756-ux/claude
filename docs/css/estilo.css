@@ -912,3 +912,8 @@ details.cartao-retratil:not([open]) > summary::after { transform: rotate(-90deg)
 details.cartao-retratil[open] > summary { margin-bottom: 10px; }
 
 h3.riscos-grupo { font-size: 0.85rem; margin: 10px 0 4px; color: #9a3412; }
+
+/* ---------- Primeiros socorros ---------- */
+details.socorro { border-top: 1px solid var(--borda); padding: 10px 0; }
+details.socorro > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details.socorro .fontes { font-size: .85rem; }
