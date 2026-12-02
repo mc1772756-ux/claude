@@ -74,7 +74,8 @@ function extrairCarteira(trechos, p) {
     if (t.mao) { datas.push({ iso: t.mao[0].iso, cands: t.mao, x: t.x, y: t.y, mao: true }); continue; }
     const l = limparTextoOcr(t.texto);
     const achou = termos.find((x) => x.re.test(l));
-    if (achou) hits.push({ cat: achou.cat, texto: l, x: t.x, y: t.y });
+    // linha de tabela (nome e data na mesma linha): é uma vacina por linha, não junta com a de cima
+    if (achou) hits.push({ cat: achou.cat, texto: l, x: t.x, y: t.y, linha: !t.girado && datasDaLinha(l, p.nascimento || '').length > 0 });
     else if (/vacina\s+(viva|inativada|atenuada|recombinante)|nobiva|zoetis|boehringer|\bmsd\b/i.test(l)) hits.push({ cat: '', texto: l, x: t.x, y: t.y });
     if (t.girado) continue;
     const dl = datasDaLinha(l, p.nascimento || '');
@@ -118,7 +119,7 @@ function extrairCarteira(trechos, p) {
   // junta etiquetas da mesma caixa (selos lado a lado, linhas da mesma etiqueta)
   const grupos = [];
   for (const h of hits.sort((a, b) => a.y - b.y)) {
-    const g = grupos.find((x) => Math.abs(x.y - h.y) < 0.06 && Math.abs(x.x - h.x) < 0.25
+    const g = grupos.find((x) => Math.abs(x.y - h.y) < 0.06 && Math.abs(x.x - h.x) < 0.25 && !(x.linha && h.linha && Math.abs(x.y - h.y) > 0.01)
       && (x.cat === h.cat || x.cat === '' || h.cat === '' || x.cat === 'multipla' || h.cat === 'multipla'));
     if (!g) { grupos.push({ ...h, textos: [h.texto] }); continue; }
     g.textos.push(h.texto);
@@ -568,6 +569,16 @@ async function lerCarteira(arquivo) {
     } catch (e) { console.warn('releitura das datas', e); }
     await leitor.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '' });
     let itens = extrairCarteira(trechos, p);
+    // carteira em grade de caixas com bordas: o modo "texto esparso" (11) quase não lê o que fica dentro das
+    // caixas. Se nenhuma vacina foi reconhecida, lê a foto inteira de novo no modo "página" (3), que lida bem com tabelas.
+    if (!itens.some((it) => it.cat)) {
+      etapa = 'Lendo de novo como tabela…';
+      await leitor.setParameters({ tessedit_pageseg_mode: '3' });
+      ({ data } = await leitor.recognize(canvas, {}, { text: true, blocks: true }));
+      trechos.push(...trechosDoResultado(data, W, H));
+      texto += '\n---- tabela ----\n' + data.text;
+      itens = extrairCarteira(trechos, p);
+    }
     // selo achado sem nome (letras pequenas): amplia esse pedaço da foto e lê de novo
     const semNome = itens.filter((it) => !it.cat && !it.orfao).slice(0, 4);
     for (const [n, it] of semNome.entries()) {
@@ -581,7 +592,7 @@ async function lerCarteira(arquivo) {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(canvas, x0, y0, w, h, 0, 0, cv.width, cv.height);
       let lido = '';
-      for (const psm of ['11', '6']) {
+      for (const psm of ['11', '6', '3']) {
         await leitor.setParameters({ tessedit_pageseg_mode: psm });
         lido += '\n' + (await leitor.recognize(cv)).data.text;
       }

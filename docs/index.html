@@ -394,7 +394,7 @@
         <ul class="lista todos-pets" id="lista-todos-pets"></ul>
         <details class="comparar" id="comparar-pets">
           <summary>Comparar lado a lado</summary>
-          <div class="tabela-rolagem" id="tabela-comparar"></div>
+          <div class="tabela-rolagem" id="tabela-comparar" tabindex="0" role="region" aria-label="Comparação entre os pets (role para o lado)"></div>
         </details>
       </div>
       <div class="cartao" id="cartao-lote" hidden>
@@ -453,7 +453,7 @@
           <button type="button" class="btn icone" id="cal-prox" aria-label="Próximo mês"><i data-ic="dir"></i></button>
         </div>
         <div class="cal-semana" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
-        <div class="cal-grade" id="cal-grade" role="grid" aria-label="Dias do mês"></div>
+        <div class="cal-grade" id="cal-grade" role="group" aria-label="Dias do mês"></div>
         <div class="cal-legenda" id="cal-legenda"></div>
       </div>
       <div class="cartao">
@@ -891,14 +891,14 @@
       <div class="cartao">
         <details class="riscos-pet riscos-prevencao" open>
           <summary><i data-ic="info"></i>Riscos para o pet<span class="riscos-sub">doenças e remédios</span></summary>
-          <h3 class="riscos-grupo">Doenças</h3>
+          <h2 class="riscos-grupo">Doenças</h2>
           <ul class="riscos-lista">
             <li class="risco-item grave"><b>Procure o veterinário já</b>Falta de ar, desmaio, convulsão, sangue nas fezes ou não urinar.</li>
             <li class="risco-item"><b>Não pare o tratamento sozinho</b>Mudança de dose ou de dieta só com o veterinário.</li>
             <li class="risco-item"><b>Diabetes e insulina</b>Insulina sem comida causa hipoglicemia: tremores e fraqueza.</li>
             <li class="risco-item"><b>Passa para pessoas</b>Use luvas em feridas e lave bem as mãos.</li>
           </ul>
-          <h3 class="riscos-grupo">Remédios</h3>
+          <h2 class="riscos-grupo">Remédios</h2>
           <ul class="riscos-lista">
             <li class="risco-item grave"><b>Nunca dê remédio humano</b>Paracetamol, dipirona e ibuprofeno são tóxicos para gatos.</li>
             <li class="risco-item"><b>Produtos de cão</b>Permetrina é tóxica para gatos: confira a espécie na embalagem.</li>

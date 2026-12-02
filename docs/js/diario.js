@@ -645,7 +645,7 @@ function renderResumo() {
     ['Último banho', banho ? (diasBanho === 0 ? '<span class="num txt">Hoje</span>' : grande(plural(diasBanho, 'dia', 'dias'))) : '<span class="num txt">—</span>', banho ? (diasBanho ? 'atrás · ' : '') + fmtData(banho.data) : ''],
   ];
   $('#resumo-fatos').innerHTML = fatos
-    .map(([rot, val, sub]) => `<div><dt>${rot}</dt><dd>${val}</dd>${sub ? `<small>${sub}</small>` : ''}</div>`)
+    .map(([rot, val, sub]) => `<div><dt>${rot}</dt><dd>${val}</dd>${sub ? `<dd><small>${sub}</small></dd>` : ''}</div>`)
     .join('');
 
   const emUso = estado.remedios.filter((r) => r.petId === p.id && remedioAtivo(r) && r.inicio <= hojeISO());

@@ -22,7 +22,7 @@ function luminancia(hex) {
 const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 // Par de cores (tema claro, tema escuro) com texto legível por cima e sobre o fundo
 function coresDoTom(h, s) {
-  let lc = 46; while (lc > 15 && contraste(hslHex(h, s, lc), '#ffffff') < 4.6) lc -= 2;
+  let lc = 46; while (lc > 15 && (contraste(hslHex(h, s, lc), '#ffffff') < 4.6 || contraste(hslHex(h, s, lc), '#eef0f3') < 4.6)) lc -= 2;
   let le = 58; while (le < 90 && (contraste(hslHex(h, s, le), '#111111') < 6 || contraste(hslHex(h, s, le), '#1c1d20') < 4.6)) le += 2;
   return [hslHex(h, s, lc), hslHex(h, s, le)];
 }

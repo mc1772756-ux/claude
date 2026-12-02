@@ -574,7 +574,7 @@ function renderComparacao() {
     ['Gastos (12 meses)', (p) => fmtReais(gastoPeriodo(p.id, 365))],
   ];
   $('#tabela-comparar').innerHTML = `<table>
-    <thead><tr><th scope="col"></th>${estado.pets.map((p) => `<th scope="col">${esc(p.nome)}</th>`).join('')}</tr></thead>
+    <thead><tr><th scope="col"><span class="sr-only">Item</span></th>${estado.pets.map((p) => `<th scope="col">${esc(p.nome)}</th>`).join('')}</tr></thead>
     <tbody>${linhas.map(([rot, f]) => `<tr><th scope="row">${rot}</th>${estado.pets.map((p) => { let v; try { v = f(p); } catch (e) { v = '—'; } return `<td>${v}</td>`; }).join('')}</tr>`).join('')}</tbody>
   </table>`;
 }

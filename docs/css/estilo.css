@@ -86,7 +86,7 @@ body {
 .topo h1 { font-size: 1.15rem; margin: 0; }
 .seletor-pet { display: flex; gap: 6px; align-items: center; flex: 1 1 180px; justify-content: flex-end; }
 .seletor-pet select { flex: 1; min-width: 0; max-width: 240px; }
-@media (max-width: 420px) { .topo .titulo-app { display: none; } .seletor-pet select { max-width: none; } }
+@media (max-width: 420px) { .topo .titulo-app { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .seletor-pet select { max-width: none; } }
 /* Aviso de instalar e lembrete de backup: só no Início */
 body:not([data-aba="inicio"]) #banner-instalar { display: none; }
 .lembrete-backup { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -911,9 +911,10 @@ details.cartao-retratil > summary::after { content: '▾'; font-size: 1.1rem; tr
 details.cartao-retratil:not([open]) > summary::after { transform: rotate(-90deg); }
 details.cartao-retratil[open] > summary { margin-bottom: 10px; }
 
-h3.riscos-grupo { font-size: 0.85rem; margin: 10px 0 4px; color: #9a3412; }
+h2.riscos-grupo, h3.riscos-grupo { font-size: 0.85rem; margin: 10px 0 4px; color: #9a3412; }
 
 /* ---------- Primeiros socorros ---------- */
 details.socorro { border-top: 1px solid var(--borda); padding: 10px 0; }
 details.socorro > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 details.socorro .fontes { font-size: .85rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
