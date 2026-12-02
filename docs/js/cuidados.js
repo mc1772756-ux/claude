@@ -1176,7 +1176,7 @@ const CUIDADOS = {
     fontes: [F.msdProstata],
   },
   parvovirose: {
-    idade: [0, Infinity],
+    idade: [0, 12],
     nome: 'Parvovirose',
     sinais: ['Fica quieto e para de comer', 'Febre', 'Vômitos e, em 1 a 2 dias, diarreia com sangue', 'Dor na barriga'],
     urgente: 'Vômito com diarreia com sangue, principalmente em filhote ou cão sem vacina: emergência no mesmo dia. Pode matar em poucas horas.',
@@ -1206,7 +1206,7 @@ const CUIDADOS = {
     fontes: [F.msdLepto],
   },
   panleucopenia: {
-    idade: [0, Infinity],
+    idade: [0, 12],
     nome: 'Panleucopenia felina',
     sinais: ['Febre, tristeza e falta de apetite', 'Vômitos 1 a 2 dias depois da febre', 'Diarreia (nem sempre)', 'Desidrata rápido; pode ficar parado perto da água sem beber'],
     urgente: 'Filhote com febre e vômitos: emergência no mesmo dia. Filhotes com menos de 5 meses correm mais risco de morrer.',
@@ -1226,7 +1226,7 @@ const CUIDADOS = {
     fontes: [F.msdGripeGato],
   },
   pif: {
-    idade: [0, Infinity],
+    idade: [6, 24],
     nome: 'Peritonite infecciosa felina (PIF)',
     sinais: ['Barriga crescendo aos poucos (líquido)', 'Febre que vai e volta por semanas', 'Emagrece e come menos', 'Gengiva ou olhos amarelados', 'Respiração difícil, alterações nos olhos ou no andar'],
     urgente: 'Respiração difícil ou barriga crescendo rápido: procure o veterinário no mesmo dia.',
@@ -1384,7 +1384,7 @@ const SOCORROS = [
 ];
 function renderSocorros() {
   const el = document.getElementById('socorros-lista');
-  if (!el) return;
+  if (!el || el.childElementCount) return;
   el.innerHTML = SOCORROS.map((x) => `
     <details class="socorro">
       <summary>${x.nome}</summary>

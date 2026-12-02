@@ -344,6 +344,8 @@ function planoVacinas(p) {
     const plano = planejarVacina(v, p, regs);
     const st = plano.proxima ? statusDose(plano.proxima) : null;
     // Dose sugerida ainda não tomada: "em X dias" em vez de "vence"
+    // antirrábica: a data é só para conferir o intervalo com o veterinário; passada a data, não acusa atraso
+    if (st && plano.fonte === 'plano' && v.reforcoConfirmar && st.dias < 0) Object.assign(st, { nivel: 'perto', icone: 'alerta', texto: 'Conferir com o veterinário' });
     if (st && plano.fonte === 'plano' && st.dias >= 0) st.texto = st.dias === 0 ? 'Hoje' : st.nivel === 'ok' ? 'Programada' : `Em ${plural(st.dias, 'dia', 'dias')}`;
     return { v, regs, essencial, ...plano, st };
   });

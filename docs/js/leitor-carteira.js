@@ -592,9 +592,11 @@ async function lerCarteira(arquivo) {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(canvas, x0, y0, w, h, 0, 0, cv.width, cv.height);
       let lido = '';
+      const termosSelo = CARTEIRA_TERMOS[p.especie] || CARTEIRA_TERMOS.cao;
       for (const psm of ['11', '6', '3']) {
         await leitor.setParameters({ tessedit_pageseg_mode: psm });
         lido += '\n' + (await leitor.recognize(cv)).data.text;
+        if (psm === '6' && termosSelo.some((x) => x.re.test(limparTextoOcr(lido)))) break;
       }
       texto += '\n---- selo ampliado ----\n' + lido;
       // vacina oral ou nasal de cão = tosse dos canis (Bordetella)
