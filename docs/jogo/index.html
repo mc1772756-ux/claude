@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reino dos Aldeões</title>
+<style>
+:root{--panel:#2b3b2c;--ink:#f3ead2;--mut:#b7c4a6;--gold:#e8b84a;--ok:#7fd17f;--bad:#e27d6b;--line:#44583f;--card:#22311f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(#2f4a32,#16201a) fixed;color:var(--ink);min-height:100vh}
+header{padding:10px 16px;background:#152017;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;position:sticky;top:0;z-index:2;border-bottom:2px solid var(--line)}
+header h1{font-size:18px;margin:0 8px 0 0;color:var(--gold)}
+.res{display:flex;flex-direction:column;min-width:86px}
+.res b{font-size:15px}
+.res small{color:var(--mut);font-size:11px}
+.pop{display:flex;flex-direction:column;min-width:160px}
+.pop small{color:var(--mut);font-size:11px}
+#pop-bar{height:6px;background:#0e1510;border-radius:3px;overflow:hidden;margin-top:3px}
+#pop-bar div{height:100%;background:var(--gold);width:0;transition:width .3s}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;padding:14px;max-width:1200px;margin:0 auto}
+section{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px}
+section h2{margin:0 0 4px;font-size:16px;color:var(--gold)}
+section p.hint{margin:0 0 8px;color:var(--mut);font-size:12px}
+.card{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--card);margin-bottom:6px}
+.card b{display:block;font-size:14px}
+.card small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.cost span{margin-right:6px;font-size:12px;color:var(--mut)}
+.cost span.bad{color:var(--bad)}
+button{background:#4f7a45;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button:disabled{background:#3a4a37;color:#7f8a76;cursor:not-allowed}
+button.alvo{background:#9c4f3c}
+.btns{display:flex;gap:4px;flex-shrink:0}
+.log{height:220px;overflow:auto;font-size:13px;background:#0f1711;border-radius:8px;padding:8px;color:var(--mut)}
+.log div{margin-bottom:4px;line-height:1.35}
+.ok{color:var(--ok)} .bad{color:var(--bad)} .gold{color:var(--gold)}
+.muted{color:var(--mut);font-size:12px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 24px}
+footer button{margin-left:8px}
+</style>
+</head>
+<body>
+<noscript>Este jogo precisa de JavaScript ligado.</noscript>
+
+<header>
+  <h1>Reino dos Aldeões</h1>
+  <div class="res"><small>🪵 Madeira</small><b id="v-madeira">0</b><small id="s-madeira"></small></div>
+  <div class="res"><small>🪨 Pedra</small><b id="v-pedra">0</b><small id="s-pedra"></small></div>
+  <div class="res"><small>🌾 Comida</small><b id="v-comida">0</b><small id="s-comida"></small></div>
+  <div class="res"><small>🪙 Ouro</small><b id="v-ouro">0</b><small id="s-ouro"></small></div>
+  <div class="pop"><small>Aldeões</small><b id="pop-txt">0</b><small id="pop-sub"></small><div id="pop-bar"><div></div></div></div>
+</header>
+
+<main>
+  <section>
+    <h2>Construções</h2>
+    <p class="hint">Cada construção aumenta a capacidade ou abre vagas de trabalho.</p>
+    <div id="bld"></div>
+  </section>
+
+  <section>
+    <h2>Trabalho</h2>
+    <p class="hint">Distribua os aldeões ociosos pelas vagas abertas.</p>
+    <div id="jobs"></div>
+  </section>
+
+  <section>
+    <h2>Pesquisa</h2>
+    <p class="hint">Pesquisas custam ouro e são permanentes.</p>
+    <div id="tech"></div>
+  </section>
+
+  <section>
+    <h2>Exército e saques</h2>
+    <p class="hint" id="army-txt"></p>
+    <div class="card">
+      <div>
+        <b>Recrutar soldado</b>
+        <div class="cost" id="recr-cost"></div>
+      </div>
+      <div class="btns"><button id="btn-recr" onclick="recrutar()">Recrutar</button></div>
+    </div>
+    <div class="card">
+      <div>
+        <b>Saquear vilarejo vizinho</b>
+        <small id="raid-info"></small>
+      </div>
+      <div class="btns"><button id="btn-raid" class="alvo" onclick="saquear()">Saquear</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Crônica do reino</h2>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+
+<footer>
+  Progresso salvo automaticamente neste navegador. Enquanto você está fora, o reino trabalha por até 8 horas.
+  <button onclick="reiniciar()">Reiniciar reino</button>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Configuração ---------- */
+const KEY = 'reino-aldeoes-v1';
+const RES = ['madeira','pedra','comida','ouro'];
+const ICO = {madeira:'🪵',pedra:'🪨',comida:'🌾',ouro:'🪙'};
+
+const BUILDINGS = {
+  casa:     {nome:'Casa',      desc:'+4 de capacidade de aldeões',        custo:{madeira:30,pedra:5},        cresc:1.3},
+  serraria: {nome:'Serraria',  desc:'+2 vagas de lenhador',               custo:{madeira:25},               cresc:1.3},
+  pedreira: {nome:'Pedreira',  desc:'+2 vagas de pedreiro',               custo:{madeira:40,pedra:10},      cresc:1.3},
+  fazenda:  {nome:'Fazenda',   desc:'+3 vagas de fazendeiro',             custo:{madeira:35},               cresc:1.3},
+  oficina:  {nome:'Oficina',   desc:'+2 vagas de artesão',                custo:{madeira:60,pedra:30},      cresc:1.35},
+  mercado:  {nome:'Mercado',   desc:'+2 vagas de mercador',               custo:{madeira:80,pedra:60,ouro:20}, cresc:1.4},
+  quartel:  {nome:'Quartel',   desc:'+5 de capacidade do exército',       custo:{madeira:70,pedra:70},      cresc:1.4}
+};
+const BLD_ORDEM = ['casa','serraria','pedreira','fazenda','oficina','mercado','quartel'];
+
+const JOBS = {
+  lenhador:   {nome:'Lenhador',  bld:'serraria', por:2, res:'madeira', taxa:0.5,  verbo:'corta madeira'},
+  pedreiro:   {nome:'Pedreiro',  bld:'pedreira', por:2, res:'pedra',   taxa:0.35, verbo:'extrai pedra'},
+  fazendeiro: {nome:'Fazendeiro',bld:'fazenda',  por:3, res:'comida',  taxa:0.7,  verbo:'planta e colhe'},
+  artesao:    {nome:'Artesão',   bld:'oficina',  por:2, res:'ouro',    taxa:0.2,  verbo:'vende artesanato'},
+  mercador:   {nome:'Mercador',  bld:'mercado',  por:2, res:'ouro',    taxa:0.3,  verbo:'negocia no mercado'}
+};
+const JOB_ORDEM = ['lenhador','pedreiro','fazendeiro','artesao','mercador'];
+
+const TECH = {
+  ferr:  {nome:'Ferramentas de ferro', custo:50,  desc:'+25% madeira e pedra', req:null},
+  irrig: {nome:'Irrigação',            custo:90,  desc:'+25% comida',          req:null},
+  rotas: {nome:'Rotas comerciais',     custo:160, desc:'+30% ouro',            req:'ferr'},
+  disc:  {nome:'Disciplina militar',   custo:220, desc:'+25% força do exército', req:'irrig'}
+};
+const TECH_ORDEM = ['ferr','irrig','rotas','disc'];
+
+const RECRUTA = {comida:15, madeira:10, ouro:5};
+const CD_SAQUE = 40;      // segundos entre saques
+const CONSUMO_PESSOA = 0.12;
+const CONSUMO_SOLDADO = 0.05;
+const CRESC_TAXA = 0.04;  // aldeões por segundo (acumulado) quando há comida
+const FOME_TAXA = 0.05;   // aldeões perdidos por segundo sem comida
+
+/* ---------- Estado ---------- */
+function novo(){
+  return {
+    res:{madeira:40, pedra:10, comida:60, ouro:0},
+    pop:3, soldados:0, cresc:0, fome:0,
+    lvl:{casa:0, serraria:1, pedreira:0, fazenda:1, oficina:0, mercado:0, quartel:0},
+    jobs:{lenhador:1, pedreiro:0, fazendeiro:2, artesao:0, mercador:0},
+    tech:{}, saques:0, vitorias:0, derrotas:0, cd:0, salvo:0
+  };
+}
+let S = novo();
+
+/* ---------- Regras ---------- */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString('pt-BR');
+
+function popCap(){ return 4 + 4 * S.lvl.casa; }
+function armyCap(){ return 5 * S.lvl.quartel; }
+function slots(job){ const j = JOBS[job]; return S.lvl[j.bld] * j.por; }
+function atribuidos(){ return JOB_ORDEM.reduce((s,j)=>s+S.jobs[j],0); }
+function ociosos(){ return S.pop - atribuidos(); }
+
+function custoDe(b){
+  const cfg = BUILDINGS[b], f = Math.pow(cfg.cresc, S.lvl[b]), out = {};
+  for (const r in cfg.custo) out[r] = Math.round(cfg.custo[r] * f);
+  return out;
+}
+function pode(custo){ return Object.keys(custo).every(r => S.res[r] >= custo[r]); }
+function pagar(custo){ for (const r in custo) S.res[r] -= custo[r]; }
+function custoHTML(custo){
+  return Object.keys(custo).map(r =>
+    `<span class="${S.res[r] >= custo[r] ? '' : 'bad'}">${ICO[r]} ${fmt(custo[r])}</span>`).join('');
+}
+
+function taxas(){
+  const mult = {madeira:1, pedra:1, comida:1, ouro:1};
+  if (S.tech.ferr)  { mult.madeira *= 1.25; mult.pedra *= 1.25; }
+  if (S.tech.irrig) mult.comida *= 1.25;
+  if (S.tech.rotas) mult.ouro *= 1.3;
+  const r = {madeira:0, pedra:0, comida:0, ouro:0};
+  for (const k of JOB_ORDEM){
+    const j = JOBS[k];
+    r[j.res] += S.jobs[k] * j.taxa * mult[j.res];
+  }
+  r.comida -= S.pop * CONSUMO_PESSOA + S.soldados * CONSUMO_SOLDADO;
+  return r;
+}
+
+function limitarTrabalhos(){
+  while (atribuidos() > S.pop){
+    let maior = null;
+    for (const k of JOB_ORDEM) if (S.jobs[k] > 0 && (!maior || S.jobs[k] > S.jobs[maior])) maior = k;
+    if (!maior) break;
+    S.jobs[maior]--;
+  }
+}
+
+function passo(dt){
+  const r = taxas();
+  for (const k of RES) S.res[k] = Math.max(0, S.res[k] + r[k] * dt);
+
+  if (S.res.comida <= 0){
+    S.cresc = 0;
+    S.fome += dt * FOME_TAXA;
+    if (S.fome >= 1){ S.fome = 0; if (S.pop > 0){ S.pop--; limitarTrabalhos(); } }
+  } else {
+    S.fome = 0;
+    if (S.pop < popCap()){
+      S.cresc += dt * CRESC_TAXA;
+      if (S.cresc >= 1){ S.cresc = 0; S.pop++; }
+    } else S.cresc = 0;
+  }
+  S.cd = Math.max(0, S.cd - dt);
+}
+
+/* ---------- Ações ---------- */
+function construir(b){
+  const c = custoDe(b);
+  if (!pode(c)) return;
+  pagar(c);
+  S.lvl[b]++;
+  const cfg = BUILDINGS[b];
+  log(`${S.lvl[b] === 1 ? 'Construída' : 'Melhorada'}: ${cfg.nome} (nível ${S.lvl[b]}).`, 'ok');
+  atualizar();
+}
+
+function mudarTrabalho(job, delta){
+  if (delta > 0){
+    if (ociosos() <= 0 || S.jobs[job] >= slots(job)) return;
+    S.jobs[job]++;
+  } else {
+    if (S.jobs[job] <= 0) return;
+    S.jobs[job]--;
+  }
+  atualizar();
+}
+
+function pesquisar(t){
+  const cfg = TECH[t];
+  if (S.tech[t] || (cfg.req && !S.tech[cfg.req])) return;
+  if (S.res.ouro < cfg.custo) return;
+  S.res.ouro -= cfg.custo;
+  S.tech[t] = true;
+  log(`Pesquisa concluída: ${cfg.nome}.`, 'gold');
+  atualizar();
+}
+
+function recrutar(){
+  if (ociosos() < 1 || S.soldados >= armyCap()) return;
+  const c = {};
+  for (const r in RECRUTA) c[r] = RECRUTA[r];
+  if (!pode(c)) return;
+  pagar(c);
+  S.pop--; limitarTrabalhos();
+  S.soldados++;
+  log('Um aldeão se alistou como soldado.');
+  atualizar();
+}
+
+function forcaExercito(){ return S.soldados * (S.tech.disc ? 1.25 : 1); }
+
+function saquear(){
+  if (S.soldados < 1){ log('Você precisa de soldados para saquear.', 'bad'); return; }
+  if (S.cd > 0) return;
+  const inimigo = (2 + S.saques * 0.7) * (0.8 + Math.random() * 0.4);
+  const forca = forcaExercito();
+  const chance = forca / (forca + inimigo);
+  S.saques++;
+  S.cd = CD_SAQUE;
+  if (Math.random() < chance){
+    const f = 0.8 + Math.random() * 0.4;
+    const ganho = {
+      ouro:   Math.round((15 + S.saques * 3) * f),
+      madeira:Math.round((30 + S.saques * 5) * f),
+      pedra:  Math.round((15 + S.saques * 3) * f),
+      comida: Math.round((30 + S.saques * 5) * f)
+    };
+    const perdas = Math.floor(S.soldados * 0.1);
+    S.soldados -= perdas;
+    for (const r in ganho) S.res[r] += ganho[r];
+    S.vitorias++;
+    log(`Vitória no saque! +${ganho.ouro} 🪙, +${ganho.madeira} 🪵, +${ganho.pedra} 🪨, +${ganho.comida} 🌾. Perdas: ${perdas} soldado(s).`, 'ok');
+  } else {
+    const perdas = Math.max(1, Math.ceil(S.soldados * 0.3));
+    S.soldados = Math.max(0, S.soldados - perdas);
+    S.derrotas++;
+    log(`Derrota no saque. Você perdeu ${perdas} soldado(s).`, 'bad');
+  }
+  atualizar();
+}
+
+function reiniciar(){
+  if (!confirm('Reiniciar o reino do zero? O progresso atual será apagado.')) return;
+  localStorage.removeItem(KEY);
+  S = novo();
+  $('log').innerHTML = '';
+  log('Um novo reino começa. Construa casas e atribua aldeões a trabalhos.', 'gold');
+  atualizar();
+}
+window.construir = construir;
+window.mudarTrabalho = mudarTrabalho;
+window.pesquisar = pesquisar;
+window.recrutar = recrutar;
+window.saquear = saquear;
+window.reiniciar = reiniciar;
+
+/* ---------- Registro ---------- */
+function log(msg, cls){
+  const d = document.createElement('div');
+  d.textContent = msg;
+  if (cls) d.className = cls;
+  const box = $('log');
+  box.prepend(d);
+  while (box.children.length > 80) box.lastChild.remove();
+}
+
+/* ---------- Interface ---------- */
+function montar(){
+  $('bld').innerHTML = BLD_ORDEM.map(b => `
+    <div class="card">
+      <div><b>${BUILDINGS[b].nome} <span class="muted" id="lv-${b}"></span></b>
+        <small>${BUILDINGS[b].desc}</small>
+        <div class="cost" id="cu-${b}"></div></div>
+      <div class="btns"><button id="bb-${b}" onclick="construir('${b}')"></button></div>
+    </div>`).join('');
+
+  $('jobs').innerHTML = JOB_ORDEM.map(k => `
+    <div class="card">
+      <div><b>${JOBS[k].nome}</b>
+        <small id="jt-${k}"></small></div>
+      <div class="btns">
+        <button id="jm-${k}" onclick="mudarTrabalho('${k}',-1)">−</button>
+        <button id="jp-${k}" onclick="mudarTrabalho('${k}',1)">+</button>
+      </div>
+    </div>`).join('');
+
+  $('tech').innerHTML = TECH_ORDEM.map(t => `
+    <div class="card">
+      <div><b>${TECH[t].nome}</b><small>${TECH[t].desc}${TECH[t].req ? ' · requer ' + TECH[TECH[t].req].nome : ''}</small>
+        <small>Custo: 🪙 ${TECH[t].custo}</small></div>
+      <div class="btns"><button id="tb-${t}" onclick="pesquisar('${t}')"></button></div>
+    </div>`).join('');
+
+  $('recr-cost').innerHTML = custoHTML(RECRUTA);
+}
+
+function atualizar(){
+  const r = taxas();
+  for (const k of RES){
+    $('v-' + k).textContent = fmt(S.res[k]);
+    const v = r[k];
+    $('s-' + k).textContent = (v >= 0 ? '+' : '') + v.toFixed(2) + '/s';
+    $('s-' + k).className = v >= 0 ? 'ok' : 'bad';
+  }
+
+  const cap = popCap(), oc = ociosos();
+  $('pop-txt').textContent = `${S.pop} / ${cap}`;
+  $('pop-sub').textContent = `${oc} ociosos · ${S.soldados} soldados`;
+  $('pop-bar').firstChild.style.width = Math.min(100, S.pop / cap * 100) + '%';
+
+  for (const b of BLD_ORDEM){
+    const c = custoDe(b);
+    $('lv-' + b).textContent = `· nível ${S.lvl[b]}`;
+    $('cu-' + b).innerHTML = custoHTML(c);
+    const btn = $('bb-' + b);
+    btn.textContent = S.lvl[b] === 0 ? 'Construir' : 'Melhorar';
+    btn.disabled = !pode(c);
+  }
+
+  for (const k of JOB_ORDEM){
+    const j = JOBS[k], vagas = slots(k);
+    $('jt-' + k).textContent = `${S.jobs[k]} / ${vagas} vagas · ${j.verbo} (${j.res})`;
+    $('jm-' + k).disabled = S.jobs[k] <= 0;
+    $('jp-' + k).disabled = oc <= 0 || S.jobs[k] >= vagas;
+  }
+
+  for (const t of TECH_ORDEM){
+    const cfg = TECH[t], btn = $('tb-' + t);
+    if (S.tech[t]){ btn.textContent = 'Concluída'; btn.disabled = true; continue; }
+    btn.textContent = 'Pesquisar';
+    btn.disabled = (cfg.req && !S.tech[cfg.req]) || S.res.ouro < cfg.custo;
+  }
+
+  const cap2 = armyCap();
+  $('army-txt').textContent = cap2 > 0
+    ? `Soldados: ${S.soldados} / ${cap2}. A força em batalha é ${forcaExercito().toFixed(1)}.`
+    : 'Construa um quartel para treinar soldados.';
+  $('btn-recr').disabled = oc < 1 || S.soldados >= cap2 || !pode(RECRUTA);
+  $('raid-info').textContent = S.cd > 0
+    ? `Pronto em ${Math.ceil(S.cd)} s · vitórias ${S.vitorias} · derrotas ${S.derrotas}`
+    : `Pronto · vitórias ${S.vitorias} · derrotas ${S.derrotas}`;
+  $('btn-raid').disabled = S.soldados < 1 || S.cd > 0;
+}
+
+/* ---------- Persistência ---------- */
+function salvar(){
+  S.salvo = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+}
+function carregar(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw), base = novo();
+    return Object.assign(base, o, {
+      res: Object.assign(base.res, o.res),
+      lvl: Object.assign(base.lvl, o.lvl),
+      jobs: Object.assign(base.jobs, o.jobs),
+      tech: Object.assign({}, o.tech)
+    });
+  } catch(e){ return null; }
+}
+
+/* ---------- Início ---------- */
+const carregado = carregar();
+if (carregado){
+  S = carregado;
+  const fora = S.salvo ? Math.min(8 * 3600, (Date.now() - S.salvo) / 1000) : 0;
+  if (fora > 30){
+    const antes = Object.assign({}, S.res);
+    const n = Math.floor(fora);
+    for (let i = 0; i < n; i++) passo(1);
+    const ganho = RES.map(r => `${ICO[r]} ${S.res[r] - antes[r] >= 0 ? '+' : ''}${fmt(S.res[r] - antes[r])}`).join('  ');
+    const h = Math.floor(fora / 3600), m = Math.floor((fora % 3600) / 60);
+    log(`Enquanto você esteve fora (${h}h ${m}min): ${ganho}`, 'gold');
+  }
+} else {
+  log('Bem-vindo, soberano! Construa casas e atribua aldeões a trabalhos.', 'gold');
+}
+
+montar();
+atualizar();
+
+let ultimo = performance.now(), ultimoSalvo = performance.now(), ultimaTela = 0;
+setInterval(() => {
+  const agora = performance.now();
+  const dt = Math.min(5, (agora - ultimo) / 1000);
+  ultimo = agora;
+  passo(dt);
+  if (agora - ultimaTela > 200){ atualizar(); ultimaTela = agora; }
+  if (agora - ultimoSalvo > 3000){ salvar(); ultimoSalvo = agora; }
+}, 200);
+window.addEventListener('beforeunload', salvar);
+})();
+</script>
+</body>
+</html>
