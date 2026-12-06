@@ -432,7 +432,7 @@ const passeiosDoPet = (id) => estado.passeios.filter((x) => x.petId === id).sort
 const LETRAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 // Tipos de lugar para passeio (os lugares salvos com esses tipos aparecem na aba de passeio)
 const TIPOS_LUGAR_PASSEIO = ['parque', 'praia', 'restaurante', 'hotel', 'outro'];
-const LOCAIS_PADRAO = ['Rua / bairro', 'Parque', 'Parcão (área para cães)', 'Praia', 'Trilha', 'Quintal / condomínio'];
+const LOCAIS_PADRAO = ['Rua / bairro', 'Parque', 'Parcão (área para cães)', 'Praia', 'Trilha', 'Quintal / condomínio', 'Casa / apartamento'];
 const BUSCAS_PASSEIO = [['Parque', 'parque que aceita cães'], ['Parcão', 'parcão área para cães'], ['Praia', 'praia que aceita cães'], ['Trilha', 'trilha que aceita cães'], ['Café pet friendly', 'café pet friendly']];
 const lugaresPasseio = () => estado.lugares.filter((l) => TIPOS_LUGAR_PASSEIO.includes(l.tipo))
   .sort((a, b) => (b.estrelas || 0) - (a.estrelas || 0) || String(a.nome).localeCompare(String(b.nome)));
