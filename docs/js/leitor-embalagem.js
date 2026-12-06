@@ -208,10 +208,14 @@ function girarFoto(c, graus) {
   x.drawImage(c, -c.width / 2, -c.height / 2);
   return n;
 }
+// Palavras comuns em português (e em rótulos): texto de lado vira lixo como "ESTES", "FEEEERSAE",
+// que também tem 4+ letras; só palavras reais distinguem a leitura certa
+const PALAVRAS_REAIS = /\b(?:de|da|do|das|dos|para|com|por|em|na|no|nas|nos|ou|um|uma|que|ao|se|sem|mais|peso|data|total|valor|nome|idade|vacina|dose|lote|alimento|alimentos|ração|racao|cães|caes|cão|cao|gatos?|adultos?|filhotes?|proteína|proteina|umidade|mineral|matéria|materia|fibra|cálcio|calcio|fósforo|fosforo|farinha|milho|carne|frango|aves|óleo|oleo|vitamina|vitaminas|composição|composicao|ingredientes|garantia|kg|mg|g|ml)\b/gi;
+function palavrasReais(t) { return (t.match(PALAVRAS_REAIS) || []).length; }
 function pontosDeTexto(t) {
   const palavras = (t.match(/[A-Za-zÀ-ú]{4,}/g) || []).length;
   const medidas = (t.match(/\d+[,.]?\d*\s*(%|g|kg|kcal|mg)/gi) || []).length;
-  return palavras + medidas * 3;
+  return palavras + medidas * 3 + palavrasReais(t) * 3;
 }
 async function acharGiro(leitor, canvas) {
   const f = Math.min(1, 1100 / Math.max(canvas.width, canvas.height));
@@ -220,13 +224,16 @@ async function acharGiro(leitor, canvas) {
   pequena.getContext('2d').drawImage(canvas, 0, 0, pequena.width, pequena.height);
   // a foto como veio conta como base: só gira se outra posição achar bem mais texto
   // (sem isso, uma foto certa com pouco texto podia ser girada por ruído do leitor)
-  const notaBase = pontosDeTexto((await leitor.recognize(pequena)).data.text);
-  if (notaBase >= 30) return 0;
+  const tBase = (await leitor.recognize(pequena)).data.text;
+  const notaBase = pontosDeTexto(tBase);
+  // já está de pé: muito texto E palavras de verdade (lixo de foto deitada também tem "muito texto")
+  if (notaBase >= 30 && palavrasReais(tBase) >= 6) return 0;
   let melhor = 0, nota = notaBase;
   for (const g of [90, 270, 180, 45, 135, 225, 315]) {
-    const n = pontosDeTexto((await leitor.recognize(girarFoto(pequena, g))).data.text);
+    const t = (await leitor.recognize(girarFoto(pequena, g))).data.text;
+    const n = pontosDeTexto(t);
     if (n > nota) { nota = n; melhor = g; }
-    if (nota >= 30) break;
+    if (nota >= 60 && palavrasReais(t) >= 10) break;
   }
   return nota > notaBase * 1.5 + 5 ? melhor : 0;
 }
@@ -320,14 +327,18 @@ function extrairGarantia(texto) {
   }
   return g;
 }
-function kcalPelaGarantia(texto) {
-  const g = extrairGarantia(texto);
-  if (['umidade', 'proteina', 'gordura', 'fibra', 'mineral'].some((k) => g[k] == null)) return null;
+const CAMPOS_GARANTIA = [['umidade', 'Umidade (máx.)'], ['proteina', 'Proteína bruta (mín.)'], ['gordura', 'Extrato etéreo / gordura (mín.)'], ['fibra', 'Matéria fibrosa (máx.)'], ['mineral', 'Matéria mineral (máx.)']];
+// g: valores em %; devolve null se faltar algum ou a soma não fechar
+function calcularPelaGarantia(g) {
+  if (CAMPOS_GARANTIA.some(([k]) => !(g[k] >= 0))) return null;
   const enn = 100 - g.umidade - g.proteina - g.gordura - g.fibra - g.mineral;
   if (enn < 0) return null;
   const kcal100 = 3.5 * g.proteina + 8.5 * g.gordura + 3.5 * enn;
   const kcalKg = Math.round(kcal100) * 10; // kcal/100 g → kcal/kg, em dezenas
   return kcalKg >= 500 && kcalKg <= 6000 ? { ...g, enn: Math.round(enn * 10) / 10, kcalKg } : null;
+}
+function kcalPelaGarantia(texto) {
+  return calcularPelaGarantia(extrairGarantia(texto));
 }
 
 function extrairPeso(texto, linhas) {
@@ -351,13 +362,17 @@ function extrairPeso(texto, linhas) {
 // Linhas com letra grande e bastante texto viram sugestões de marca
 function sugestoesMarca(linhas) {
   const vistas = new Set();
-  return linhas
-    .filter((l) => (l.texto.match(/[a-zà-ú]/gi) || []).length >= 3 && l.conf >= 55 && !/kcal|\d{3,}|peso|l[ií]quido|ingredientes|garantia/i.test(l.texto))
-    .sort((a, b) => b.alt - a.alt)
+  const ordem = linhas
+    .filter((l) => (l.texto.match(/[a-zà-ú]/gi) || []).length >= 3 && l.conf >= 55 && !/kcal|\d{3,}|peso|l[ií]quido|ingredient|garantia|compos[ií]ci|b[aá]sica|farinha|ossos|v[ií]sceras|hidrolisad|desidratad|vitamina|minerais|\bfarelo/i.test(l.texto))
+    .sort((a, b) => b.alt - a.alt);
+  const sug = ordem
     .map((l) => l.texto.replace(/[^\p{L}\p{N}\s+&'.-]/gu, '').replace(/\s+/g, ' ').trim())
     .filter((s) => s.length >= 3 && s.length <= 60 && !vistas.has(s.toLowerCase()) && vistas.add(s.toLowerCase()))
     .slice(0, 6)
     .reduce((acc, s, i, arr) => (i === 1 && (arr[0] + ' ' + s).length <= 60 ? [...acc, s, arr[0] + ' ' + s] : [...acc, s]), []);
+  // só preenche o campo sozinho se a linha principal saiu nítida (lixo de foto ruim fica abaixo de ~65)
+  sug.nitida = (ordem[0]?.conf || 0) >= 80;
+  return sug;
 }
 
 
@@ -665,6 +680,7 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
       kcalIncerta: !!incompleta?.valor,
       pesoKg: extrairPeso(texto, linhas),
       marcas: [...new Set([nome, ...sug].filter(Boolean))],
+      marcaNitida: !!nome || sug.nitida,
       marcaConfiavel: !!acharMarca(texto, linhas),
       caracteristicas: extrairCaracteristicas(texto),
       tabela: extrairTabela(texto),
@@ -699,7 +715,7 @@ function mostrarLeituraEmb(l) {
     return;
   }
   statusEmb(achou.length
-    ? `Encontrei: <strong>${achou.join(', ')}</strong>. Confira e corrija se precisar.${l.pesoKg && l.kcalKg ? '' : ' Para o que faltou, fotografe o verso ou a lateral (onde ficam peso líquido e "energia metabolizável").'}`
+    ? `Encontrei: <strong>${achou.join(', ')}</strong>. Confira e corrija se precisar.${l.pesoKg && l.kcalKg ? '' : ` Para o que faltou, fotografe o verso ou a lateral (onde ficam peso líquido e "energia metabolizável")${l.kcalKg ? '' : ', de perto e sem reflexo do plástico, ou digite os níveis de garantia abaixo'}.`}`
     : 'Li o texto, mas não achei os dados. Preencha abaixo olhando o texto lido, ou tente uma foto mais nítida do verso.',
   achou.length ? 'ok-leitura' : '');
   const box = $('#embalagem-resultado');
@@ -721,7 +737,8 @@ function mostrarLeituraEmb(l) {
       <input type="date" id="emb-validade">
     </label>
     ${l.kcalTrecho ? `<p class="nota-raca">${l.kcalIncerta ? `A energia saiu borrada na foto (“${esc(l.kcalTrecho)}”): coloquei <strong>${l.kcalKg}</strong>, mas <strong>confira no pacote</strong>.` : `Achei a energia, mas parte do número ficou apagada (provavelmente reflexo do plástico): “${esc(l.kcalTrecho)}”. Confira no pacote e digite acima.`}</p>` : ''}
-    ${l.kcalEstimada ? htmlKcalEstimada(l.kcalEstimada, l.copoG) : ''}
+    <div id="emb-kcal-calc">${l.kcalEstimada ? htmlKcalEstimada(l.kcalEstimada, l.copoG) : ''}</div>
+    ${l.kcalEstimada ? '' : htmlFormGarantia(l)}
     ${l.caracteristicas.length ? `<p class="dica-campo" style="margin:4px 0 6px">Características:</p><ul class="motivos">${l.caracteristicas.map((k) => `<li>${CARACTERISTICAS_RACAO[k][0]}</li>`).join('')}</ul>` : ''}
     ${l.caracteristicas.includes('veterinaria') ? '<p class="nota-raca">Ração terapêutica: siga a quantidade e o tempo de uso indicados pelo veterinário.</p>' : ''}
     ${l.tabela ? `
@@ -744,7 +761,8 @@ function mostrarLeituraEmb(l) {
       <summary>Ver texto lido</summary>
       <pre id="emb-texto"></pre>
     </details>`;
-  $('#emb-marca').value = l.marcas[0] || '';
+  // só preenche sozinho o que parece nome de ração; trechos soltos do verso ficam só nas sugestões
+  $('#emb-marca').value = l.marcaNitida === false ? '' : l.marcas.find((m) => /^[A-Za-zÀ-ú'&.\- ]{3,40}$/.test(m) && (m.trim().split(/\s+/).length <= 5) && m.trim().split(/\s+/).every((w) => /[A-Za-zÀ-ú]{2,}/.test(w))) || '';
   $('#emb-kg').value = l.pesoKg ? String(l.pesoKg).replace('.', ',') : '';
   $('#emb-kcal').value = l.kcalKg ? String(l.kcalKg) : '';
   $('#emb-validade').value = l.validade || '';
@@ -752,6 +770,40 @@ function mostrarLeituraEmb(l) {
   marcarAjuda('emb');
   box.hidden = false;
 }
+
+// Sem energia na foto: o tutor digita os níveis de garantia (os que o leitor achou já vêm preenchidos)
+function htmlFormGarantia(l) {
+  const g = extrairGarantia(l.texto || '');
+  const fmt = (v) => (v == null ? '' : String(Math.round(v * 10)).replace('.', ','));
+  return `<details class="historico" id="emb-garantia"${l.kcalKg ? '' : ' open'}>
+    <summary>Calcular a energia pelos níveis de garantia</summary>
+    <p class="dica-campo">Copie do pacote (quadro "Níveis de garantia"), em <strong>g/kg</strong>. Se o pacote mostrar em %, multiplique por 10 (10% = 100 g/kg).</p>
+    <div class="grade-garantia">${CAMPOS_GARANTIA.map(([k, rot]) => `<label>${rot}<input type="text" inputmode="decimal" data-garantia="${k}" placeholder="g/kg" value="${fmt(g[k])}"></label>`).join('')}</div>
+    <p class="erro" id="emb-garantia-erro" role="alert" hidden></p>
+    <button type="button" class="btn" id="btn-calc-garantia">Calcular energia</button>
+  </details>`;
+}
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('#btn-calc-garantia')) return;
+  const g = {};
+  for (const inp of document.querySelectorAll('[data-garantia]')) {
+    const v = numeroBR(inp.value);
+    if (inp.value.trim() && Number.isFinite(v)) g[inp.dataset.garantia] = v / 10; // g/kg → %
+  }
+  const erro = $('#emb-garantia-erro');
+  const falta = CAMPOS_GARANTIA.filter(([k]) => g[k] == null).map(([, rot]) => rot.replace(/ \(.*/, '').toLowerCase());
+  const e = falta.length ? null : calcularPelaGarantia(g);
+  erro.hidden = !!e;
+  if (!e) {
+    erro.textContent = falta.length ? `Falta: ${falta.join(', ')}.` : 'Os valores não fecham (a soma passa de 1000 g/kg). Confira no pacote.';
+    return;
+  }
+  $('#emb-kcal').value = String(e.kcalKg);
+  $('#emb-kcal-calc').innerHTML = htmlKcalEstimada(e, leituraEmb?.copoG);
+  if (leituraEmb) leituraEmb.kcalEstimada = e;
+  $('#emb-garantia').open = false;
+  $('#emb-kcal-calc').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
 
 function htmlKcalEstimada(e, copoG) {
   const n = (v) => fmtNum(v, v % 1 ? 1 : 0);

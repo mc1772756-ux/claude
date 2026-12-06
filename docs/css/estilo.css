@@ -918,3 +918,6 @@ details.socorro { border-top: 1px solid var(--borda); padding: 10px 0; }
 details.socorro > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 details.socorro .fontes { font-size: .85rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.grade-garantia { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 12px; margin: 8px 0; }
+.grade-garantia label { font-size: .9rem; }
