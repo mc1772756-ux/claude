@@ -1009,3 +1009,10 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('resize', () => { if (!$('#tutorial').hidden) mostrarPassoTutorial(); });
 if (!tutorialVisto()) abrirTutorial();
+
+// iPhone/Android: com o teclado aberto a barra de abas fixa sobe e cobre o campo
+if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+  const ehCampo = (el) => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range|color|date|time|month)$/i.test(el.type)));
+  document.addEventListener('focusin', (ev) => { if (ehCampo(ev.target)) document.body.classList.add('digitando'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!ehCampo(document.activeElement)) document.body.classList.remove('digitando'); }, 50));
+}
