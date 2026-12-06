@@ -290,6 +290,46 @@ function extrairKcal(texto) {
   return validos[0].v;
 }
 
+// Níveis de garantia → energia metabolizável (Atwater modificado: 3,5 / 8,5 / 3,5 kcal/g).
+// Fontes: Hall et al. 2013 (doi.org/10.1371/journal.pone.0054405); Hill et al. 2009, JAVMA (doi.org/10.2460/javma.234.3.347).
+const ROTULOS_GARANTIA = {
+  umidade: /umidade|humedad|moisture/,
+  proteina: /prote[ií]na\s*bruta|prote[ií]na\s*cruda|crude\s*protein|prote[ií]na(?!\s*(?:isolad|hidrolis|de\s|vegetal|animal))/,
+  gordura: /extrato\s*et[eé]reo|extracto\s*et[eé]reo|gordura\s*bruta|gordura|grasa(?:\s*(?:bruta|cruda))?|crude\s*fat|lip[ií]dios/,
+  fibra: /mat[eé]ria\s*fibrosa|fibra\s*bruta|fibra\s*cruda|crude\s*fiber|fibra(?!\s*(?:de|vegetal|sol))/,
+  mineral: /mat[eé]ria\s*mineral|cinzas?|cenizas?|\bash/,
+};
+const FAIXA_GARANTIA = { umidade: [1, 85], proteina: [4, 70], gordura: [1, 50], fibra: [0.1, 30], mineral: [0.5, 20] };
+function extrairGarantia(texto) {
+  const t = texto.toLowerCase().replace(/\s+/g, ' ');
+  const g = {};
+  for (const [chave, re] of Object.entries(ROTULOS_GARANTIA)) {
+    const busca = new RegExp(`(?:${re.source})[^\\d%]{0,40}?(\\d{1,3}(?:[.,]\\d{1,2})?)\\s*(%|g\\s*[\\/l1]\\s*k\\s*[gq9]|g\\s*\\/?\\s*100)?`, 'g');
+    let m, achado = null;
+    while ((m = busca.exec(t))) {
+      let v = numeroBR(m[1]);
+      if (!Number.isFinite(v)) continue;
+      const u = (m[2] || '').replace(/\s/g, '');
+      if (/k/.test(u) || (!u && v >= 60)) v /= 10; // g/kg → %
+      const [min, max] = FAIXA_GARANTIA[chave];
+      if (v < min || v > max) continue;
+      if (u) { achado = v; break; }
+      if (achado == null) achado = v;
+    }
+    if (achado != null) g[chave] = achado;
+  }
+  return g;
+}
+function kcalPelaGarantia(texto) {
+  const g = extrairGarantia(texto);
+  if (['umidade', 'proteina', 'gordura', 'fibra', 'mineral'].some((k) => g[k] == null)) return null;
+  const enn = 100 - g.umidade - g.proteina - g.gordura - g.fibra - g.mineral;
+  if (enn < 0) return null;
+  const kcal100 = 3.5 * g.proteina + 8.5 * g.gordura + 3.5 * enn;
+  const kcalKg = Math.round(kcal100) * 10; // kcal/100 g → kcal/kg, em dezenas
+  return kcalKg >= 500 && kcalKg <= 6000 ? { ...g, enn: Math.round(enn * 10) / 10, kcalKg } : null;
+}
+
 function extrairPeso(texto, linhas) {
   const t = texto.toLowerCase().replace(/\s+/g, ' ');
   const conv = (n, u) => (u === 'g' ? n / 1000 : n);
@@ -615,9 +655,11 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
     const nome = nomeDaRacao(texto, linhas);
     const sug = sugestoesMarca(linhas);
     const incompleta = kcalKg ? null : kcalIncompleta(texto);
+    const estimada = kcalKg || incompleta?.valor ? null : kcalPelaGarantia(texto);
     mostrarLeituraEmb({
       texto,
-      kcalKg: kcalKg || incompleta?.valor || null,
+      kcalKg: kcalKg || incompleta?.valor || estimada?.kcalKg || null,
+      kcalEstimada: estimada,
       kcalTrecho: incompleta?.trecho || null,
       validade: extrairValidade(texto),
       kcalIncerta: !!incompleta?.valor,
@@ -651,7 +693,7 @@ function mostrarLeituraEmb(l) {
   const kgPet = pesos.length ? pesos[pesos.length - 1].kg : null;
   const col = colunaDoPet();
   l.gramasPet = l.tabela && kgPet ? gramasDaTabela(l.tabela, kgPet, col) : null;
-  const achou = [l.marcaConfiavel && 'marca', l.pesoKg && 'tamanho do saco', l.kcalKg && 'energia', l.tabela && 'tabela de alimentação', l.caracteristicas.length && 'características'].filter(Boolean);
+  const achou = [l.marcaConfiavel && 'marca', l.pesoKg && 'tamanho do saco', l.kcalKg && (l.kcalEstimada ? 'energia (calculada)' : 'energia'), l.tabela && 'tabela de alimentação', l.caracteristicas.length && 'características'].filter(Boolean);
   if (!l.texto || l.texto.replace(/\W/g, '').length < 8) {
     statusEmb('Não consegui ler texto nessa foto. Tente de novo mais perto, com o pacote reto e boa luz (sem reflexo do plástico).', 'erro-leitura');
     return;
@@ -679,6 +721,7 @@ function mostrarLeituraEmb(l) {
       <input type="date" id="emb-validade">
     </label>
     ${l.kcalTrecho ? `<p class="nota-raca">${l.kcalIncerta ? `A energia saiu borrada na foto (“${esc(l.kcalTrecho)}”): coloquei <strong>${l.kcalKg}</strong>, mas <strong>confira no pacote</strong>.` : `Achei a energia, mas parte do número ficou apagada (provavelmente reflexo do plástico): “${esc(l.kcalTrecho)}”. Confira no pacote e digite acima.`}</p>` : ''}
+    ${l.kcalEstimada ? htmlKcalEstimada(l.kcalEstimada, l.copoG) : ''}
     ${l.caracteristicas.length ? `<p class="dica-campo" style="margin:4px 0 6px">Características:</p><ul class="motivos">${l.caracteristicas.map((k) => `<li>${CARACTERISTICAS_RACAO[k][0]}</li>`).join('')}</ul>` : ''}
     ${l.caracteristicas.includes('veterinaria') ? '<p class="nota-raca">Ração terapêutica: siga a quantidade e o tempo de uso indicados pelo veterinário.</p>' : ''}
     ${l.tabela ? `
@@ -708,6 +751,21 @@ function mostrarLeituraEmb(l) {
   $('#emb-texto').textContent = l.texto;
   marcarAjuda('emb');
   box.hidden = false;
+}
+
+function htmlKcalEstimada(e, copoG) {
+  const n = (v) => fmtNum(v, v % 1 ? 1 : 0);
+  const gkg = (v) => n(v * 10);
+  const kcalG = e.kcalKg / 1000;
+  return `<div class="nota-raca">
+    <p style="margin:0 0 6px"><strong>Cerca de ${fmtNum(e.kcalKg, 0)} kcal/kg</strong> (≈ ${fmtNum(kcalG, 1)} kcal por grama). A embalagem não informa a energia, então calculei pelos níveis de garantia (fórmula de Atwater modificada):</p>
+    <ul style="margin:0 0 6px;padding-left:20px">
+      <li>Extrativo não nitrogenado (ENN) = 1000 − umidade ${gkg(e.umidade)} − proteína ${gkg(e.proteina)} − gordura ${gkg(e.gordura)} − fibra ${gkg(e.fibra)} − matéria mineral ${gkg(e.mineral)} = ${gkg(e.enn)} g/kg</li>
+      <li>EM = (3,5 × ${n(e.proteina)}) + (8,5 × ${n(e.gordura)}) + (3,5 × ${n(e.enn)}) ≈ ${fmtNum(e.kcalKg / 10, 0)} kcal/100 g</li>
+    </ul>
+    <p style="margin:0">Proteína e gordura aparecem como valores mínimos, então a energia real costuma ficar um pouco acima (em média uns 230 kcal/kg a mais). Na prática, considere entre ${fmtNum(e.kcalKg, 0)} e ${fmtNum(e.kcalKg + 230, 0)} kcal/kg.${copoG ? ` Por essa conta, um copo de 240 ml (${copoG} g) tem uns ${fmtNum(Math.round(copoG * kcalG / 5) * 5, 0)} kcal.` : ''}</p>
+    <p class="nota" style="margin:6px 0 0">Fontes: <a href="https://doi.org/10.1371/journal.pone.0054405" target="_blank" rel="noopener">Hall et al., 2013</a>; <a href="https://doi.org/10.2460/javma.234.3.347" target="_blank" rel="noopener">Hill et al., 2009 (JAVMA)</a>.</p>
+  </div>`;
 }
 
 function guardarCaracteristicas(lista) {
