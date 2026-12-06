@@ -430,6 +430,39 @@ function metaAtividade(p) {
 }
 const passeiosDoPet = (id) => estado.passeios.filter((x) => x.petId === id).sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
 const LETRAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+// Tipos de lugar para passeio (os lugares salvos com esses tipos aparecem na aba de passeio)
+const TIPOS_LUGAR_PASSEIO = ['parque', 'praia', 'restaurante', 'hotel', 'outro'];
+const LOCAIS_PADRAO = ['Rua / bairro', 'Parque', 'Parcão (área para cães)', 'Praia', 'Trilha', 'Quintal / condomínio'];
+const BUSCAS_PASSEIO = [['Parque', 'parque que aceita cães'], ['Parcão', 'parcão área para cães'], ['Praia', 'praia que aceita cães'], ['Trilha', 'trilha que aceita cães'], ['Café pet friendly', 'café pet friendly']];
+const lugaresPasseio = () => estado.lugares.filter((l) => TIPOS_LUGAR_PASSEIO.includes(l.tipo))
+  .sort((a, b) => (b.estrelas || 0) - (a.estrelas || 0) || String(a.nome).localeCompare(String(b.nome)));
+function renderLocaisPasseio(p, regs) {
+  const gato = p.especie === 'gato';
+  $('#cartao-onde-passear').hidden = gato;
+  $('#passeio-local-rot').hidden = gato;
+  if (gato) return;
+  const sel = $('#passeio-local'), atual = sel.value;
+  const salvos = lugaresPasseio().map((l) => l.nome);
+  sel.innerHTML = '<option value="">—</option>'
+    + (salvos.length ? `<optgroup label="Seus lugares">${salvos.map((n) => `<option>${esc(n)}</option>`).join('')}</optgroup>` : '')
+    + `<optgroup label="Tipo de lugar">${LOCAIS_PADRAO.map((n) => `<option>${esc(n)}</option>`).join('')}</optgroup>`;
+  if ([...sel.options].some((o) => o.value === atual)) sel.value = atual;
+  // quantas vezes passeou em cada lugar salvo (últimos 30 dias)
+  const desde = somarDias(hojeISO(), -30), vezes = {};
+  for (const r of regs) if (r.local && r.data >= desde) vezes[r.local] = (vezes[r.local] || 0) + 1;
+  const lista = lugaresPasseio();
+  $('#lista-locais-passeio').innerHTML = lista.length ? lista.map((l) => {
+    const [tn, ti] = TIPOS_LUGAR[l.tipo] || TIPOS_LUGAR.outro;
+    const n = vezes[l.nome];
+    return `<li><span class="ic-lista">${ic(ti)}</span>
+      <div class="info"><div class="principal">${esc(l.nome)}${l.estrelas ? ` <span class="estrelas" aria-label="${l.estrelas} de 5">${'★'.repeat(l.estrelas)}</span>` : ''}</div>
+      <div class="secundario">${esc(tn)}${l.nota ? ' · ' + esc(l.nota) : ''}${n ? ` · ${plural(n, 'passeio', 'passeios')} em 30 dias` : ''}</div></div>
+      <div class="acoes-contato"><a class="btn pequeno" href="${esc(linkMapa(l))}" target="_blank" rel="noopener">${ic('alvo')}Mapa</a></div></li>`;
+  }).join('') : '<li class="vazio">Nenhum parque ou praia salvo ainda. Salve os seus lugares preferidos para escolher rápido ao registrar o passeio.</li>';
+  const b = $('#busca-locais-passeio');
+  if (!b.childElementCount) b.innerHTML = BUSCAS_PASSEIO.map(([rot, q]) => `<a class="btn pequeno" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q + ' perto de mim')}">${ic('alvo')}${esc(rot)}</a>`).join('');
+}
+$('#btn-salvar-local-passeio').addEventListener('click', () => { irPara('inicio'); abrirFormLugar(null); });
 function renderPasseios() {
   const p = petAtual();
   if (!p) return;
@@ -456,14 +489,16 @@ function renderPasseios() {
       <p class="nota">Referência geral (PDSA e Kennel Club, Reino Unido). Cada pet é um: ajuste com o veterinário, principalmente com problema de coluna, articulação, coração ou respiração.</p></details>`;
   $('#passeio-rapidos').innerHTML = [15, 30, 45, 60].map((m) => `<button type="button" class="btn" data-passeio-rapido="${m}">+${m} min</button>`).join('');
   $('#lista-passeios').innerHTML = regs.length ? regs.slice(0, 12).map((r) => `<li><span class="ic-lista">${ic(gato ? 'pata' : 'relogio')}</span>
-      <div class="info"><div class="principal">${fmtInt(r.min)} min</div><div class="secundario">${DIAS_SEMANA[dataLocal(r.data).getDay()]}, ${fmtData(r.data)}</div></div>
+      <div class="info"><div class="principal">${fmtInt(r.min)} min${r.local ? ` · ${esc(r.local)}` : ''}</div><div class="secundario">${DIAS_SEMANA[dataLocal(r.data).getDay()]}, ${fmtData(r.data)}</div></div>
       <button type="button" class="btn pequeno perigo" data-remover-passeio="${r.id}" aria-label="Excluir registro de ${fmtData(r.data)}">Excluir</button></li>`).join('')
     : `<li class="vazio">${vazioIlustrado(gato ? 'pata' : 'relogio', gato ? 'Nenhuma brincadeira registrada. Toque em +15 min depois de brincar.' : 'Nenhum passeio registrado. Toque em +30 min quando voltar.', '', '')}</li>`;
+  renderLocaisPasseio(p, regs);
 }
 function registrarPasseio(data, min) {
   const p = petAtual();
   if (!p) return;
-  estado.passeios.push({ id: novoId(), petId: p.id, data, min, criado: Date.now() });
+  const local = p.especie === 'gato' ? '' : $('#passeio-local').value;
+  estado.passeios.push({ id: novoId(), petId: p.id, data, min, ...(local ? { local } : {}), criado: Date.now() });
   for (const x of estado.passeios.filter((r) => r.petId === p.id && r.data < somarDias(hojeISO(), -400))) estado.passeios.splice(estado.passeios.indexOf(x), 1); // guarda ~1 ano
   if (navigator.vibrate) navigator.vibrate(12);
   salvar(); renderTudo();

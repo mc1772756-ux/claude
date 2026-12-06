@@ -1214,6 +1214,7 @@
         <div class="cartao">
           <h2><i data-ic="relogio"></i><span id="passeio-titulo">Passeios</span></h2>
           <div id="passeio-meta"></div>
+          <label id="passeio-local-rot" class="passeio-local">Onde foi (opcional)<select id="passeio-local"></select></label>
           <div class="botoes-rapidos" id="passeio-rapidos" role="group" aria-label="Registrar agora"></div>
           <details class="historico">
             <summary>Registrar outro dia ou duração</summary>
@@ -1226,6 +1227,15 @@
           </details>
           <h3>Últimos registros</h3>
           <ul class="lista" id="lista-passeios"></ul>
+        </div>
+        <div class="cartao" id="cartao-onde-passear">
+          <h2><i data-ic="folha"></i>Onde passear</h2>
+          <ul class="lista" id="lista-locais-passeio"></ul>
+          <button type="button" class="btn pequeno" id="btn-salvar-local-passeio"><i data-ic="mais"></i>Salvar um lugar</button>
+          <h3>Procurar perto de você</h3>
+          <p class="dica-campo">Abre a busca no aplicativo de mapas. O Diário do Pet não envia a sua localização.</p>
+          <div class="botoes-rapidos" id="busca-locais-passeio"></div>
+          <p class="nota">Antes de ir, confira se o lugar aceita cães e as regras (guia, horário, recolher as fezes). Leve água e evite o sol forte.</p>
         </div>
       </div>
 

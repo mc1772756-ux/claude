@@ -115,7 +115,7 @@ function sanearNovos(e) {
   e.suprimentos = e.suprimentos.filter((x) => ['areia', 'tapete'].includes(x.tipo) && iso(x.data) && num(x.qtd) > 0);
   for (const x of e.suprimentos) { x.qtd = num(x.qtd); x.preco = num(x.preco) || 0; x.petIds = Array.isArray(x.petIds) ? x.petIds.filter((id) => ID_SEGURO.test(id)) : []; }
   e.passeios = e.passeios.filter((x) => iso(x.data) && num(x.min) > 0);
-  for (const x of e.passeios) x.min = Math.min(600, num(x.min));
+  for (const x of e.passeios) { x.min = Math.min(600, num(x.min)); x.local = txt(x.local, 60); }
   e.cirurgias = e.cirurgias.filter((c) => iso(c.data));
   for (const c of e.cirurgias) {
     c.tipo = um(c.tipo, ['castracao', 'dental', 'pele', 'outra'], 'outra');
