@@ -102,6 +102,41 @@ function categoriaDe(txt) {
   for (const [cat, re] of REGRAS_CATEGORIA) if (re.test(txt)) return cat;
   return null;
 }
+// Marcas de produtos pet (além das de ração do leitor de embalagem)
+const MARCAS_PRODUTOS = ['Simparic', 'NexGard Spectra', 'NexGard', 'Bravecto', 'Credeli', 'Frontline', 'Revolution', 'Advocate', 'Seresto', 'Scalibor',
+  'Drontal', 'Milbemax', 'Endogard', 'Apoquel', 'Cytopoint', 'Chalesco', 'Pipicat', 'Kelco', 'Kelcat', 'Dreamies', 'Keldog', 'Petix', 'Sanol',
+  'Pet Society', 'Zee.Dog', 'Max Cat', 'Gatsy', 'Cat Dream', 'Dog Show', 'Super Secão', 'Hug', 'Kong', 'Nylabone', 'Pet Clean', 'Vetnil', 'Ourofino',
+  'MSD', 'Zoetis', 'Elanco', 'Ceva', 'Virbac', 'Agener', 'Konig', 'Bayer', 'Dentalife', 'Dental Stick'];
+let marcasNorm = null;
+function marcaDoItem(desc) {
+  if (!marcasNorm) marcasNorm = [...(typeof MARCAS_RACAO !== 'undefined' ? MARCAS_RACAO : []), ...MARCAS_PRODUTOS]
+    .map((m) => [m, normalizar(m)]).sort((a, b) => b[1].length - a[1].length);
+  const d = ' ' + normalizar(desc).replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  for (const [m, n] of marcasNorm) if (d.includes(' ' + n.replace(/[^a-z0-9& ]/g, ' ') + ' ')) return m;
+  return '';
+}
+// Quantidade: "2 UN", "QTD 2", "2 x 34,90", "1,250 KG x 39,90"
+function quantidadeDaLinha(l, desc) {
+  const kgNum = (t) => Number(String(t).replace(',', '.')); // "2,500 kg" = 2,5 kg (balança usa 3 casas)
+  // peso no nome ("15KG"), mas não faixa de peso do animal ("20,1 A 40KG", "ATÉ 10KG")
+  const kgDesc = /(?:\b(?:a|at[eé]|de)\s+|-\s*)?(\d+(?:[.,]\d+)?)\s?kg\b/i.exec(desc);
+  const faixa = kgDesc && /^(?:\s*(?:a|at[eé]|de)\s+|-)/i.test(kgDesc[0]);
+  let m = /(\d+(?:[.,]\d{1,3})?)\s*kg\s*[x*]\s*\d/i.exec(l);
+  if (m) return { qtd: kgNum(m[1]), un: 'kg' };
+  // quantidade comprada: a ÚLTIMA ocorrência na linha (a primeira pode ser o tamanho do pacote, "30 UN")
+  const todas = [...l.matchAll(/\b(\d{1,3}(?:[.,]0{1,3})?)\s*(?:un|und|unid|pc|p[cç]|cx)\b/gi)];
+  m = todas[todas.length - 1] || /\bqtd\.?\s*:?\s*(\d{1,3})\b/i.exec(l) || /\b(\d{1,2})\s*[x*]\s*\d{1,4}[,.]\d{2}/.exec(l);
+  const un = m ? Math.round(kgNum(m[1])) : null;
+  return { qtd: un > 0 && un < 1000 ? un : null, un: 'un', kg: kgDesc && !faixa ? kgNum(kgDesc[1]) : null };
+}
+function textoQtd(it) {
+  const partes = [];
+  if (it.kg) partes.push(`${fmtNum(it.kg, it.kg % 1 ? 1 : 0)} kg`);
+  if (it.un === 'kg' && it.qtd && !it.kg) partes.push(`${fmtNum(it.qtd, it.qtd % 1 ? 3 : 0)} kg`);
+  else if (it.un === 'un' && it.qtd) partes.push(`${it.qtd} un`);
+  return partes.join(' · ');
+}
+
 // Itens: linhas com descrição e preço no fim
 const RE_NAO_ITEM = /total|subtotal|troco|dinheiro|cart[aã]o|cr[eé]dito|d[eé]bito|\bpix\b|pagamento|pago|desconto|acr[eé]sc|tributo|imposto|lei\s*1|ibpt|aprox|cnpj|cpf|qtd|quant\.?\s*total|itens|valor\s*a\s*pagar|forma|parcela|saldo|cashback/i;
 function extrairItens(linhas) {
@@ -123,15 +158,18 @@ function extrairItens(linhas) {
     let desc = l.slice(0, vs[0].index)
       .replace(/^\s*\d{1,3}\s+/, '')                     // nº do item
       .replace(/\b\d{8,14}\b/g, ' ')                     // código de barras
-      .replace(/\b\d+([.,]\d+)?\s*(un|und|unid|pc|p[cç]|x)\b.*$/i, ' ')
+      .replace(/\b\d+([.,]\d+)?\s*kg\s*[x*].*$/i, ' ')
+      .replace(/\b\d+([.,]\d+)?\s*(un|und|unid|pc|p[cç])\b(?=\s*([x*]|\d|$)).*$/i, ' ')
+      .replace(/\b\d+([.,]\d+)?\s*x\b.*$/i, ' ')
       .replace(/[^\p{L}\p{N}\s&'./-]/gu, ' ').replace(/\s+/g, ' ').trim();
     if ((desc.match(/\p{L}/gu) || []).length < 3 || /^(un|und|x|pc|kg|cx)\b/i.test(desc)) {
       if (!pendente) continue;
       desc = pendente.replace(/[^\p{L}\p{N}\s&'./,-]/gu, ' ').replace(/\s+/g, ' ').trim();
     }
     pendente = '';
-    const kg = /(\d+(?:[.,]\d+)?)\s?kg\b/i.exec(desc);
-    itens.push({ desc: desc.slice(0, 50), valor, categoria: categoriaDe(desc), kg: kg ? numeroBR(kg[1]) : null });
+    const q = quantidadeDaLinha(l, desc);
+    const kg = q.kg || (q.un === 'kg' ? q.qtd : null);
+    itens.push({ desc: desc.slice(0, 50), valor, categoria: categoriaDe(desc), kg, qtd: q.qtd, un: q.un, marca: marcaDoItem(desc) });
   }
   return itens;
 }
@@ -238,9 +276,18 @@ for (const sel of ['#nota-camera', '#nota-galeria']) {
   });
 }
 
+// "Petz — Golden 15 kg, Simparic 2 un" (marca + quantidade quando lidas; senão o nome do item)
+function resumoItem(it) {
+  const nome = it.marca || it.desc.toLowerCase();
+  return [nome, textoQtd(it)].filter(Boolean).join(' ');
+}
+function descricaoNota(loja, itens) {
+  return [loja, itens.slice(0, 2).map(resumoItem).join(', ')].filter(Boolean).join(' — ').slice(0, 80);
+}
 function mostrarNota(r) {
   leituraNota = r;
-  const achou = [r.data && 'data', r.total && 'valor total', r.loja && 'loja', r.itens.length && plural(r.itens.length, 'item', 'itens')].filter(Boolean);
+  const achou = [r.data && 'data', r.total && 'valor total', r.loja && 'loja', r.itens.length && plural(r.itens.length, 'item', 'itens'),
+    r.itens.some((it) => it.marca) && 'marca', r.itens.some((it) => it.kg || it.qtd) && 'quantidade'].filter(Boolean);
   if (!r.texto || r.texto.replace(/\W/g, '').length < 10) {
     statusNota('Não consegui ler texto nessa foto. Tente de novo com a nota reta, inteira e com boa luz.', 'erro-leitura');
     return;
@@ -255,11 +302,12 @@ function mostrarNota(r) {
       <label>Data<input type="date" id="nota-data" max="${hoje}"></label>
       <label>Valor total (R$)<input type="text" id="nota-valor" inputmode="decimal" placeholder="ex.: 189,90"></label>
     </div>
+    <label>Pet shop / loja<input type="text" id="nota-loja" maxlength="40" placeholder="ex.: Petz"></label>
     <label>Categoria<select id="nota-categoria">${opcoesCat(r.categoria)}</select></label>
     <label>Descrição<input type="text" id="nota-desc" maxlength="80" placeholder="ex.: Petz — ração e petisco"></label>
     ${r.itens.length ? `
       <p class="dica-campo" style="margin:6px 0">Itens lidos:</p>
-      <ul class="lista itens-nota">${r.itens.slice(0, 12).map((it) => `<li><span class="ic-lista">${ic(CAT_IC[it.categoria || 'outros'])}</span><div class="info"><div class="principal">${esc(it.desc)}</div><div class="secundario">${CATEGORIAS[it.categoria || 'outros']}</div></div><span class="quando">${fmtReais(it.valor)}</span></li>`).join('')}</ul>` : ''}
+      <ul class="lista itens-nota">${r.itens.slice(0, 12).map((it) => `<li><span class="ic-lista">${ic(CAT_IC[it.categoria || 'outros'])}</span><div class="info"><div class="principal">${esc(it.desc)}</div><div class="secundario">${[CATEGORIAS[it.categoria || 'outros'], it.marca && 'marca ' + esc(it.marca), textoQtd(it)].filter(Boolean).join(' · ')}</div></div><span class="quando">${fmtReais(it.valor)}</span></li>`).join('')}</ul>` : ''}
     ${r.separavel ? `<p class="nota">A nota tem itens de ${plural(Object.keys(r.porCat).length, 'categoria', 'categorias')}: ${Object.entries(r.porCat).map(([c, v]) => `${CATEGORIAS[c]} ${fmtReais(v)}`).join(' · ')}.</p>` : ''}
     ${r.racaoItem ? `<label class="check"><input type="checkbox" id="nota-saco"> Registrar também como saco de ração de ${fmtNum(r.racaoItem.kg, r.racaoItem.kg % 1 ? 1 : 0)} kg aberto hoje (estoque e calendário)</label>` : ''}
     <label class="check"><input type="checkbox" id="nota-guardar-foto" checked> Guardar a foto da nota junto com o gasto</label>
@@ -275,8 +323,8 @@ function mostrarNota(r) {
   if (dataNota > hoje) dataNota = hoje;
   $('#nota-data').value = dataNota || hoje;
   $('#nota-valor').value = r.total ? r.total.toFixed(2).replace('.', ',') : '';
-  const principais = r.itens.slice(0, 2).map((it) => it.desc.toLowerCase()).join(', ');
-  $('#nota-desc').value = [r.loja, principais].filter(Boolean).join(' — ').slice(0, 80);
+  $('#nota-loja').value = r.loja || '';
+  $('#nota-desc').value = descricaoNota(r.loja, r.itens);
   $('#nota-texto').textContent = r.texto;
   if (!r.data) $('#nota-data').insertAdjacentHTML('afterend', '<small class="dica-campo">data não lida: confira</small>');
   box.hidden = false;
@@ -294,6 +342,7 @@ async function lancarNotaAgora(separar) {
   const valor = lerValor($('#nota-valor').value);
   const categoria = $('#nota-categoria').value;
   const descricao = $('#nota-desc').value.trim();
+  const loja = $('#nota-loja').value.trim();
   let msg = '';
   if (!data) msg = 'Informe a data da nota.';
   else if (data > hojeISO()) msg = 'A data não pode estar no futuro.';
@@ -321,20 +370,26 @@ async function lancarNotaAgora(separar) {
     for (const [cat, v] of Object.entries(r.porCat)) {
       const val = Math.round((cat === 'racao' ? v - racaoPeloSaco : v) * 100) / 100;
       if (val <= 0.009) continue;
-      const nomes = r.itens.filter((it) => (it.categoria || 'outros') === cat).map((it) => it.desc.toLowerCase()).slice(0, 2).join(', ');
-      novos.push({ categoria: cat, valor: val, descricao: [r.loja, nomes].filter(Boolean).join(' — ').slice(0, 80) });
+      novos.push({ categoria: cat, valor: val, descricao: descricaoNota(loja, r.itens.filter((it) => (it.categoria || 'outros') === cat)) });
     }
   } else {
     const val = Math.round((valor - racaoPeloSaco) * 100) / 100;
     if (val > 0.009) novos.push({ categoria, valor: val, descricao });
   }
-  for (const g of novos) estado.gastos.push({ id: novoId(), petId: p.id, data, ...g, fotoId, criado: Date.now() });
+  for (const g of novos) estado.gastos.push({ id: novoId(), petId: p.id, data, ...g, ...(loja ? { loja } : {}), fotoId, criado: Date.now() });
   if (!novos.length && fotoId) FotosDB.apagar(fotoId);
   salvar();
   limparNota();
   statusNota(`Lançado: ${novos.length ? novos.map((g) => `${CATEGORIAS[g.categoria]} ${fmtReais(g.valor)}`).join(', ') : ''}${racaoPeloSaco ? `${novos.length ? ' e ' : ''}saco de ração no estoque (${fmtReais(racaoPeloSaco)})` : ''}, em ${fmtData(data)}.`, 'ok-leitura');
   renderTudo();
 }
+$('#nota-resultado').addEventListener('input', (ev) => {
+  if (ev.target.id !== 'nota-loja' || !leituraNota) return;
+  const desc = $('#nota-desc');
+  const antes = descricaoNota(leituraNota.lojaUsada ?? leituraNota.loja, leituraNota.itens);
+  if (desc.value === antes) desc.value = descricaoNota(ev.target.value.trim(), leituraNota.itens);
+  leituraNota.lojaUsada = ev.target.value.trim();
+});
 $('#nota-resultado').addEventListener('click', (ev) => {
   if (ev.target.closest('#btn-nota-descartar')) { limparNota(); return; }
   if (ev.target.closest('#btn-nota-lancar')) lancarNota(false);

@@ -86,7 +86,7 @@ function sanearNovos(e) {
   for (const s of e.sintomas) { if (!['leve', 'moderada', 'forte'].includes(s.intensidade)) s.intensidade = 'leve'; if (s.hora && !hhmm(s.hora)) s.hora = ''; }
   for (const c of e.agenda) { if (c.hora && !hhmm(c.hora)) c.hora = ''; if (c.ate && !iso(c.ate)) c.ate = ''; if (c.feitos && !Array.isArray(c.feitos)) c.feitos = []; }
   e.gastos = e.gastos.filter((g) => iso(g.data) && num(g.valor) !== null);
-  for (const g of e.gastos) g.valor = num(g.valor);
+  for (const g of e.gastos) { g.valor = num(g.valor); if (g.loja !== undefined) g.loja = txt(g.loja, 40); }
   e.remedios = e.remedios.filter((r) => typeof r.nome === 'string' && iso(r.inicio));
   for (const r of e.remedios) {
     if (r.fim && !iso(r.fim)) r.fim = '';
