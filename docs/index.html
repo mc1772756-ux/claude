@@ -840,7 +840,8 @@
           <ul class="lista" id="lista-exames"></ul>
         </div>
         <div class="cartao">
-          <h2 id="form-consulta-titulo">Registrar consulta ou exame</h2>
+          <details class="raca-retratil" id="retratil-consulta">
+          <summary><h2 id="form-consulta-titulo">Registrar consulta ou exame</h2></summary>
           <form id="form-consulta" novalidate>
             <input type="hidden" id="consulta-id">
             <div class="linha">
@@ -880,6 +881,7 @@
               <button type="button" class="btn" id="btn-cancelar-consulta" hidden>Cancelar</button>
             </div>
           </form>
+          </details>
         </div>
         <div class="cartao">
           <h2>Histórico</h2>
@@ -908,7 +910,8 @@
         </details>
       </div>
       <div class="cartao">
-        <h2><i data-ic="banho"></i>Banho e tosa</h2>
+        <details class="raca-retratil" id="retratil-banho">
+        <summary><h2><i data-ic="banho"></i>Banho e tosa</h2></summary>
         <p class="destaque" id="banho-ultimo"></p>
         <div class="nota" id="banho-plano"></div>
         <form id="form-banho" novalidate>
@@ -926,6 +929,7 @@
         <details class="historico">
           <summary>Banhos e tosas anteriores</summary>
           <ul id="lista-banho" class="lista"></ul>
+        </details>
         </details>
       </div>
       <div id="saude-raca">
@@ -997,11 +1001,13 @@
       </div>
 
       <div class="cartao" id="cartao-plano-vacinas">
-        <h2><i data-ic="agenda"></i>Plano de vacinação</h2>
+        <details class="raca-retratil" id="retratil-plano-vacinas">
+        <summary><h2><i data-ic="agenda"></i>Plano de vacinação</h2></summary>
         <details class="ajuda" data-ajuda="plano-vacinas"><summary><i data-ic="info"></i>Como funciona</summary>
           <p>O app calcula as próximas vacinas pela idade, espécie, raça, sexo e pelas doses que você já registrou: série do filhote, reforço e reforço anual. As datas sugeridas aparecem no calendário e no Início. Ao registrar uma dose, a próxima data já vem preenchida.</p>
         </details>
         <div id="plano-vacinas"></div>
+        </details>
       </div>
 
       <div class="cartao" id="cartao-vacina">

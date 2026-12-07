@@ -475,6 +475,7 @@ $('#diario-consultas').addEventListener('click', (ev) => {
     $('#form-consulta-titulo').textContent = 'Editar consulta';
     $('#btn-salvar-consulta').textContent = 'Salvar alterações';
     $('#btn-cancelar-consulta').hidden = false;
+    $('#retratil-consulta').open = true;
     $('#form-consulta').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   if ((b = ev.target.closest('[data-remover-consulta]')) && pedeConfirmacao(b)) {
