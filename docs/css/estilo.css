@@ -949,3 +949,5 @@ label.botao-arquivo { flex: 0 1 auto; min-width: min(max-content, 100%); }
 .hora-sel { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .hora-sel select { flex: 1; min-width: 0; margin-top: 0; text-align: center; }
 .hora-sel > span { font-weight: 700; color: var(--texto); }
+/* dentro de um bloco retrátil o título não tem margem embaixo: o "Como funciona" não sobe por cima dele */
+details.raca-retratil > summary + details.ajuda { margin-top: 10px; }
