@@ -151,6 +151,15 @@ function extrairCarteira(trechos, p) {
     const g = { cat: '', textos: [], x: d.x, y: d.y, orfao: true, datas: [d] };
     grupos.push(g); d.g = g;
   }
+  // página só de antirrábica ("VACINAÇÃO ANTIRRÁBICA", "Vaccination against Rabies"): selo sem nome ou
+  // só com a marca (Eurican LT, Epivax) é da raiva; selo com "V8/V10", "polivalente" continua múltipla
+  const titulo = (t) => !t.mao && t.y < 0.25 && /vacina[cç][aã]o\s+anti-?\s?r+[aá]bica|vacina[cç][aã]o\s+contra\s+(a\s+)?raiva|vaccination\s+against\s+rabies|tollwutimpfung/i.test(t.texto || '');
+  const outraPagina = trechos.some((t) => !t.mao && /polivalente|m[uú]ltipla|other\s+vaccinations|sonstige\s+impfungen|\bv\s?(?:8|10)\b/i.test(t.texto || ''));
+  if (trechos.some(titulo) && !outraPagina) {
+    for (const g of grupos) {
+      if (g.cat === '' || (g.cat === 'multipla' && !/\bv\s?\d|polivalente|m[uú]ltipla|[oó]ctupla|d[eé]ctupla/i.test(g.textos.join(' ')))) g.cat = 'raiva';
+    }
+  }
   const hoje = hojeISO();
   return grupos.map((g) => {
     const txt = g.textos.join(' ');
@@ -610,7 +619,7 @@ async function lerCarteira(arquivo) {
     marcarAjuda('carteira');
   } catch (e) {
     console.warn('OCR da carteira falhou', e);
-    statusCarteira('Não foi possível carregar o leitor de fotos. Verifique a internet na primeira vez que usar e tente de novo.', 'erro-leitura');
+    statusCarteira(msgFalhaLeitor(e), 'erro-leitura');
   } finally {
     lendoCarteira = false;
     aoProgressoOcr = () => {};

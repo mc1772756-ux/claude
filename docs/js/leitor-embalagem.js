@@ -36,6 +36,12 @@ function carregarScript(src) {
 }
 
 let aoProgressoOcr = () => {};
+// Foto que o navegador não abre (arquivo corrompido, formato não suportado) não é falta de internet
+function msgFalhaLeitor(e) {
+  return e && e.message === 'imagem'
+    ? 'Não consegui abrir essa foto (arquivo danificado ou em formato que este navegador não abre). Tire a foto de novo ou escolha outra.'
+    : 'Não foi possível carregar o leitor de fotos. Verifique a internet na primeira vez que usar e tente de novo.';
+}
 async function obterLeitor() {
   if (!leitorOcr) {
     leitorOcr = (async () => {
@@ -68,7 +74,7 @@ async function obterLeitor() {
 
 // Aumenta e deixa em tons de cinza com mais contraste: o OCR erra menos
 // Texto miúdo de embalagem precisa de resolução: leva o lado maior a ~3200 px (no máx. 2× o original)
-function prepararFoto(arquivo, alvo = 3200, minMenor = 0, { nivelar = false } = {}) {
+function prepararFoto(arquivo, alvo = 3200, minMenor = 0, { nivelar = false, papel = false } = {}) {
   return new Promise((ok, falha) => {
     const url = URL.createObjectURL(arquivo);
     const img = new Image();
@@ -79,21 +85,27 @@ function prepararFoto(arquivo, alvo = 3200, minMenor = 0, { nivelar = false } = 
       if (minMenor) f = Math.max(f, Math.min(minMenor / menor, 2.5));
       const area = img.naturalWidth * img.naturalHeight * f * f;
       if (area > 16e6) f *= Math.sqrt(16e6 / area);
-      const c = document.createElement('canvas');
+      let c = document.createElement('canvas');
       c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
-      const ctx = c.getContext('2d', { willReadFrequently: true });
+      let ctx = c.getContext('2d', { willReadFrequently: true });
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      const dados = ctx.getImageData(0, 0, c.width, c.height);
-      const px = dados.data;
-      let min = 255, max = 0;
-      for (let i = 0; i < px.length; i += 4) {
-        const y = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-        px[i] = y;
-        if (y < min) min = y;
-        if (y > max) max = y;
+      // papel sobre mesa/tecido escuro: o fundo escuro faz o leitor devolver texto vazio. Recorta só o papel.
+      if (papel) {
+        const r = areaDoPapel(cinza(ctx.getImageData(0, 0, c.width, c.height).data), c.width, c.height);
+        if (r) {
+          const n = document.createElement('canvas');
+          n.width = r.w; n.height = r.h;
+          const nctx = n.getContext('2d', { willReadFrequently: true });
+          nctx.drawImage(c, -r.x, -r.y);
+          c = n; ctx = nctx;
+        }
       }
+      const dados = ctx.getImageData(0, 0, c.width, c.height);
+      const px = cinza(dados.data);
+      let min = 255, max = 0;
+      for (let i = 0; i < px.length; i += 4) { if (px[i] < min) min = px[i]; if (px[i] > max) max = px[i]; }
       if (nivelar) nivelarIluminacao(px, c.width, c.height);
       else {
         const esc_ = max > min ? 255 / (max - min) : 1;
@@ -105,6 +117,87 @@ function prepararFoto(arquivo, alvo = 3200, minMenor = 0, { nivelar = false } = 
     img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('imagem')); };
     img.src = url;
   });
+}
+// Luminância no canal R (os outros canais são preenchidos depois)
+function cinza(px) {
+  for (let i = 0; i < px.length; i += 4) px[i] = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+  return px;
+}
+// Acha o papel: a maior região clara (limiar de Otsu numa versão reduzida da foto), cortada nas
+// linhas e colunas em que o claro predomina. Só recorta quando há fundo escuro de verdade em volta.
+function areaDoPapel(px, w, h) {
+  const P = Math.max(2, Math.round(Math.max(w, h) / 500));
+  const sw = Math.floor(w / P), sh = Math.floor(h / P), n = sw * sh;
+  if (sw < 20 || sh < 20) return null;
+  const pq = new Uint8Array(n), hist = new Uint32Array(256);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const v = px[(y * P * w + x * P) * 4] | 0; pq[y * sw + x] = v; hist[v]++; }
+  let soma = 0;
+  for (let i = 0; i < 256; i++) soma += i * hist[i];
+  let sB = 0, wB = 0, melhor = 0, lim = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]; if (!wB) continue;
+    const wF = n - wB; if (!wF) break;
+    sB += t * hist[t];
+    const v = wB * wF * (sB / wB - (soma - sB) / wF) ** 2;
+    if (v > melhor) { melhor = v; lim = t; }
+  }
+  const claro = new Uint8Array(n);
+  for (let i = 0; i < n; i++) claro[i] = pq[i] > lim ? 1 : 0;
+  // fecha os buracos das letras (texto escuro dentro do papel) antes de separar as regiões
+  const R = 3, dil = new Uint8Array(n);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    let c = 0;
+    for (let yy = Math.max(0, y - R); yy <= Math.min(sh - 1, y + R) && !c; yy++) for (let xx = Math.max(0, x - R); xx <= Math.min(sw - 1, x + R); xx++) if (claro[yy * sw + xx]) { c = 1; break; }
+    dil[y * sw + x] = c;
+  }
+  const visto = new Uint8Array(n);
+  let maior = null;
+  for (let i = 0; i < n; i++) {
+    if (!dil[i] || visto[i]) continue;
+    const pilha = [i]; visto[i] = 1;
+    let cnt = 0, x0 = sw, y0 = sh, x1 = 0, y1 = 0;
+    while (pilha.length) {
+      const k = pilha.pop(), x = k % sw, y = (k - x) / sw;
+      cnt++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && dil[k - 1] && !visto[k - 1]) { visto[k - 1] = 1; pilha.push(k - 1); }
+      if (x < sw - 1 && dil[k + 1] && !visto[k + 1]) { visto[k + 1] = 1; pilha.push(k + 1); }
+      if (y > 0 && dil[k - sw] && !visto[k - sw]) { visto[k - sw] = 1; pilha.push(k - sw); }
+      if (y < sh - 1 && dil[k + sw] && !visto[k + sw]) { visto[k + sw] = 1; pilha.push(k + sw); }
+    }
+    if (!maior || cnt > maior.cnt) maior = { cnt, x0, y0, x1, y1 };
+  }
+  if (!maior) return null;
+  // aperta o retângulo: só linhas/colunas com mais de 60% de claro (as faixas de fundo ficam de fora)
+  const predomina = (a, b, fixoIni, fixoFim, coluna) => {
+    let ini = -1, fim = -1;
+    for (let t = a; t <= b; t++) {
+      let cl = 0;
+      for (let u = fixoIni; u <= fixoFim; u++) cl += coluna ? claro[u * sw + t] : claro[t * sw + u];
+      if (cl / (fixoFim - fixoIni + 1) > 0.6) { if (ini < 0) ini = t; fim = t; }
+    }
+    return [ini, fim];
+  };
+  const [cx0, cx1] = predomina(maior.x0, maior.x1, maior.y0, maior.y1, true);
+  if (cx0 < 0) return null;
+  const [cy0, cy1] = predomina(maior.y0, maior.y1, cx0, cx1, false);
+  if (cy0 < 0) return null;
+  const fr = ((cx1 - cx0 + 1) * (cy1 - cy0 + 1)) / n;
+  // papel ocupa quase a foto toda (nada a recortar) ou é pequeno demais para ser o documento
+  if (fr > 0.85 || fr < 0.1) return null;
+  // papel sobre a mesa tem fundo em volta (2 lados ou mais); só um lado escuro é objeto na frente (mão, tubo)
+  const lados = [cx0 / sw, (sw - 1 - cx1) / sw, cy0 / sh, (sh - 1 - cy1) / sh].filter((m) => m > 0.03).length;
+  if (lados < 2) return null;
+  // e o que fica de fora precisa ser fundo escuro de verdade: se sobra papel claro fora do recorte
+  // (folha atravessada por um objeto, sombra no meio), recortar perderia texto
+  let foraClaro = 0, nFora = 0;
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    if (x >= cx0 && x <= cx1 && y >= cy0 && y <= cy1) continue;
+    foraClaro += claro[y * sw + x]; nFora++;
+  }
+  if (!nFora || foraClaro / nFora > 0.15) return null;
+  const x = (cx0 + 1) * P, y = (cy0 + 1) * P; // 1 bloco para dentro: a borda do papel não entra
+  return { x, y, w: Math.max(1, Math.min(w, cx1 * P) - x), h: Math.max(1, Math.min(h, cy1 * P) - y) };
 }
 
 // Sombra e luz desigual (papel fotografado com o celular): estima o "branco do papel" em cada
@@ -688,7 +781,7 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
     });
   } catch (e) {
     console.warn('OCR falhou', e);
-    statusEmb('Não foi possível carregar o leitor de fotos. Verifique a internet na primeira vez que usar e tente de novo.', 'erro-leitura');
+    statusEmb(msgFalhaLeitor(e), 'erro-leitura');
   } finally {
     lendoEmb = false;
     aoProgressoOcr = () => {};

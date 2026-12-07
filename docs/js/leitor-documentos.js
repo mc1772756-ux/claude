@@ -47,7 +47,7 @@ async function lerFotoDocumento(arquivo, aoProgresso) {
   aoProgresso(0.01, 'Preparando o leitor…');
   try {
     const leitor = await obterLeitor();
-    const bruta = await prepararFoto(arquivo, 3000, 1400, { nivelar: true });
+    const bruta = await prepararFoto(arquivo, 3000, 1400, { nivelar: true, papel: true });
     // foto deitada (receita ou exame fotografado de lado): gira antes de ler
     const canvas = girarFoto(bruta, await acharGiro(leitor, bruta));
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
@@ -173,7 +173,7 @@ function ligarLeitorDoc(pre, aoLer) {
           statusDoc(pre, 'Este PDF tem senha. Salve uma cópia sem senha e tente de novo.', 'erro-leitura');
         } else {
           console.warn('Leitura do documento falhou', e);
-          statusDoc(pre, ehPdf ? 'Não foi possível ler esse PDF. Verifique a internet na primeira vez que usar e tente de novo.' : 'Não foi possível carregar o leitor de fotos. Verifique a internet na primeira vez que usar e tente de novo.', 'erro-leitura');
+          statusDoc(pre, ehPdf ? 'Não foi possível ler esse PDF. Verifique a internet na primeira vez que usar e tente de novo.' : msgFalhaLeitor(e), 'erro-leitura');
         }
       } finally {
         lendo = false;
@@ -369,10 +369,16 @@ function extrairExame(texto, p) {
     // leucograma: 1º número é o % do diferencial, 2º é o absoluto (/mm³), que é o que se compara com a faixa
     const absoluto = a.escala === 1e3 && candidatos.length >= 2;
     if (absoluto) valor = candidatos[1].v;
+    // só o % do diferencial ("Neutrófilos 52,2 %" ou "52,2  34,0-74,0 %"): não é contagem; o absoluto costuma vir em outra linha
+    const escolhido = comUnidade || candidatos[0];
+    const emPct = /^\s*%/.test(resto.slice(escolhido.i + escolhido.t.length)) || (faixa && /^\s*%/.test(resto.slice(faixa.index + faixa[0].length)));
+    if (!absoluto && a.un !== '%' && emPct) continue;
     if (!Number.isFinite(valor)) continue;
     // unidades: /mm³ (12.500) → mil/µL (12,5); hemácias em /mm³ (6.850.000) → milhões/µL
     const geral = a[p.especie] || a.cao || null; // sem faixa geral: só com a do laboratório
-    const ajusta = (v) => (a.escala && (!geral || v > geral[1] * 50) ? v / a.escala : v);
+    // sem faixa geral (basófilos, bastonetes): decide pela faixa do laboratório ("0-300" é /mm³, "0,01-0,10" já é mil/µL)
+    const emMm3 = (v) => (geral ? v > geral[1] * 50 : (ref ? ref[1] : v) > 50);
+    const ajusta = (v) => (a.escala && emMm3(v) ? v / a.escala : v);
     valor = absoluto ? valor / a.escala : ajusta(valor); // coluna absoluta vem sempre em /mm³
     if (ref) ref = ref.map(ajusta);
     if (ref && !(ref[0] < ref[1] && (!geral || ref[1] < geral[1] * 20) && ref[0] >= 0)) ref = null;

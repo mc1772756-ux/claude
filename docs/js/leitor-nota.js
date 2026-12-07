@@ -12,8 +12,11 @@ function valorBR(txt) {
   const n = Number(t);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
 }
-const RE_VALOR = /(\d{1,3}(?:\.\d{3})*,\s?\d{2}|\d+[,.]\s?\d{2})(?!\d)/g;
-function valoresDaLinha(l) { return [...l.matchAll(RE_VALOR)].map((m) => valorBR(m[1])).filter((v) => v > 0 && v < 100000); }
+// não pega data "23.02.2019" nem número colado "121.14,99" (o que vem depois não pode ser separador + dígito)
+// (sem lookbehind: iPhone com iOS anterior ao 16.4 não aceita e o arquivo inteiro deixaria de carregar)
+const RE_VALOR = /(\d{1,3}(?:\.\d{3})*,\s?\d{2}|\d+[,.]\s?\d{2})(?![\d]|[.,\/-]\d|\s?%)/g; // "9,00%" é alíquota, não preço
+function achaValores(l) { return [...l.matchAll(RE_VALOR)].filter((m) => !/[\d.,\/]/.test(l[m.index - 1] || '')); }
+function valoresDaLinha(l) { return achaValores(l).map((m) => valorBR(m[1])).filter((v) => v > 0 && v < 100000); }
 
 function limparTextoNota(t) {
   return t.replace(/\r/g, '')
@@ -72,13 +75,17 @@ function extrairTotalNota(linhas) {
 }
 
 const LOJAS_PET = ['Petz', 'Cobasi', 'Petlove', 'Petland', 'Pet Center', 'Agropet', 'Dog Hero', 'Drogasil', 'Drogaria São Paulo', 'Raia', 'Pague Menos', 'Carrefour', 'Assaí', 'Atacadão', 'Extra', 'Pão de Açúcar', 'Amazon', 'Mercado Livre', 'Magalu'];
-const RE_CABECALHO = /cnpj|cpf|\bie\b|inscri|endere|\brua\b|\bav\.?\b|avenida|cep|tel\b|fone|documento|nfc|nf-?e|nota fiscal|cupom|extrato|consumidor|danfe|\bsat\b|chave|protocolo|serie|série|\bccf\b|\bcoo\b|www|http|\d{5,}/i;
+// limites de palavra: "Pet Hotel", "Köln-Ehrenfeld" e "Confeitaria" são nomes de loja, não "tel"/"NF-e"
+const RE_CABECALHO = /cnpj|cpf|\bie\b|inscri|endere|\brua\b|\bav\.?\b|avenida|\bcep\b|\btel\b|telefone|\bfone\b|documento|\bnfc|\bnf-?e\b|nota fiscal|cupom|extrato|consumidor|danfe|\bsat\b|chave|protocolo|serie|série|\bccf\b|\bcoo\b|www|http|\d{5,}/i;
 function extrairLoja(linhas, texto) {
   const norm = ' ' + normalizar(texto) + ' ';
   for (const loja of LOJAS_PET) if (norm.includes(' ' + normalizar(loja) + ' ')) return loja;
   for (const l of linhas.slice(0, 8)) {
     const limpa = l.replace(/[^\p{L}\p{N}\s&'.-]/gu, ' ').replace(/\s+/g, ' ').trim();
-    if ((limpa.match(/\p{L}/gu) || []).length >= 4 && !RE_CABECALHO.test(limpa) && !/total|valor|item|c[oó]digo|descri/i.test(limpa)) {
+    // foto ruim vira letras soltas ("Ea A E É Sw"): nome de loja tem ao menos uma palavra de 3+ letras
+    const palavras = limpa.split(' ').filter((w) => /\p{L}/u.test(w));
+    const pareceNome = palavras.some((w) => (w.match(/\p{L}/gu) || []).length >= 3) && palavras.filter((w) => w.length <= 2).length <= palavras.length / 2;
+    if (pareceNome && !valoresDaLinha(l).length && (limpa.match(/\p{L}/gu) || []).length >= 4 && !RE_CABECALHO.test(limpa) && !/total|valor|item|c[oó]digo|descri/i.test(limpa)) {
       return limpa.slice(0, 40).toLowerCase().replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
     }
   }
@@ -118,22 +125,27 @@ function marcaDoItem(desc) {
 // Quantidade: "2 UN", "QTD 2", "2 x 34,90", "1,250 KG x 39,90"
 function quantidadeDaLinha(l, desc) {
   const kgNum = (t) => Number(String(t).replace(',', '.')); // "2,500 kg" = 2,5 kg (balança usa 3 casas)
-  // peso no nome ("15KG"), mas não faixa de peso do animal ("20,1 A 40KG", "ATÉ 10KG")
-  const kgDesc = /(?:\b(?:a|at[eé]|de)\s+|-\s*)?(\d+(?:[.,]\d+)?)\s?kg\b/i.exec(desc);
-  const faixa = kgDesc && /^(?:\s*(?:a|at[eé]|de)\s+|-)/i.test(kgDesc[0]);
+  // peso no nome ("15KG", "PACOTE DE 15KG"), mas não faixa de peso do animal ("20,1 A 40KG", "ATÉ 10KG", "4,1-10KG", "ACIMA DE 40KG")
+  const kgDesc = [...desc.matchAll(/(?:(?:^|\s)(?:a|at[eé]|acima\s+de|mais\s+de)\s+|-\s*|\+\s*)?(\d+(?:[.,]\d+)?)\s?kg\b/gi)]
+    .find((k) => !/^(?:\s*(?:a|at[eé]|acima\s+de|mais\s+de)\s+|-|\+)/i.test(k[0]));
   let m = /(\d+(?:[.,]\d{1,3})?)\s*kg\s*[x*]\s*\d/i.exec(l);
   if (m) return { qtd: kgNum(m[1]), un: 'kg' };
   // quantidade comprada: a ÚLTIMA ocorrência na linha (a primeira pode ser o tamanho do pacote, "30 UN")
   const todas = [...l.matchAll(/\b(\d{1,3}(?:[.,]0{1,3})?)\s*(?:un|und|unid|pc|p[cç]|cx)\b/gi)];
   m = todas[todas.length - 1] || /\bqtd\.?\s*:?\s*(\d{1,3})\b/i.exec(l) || /\b(\d{1,2})\s*[x*]\s*\d{1,4}[,.]\d{2}/.exec(l);
   const un = m ? Math.round(kgNum(m[1])) : null;
-  return { qtd: un > 0 && un < 1000 ? un : null, un: 'un', kg: kgDesc && !faixa ? kgNum(kgDesc[1]) : null };
+  return { qtd: un > 0 && un < 1000 ? un : null, un: 'un', kg: kgDesc ? kgNum(kgDesc[1]) : null };
+}
+// "15 kg", "10,1 kg", "1,25 kg" (balança: até 3 casas, sem zeros sobrando)
+function textoKg(kg) {
+  const r = Math.round(kg * 1000) / 1000;
+  return `${fmtNum(r, r % 1 ? (String(r).split('.')[1] || '').length : 0)} kg`;
 }
 function textoQtd(it) {
+  if (it.un === 'kg' && it.qtd) return textoKg(it.qtd); // a granel: peso da balança
   const partes = [];
-  if (it.kg) partes.push(`${fmtNum(it.kg, it.kg % 1 ? 1 : 0)} kg`);
-  if (it.un === 'kg' && it.qtd && !it.kg) partes.push(`${fmtNum(it.qtd, it.qtd % 1 ? 3 : 0)} kg`);
-  else if (it.un === 'un' && it.qtd) partes.push(`${it.qtd} un`);
+  if (it.kg) partes.push(textoKg(it.kg));
+  if (it.qtd) partes.push(`${it.qtd} un`);
   return partes.join(' · ');
 }
 
@@ -144,7 +156,7 @@ function extrairItens(linhas) {
   let pendente = ''; // descrição numa linha, quantidade e preço na de baixo
   for (const l of linhas) {
     if (RE_NAO_ITEM.test(l)) { pendente = ''; continue; }
-    const vs = [...l.matchAll(RE_VALOR)];
+    const vs = achaValores(l);
     if (!vs.length) {
       const d = l.replace(/^\s*\d{1,3}\s+/, '').replace(/\b\d{8,14}\b/g, ' ').trim();
       const valida = (d.match(/\p{L}/gu) || []).length >= 3 && !RE_CABECALHO.test(d) && !/c[oó]digo|descri/i.test(d);
@@ -161,7 +173,7 @@ function extrairItens(linhas) {
       .replace(/\b\d+([.,]\d+)?\s*kg\s*[x*].*$/i, ' ')
       .replace(/\b\d+([.,]\d+)?\s*(un|und|unid|pc|p[cç])\b(?=\s*([x*]|\d|$)).*$/i, ' ')
       .replace(/\b\d+([.,]\d+)?\s*x\b.*$/i, ' ')
-      .replace(/[^\p{L}\p{N}\s&'./-]/gu, ' ').replace(/\s+/g, ' ').trim();
+      .replace(/[^\p{L}\p{N}\s&'./,-]/gu, ' ').replace(/\s+/g, ' ').trim(); // mantém a vírgula: "10,1KG"
     if ((desc.match(/\p{L}/gu) || []).length < 3 || /^(un|und|x|pc|kg|cx)\b/i.test(desc)) {
       if (!pendente) continue;
       desc = pendente.replace(/[^\p{L}\p{N}\s&'./,-]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -235,7 +247,7 @@ async function lerNota(arquivo) {
   progresso(0.01, 'Preparando o leitor…');
   try {
     const leitor = await obterLeitor();
-    const bruta = await prepararFoto(arquivo, 3000, 1500);
+    const bruta = await prepararFoto(arquivo, 3000, 1500, { papel: true });
     // nota fotografada de lado: gira antes de ler
     const canvas = girarFoto(bruta, await acharGiro(leitor, bruta));
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
@@ -261,7 +273,7 @@ async function lerNota(arquivo) {
     marcarAjuda('nota');
   } catch (e) {
     console.warn('OCR da nota falhou', e);
-    statusNota('Não foi possível carregar o leitor de fotos. Verifique a internet na primeira vez que usar e tente de novo.', 'erro-leitura');
+    statusNota(msgFalhaLeitor(e), 'erro-leitura');
   } finally {
     lendoNota = false;
     aoProgressoOcr = () => {};
@@ -309,7 +321,7 @@ function mostrarNota(r) {
       <p class="dica-campo" style="margin:6px 0">Itens lidos:</p>
       <ul class="lista itens-nota">${r.itens.slice(0, 12).map((it) => `<li><span class="ic-lista">${ic(CAT_IC[it.categoria || 'outros'])}</span><div class="info"><div class="principal">${esc(it.desc)}</div><div class="secundario">${[CATEGORIAS[it.categoria || 'outros'], it.marca && 'marca ' + esc(it.marca), textoQtd(it)].filter(Boolean).join(' · ')}</div></div><span class="quando">${fmtReais(it.valor)}</span></li>`).join('')}</ul>` : ''}
     ${r.separavel ? `<p class="nota">A nota tem itens de ${plural(Object.keys(r.porCat).length, 'categoria', 'categorias')}: ${Object.entries(r.porCat).map(([c, v]) => `${CATEGORIAS[c]} ${fmtReais(v)}`).join(' · ')}.</p>` : ''}
-    ${r.racaoItem ? `<label class="check"><input type="checkbox" id="nota-saco"> Registrar também como saco de ração de ${fmtNum(r.racaoItem.kg, r.racaoItem.kg % 1 ? 1 : 0)} kg aberto hoje (estoque e calendário)</label>` : ''}
+    ${r.racaoItem ? `<label class="check"><input type="checkbox" id="nota-saco"> Registrar também como saco de ração de ${textoKg(r.racaoItem.kg)} aberto hoje (estoque e calendário)</label>` : ''}
     <label class="check"><input type="checkbox" id="nota-guardar-foto" checked> Guardar a foto da nota junto com o gasto</label>
     ${duplicada ? `<p class="nota-raca">${ic('alerta')} Já existe um gasto de ${fmtReais(duplicada.valor)} em ${fmtData(duplicada.data)}. Confira se essa nota já não foi lançada.</p>` : ''}
     <p class="erro" id="nota-erro" role="alert" hidden></p>
