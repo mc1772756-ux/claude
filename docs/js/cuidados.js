@@ -1489,7 +1489,7 @@ function avaliarCuidado(chave, daRaca, meses, ecc, p = null) {
 }
 
 // bloco "Riscos para o pet" (cabeçalho + lista): lembra se ficou aberto ou fechado
-let racaCabecalhoAberto = true;
+let racaCabecalhoAberto = false;
 $('#raca-retratil').addEventListener('toggle', (ev) => { if (ev.target === $('#raca-retratil')) racaCabecalhoAberto = ev.target.open; });
 function renderRaca() {
   const p = petAtual();
