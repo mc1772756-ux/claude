@@ -1016,3 +1016,56 @@ if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
   document.addEventListener('focusin', (ev) => { if (ehCampo(ev.target)) document.body.classList.add('digitando'); });
   document.addEventListener('focusout', () => setTimeout(() => { if (!ehCampo(document.activeElement)) document.body.classList.remove('digitando'); }, 50));
 }
+
+/* ---------- Seletor de hora próprio ----------
+   A janela de relógio do Android/iOS corta botões em alguns aparelhos ("Definir" some na borda).
+   Cada <input type="time"> vira um campo oculto (mesmo id, classe e eventos) + dois menus: hora e minuto. */
+const valorNativo = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function trocarCampoHora(inp) {
+  if (inp.dataset.horaPropria) return;
+  inp.dataset.horaPropria = '1';
+  const caixa = document.createElement('span');
+  caixa.className = 'hora-sel';
+  const rotulo = inp.closest('label')?.firstChild?.textContent?.trim() || 'Horário';
+  const opcoes = (n, passo) => Array.from({ length: n / passo }, (_, i) => String(i * passo).padStart(2, '0'));
+  caixa.innerHTML = `<select aria-label="${esc(rotulo)}: hora"><option value="">--</option>${opcoes(24, 1).map((h) => `<option>${h}</option>`).join('')}</select>`
+    + '<span aria-hidden="true">:</span>'
+    + `<select aria-label="${esc(rotulo)}: minutos"><option value="">--</option>${opcoes(60, 5).map((m) => `<option>${m}</option>`).join('')}</select>`;
+  const [selH, selM] = caixa.querySelectorAll('select');
+  const mostrar = (v) => {
+    const m = /^(\d{2}):(\d{2})/.exec(v || '');
+    selH.value = m ? m[1] : '';
+    if (m && ![...selM.options].some((o) => o.value === m[2])) selM.add(new Option(m[2], m[2]), 1);
+    selM.value = m ? m[2] : '';
+  };
+  const atual = inp.value;
+  inp.dataset.horaPadrao = inp.getAttribute('value') || '';
+  inp.type = 'hidden';
+  inp.focus = (o) => selH.focus(o);
+  Object.defineProperty(inp, 'value', {
+    configurable: true,
+    get() { return valorNativo.get.call(this); },
+    set(v) { valorNativo.set.call(this, v); mostrar(v); },
+  });
+  inp.after(caixa);
+  mostrar(atual);
+  caixa.addEventListener('change', () => {
+    if (selH.value && !selM.value) selM.value = '00';
+    if (!selH.value) selM.value = '';
+    valorNativo.set.call(inp, selH.value ? `${selH.value}:${selM.value}` : '');
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+document.querySelectorAll('input[type="time"]').forEach(trocarCampoHora);
+// form.reset() não mexe em campo oculto: limpa junto (os menus o próprio reset volta para "--")
+document.addEventListener('reset', (ev) => {
+  ev.target.querySelectorAll?.('[data-hora-propria]').forEach((i) => valorNativo.set.call(i, ''));
+});
+new MutationObserver((ms) => {
+  for (const m of ms) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.matches('input[type="time"]')) trocarCampoHora(n);
+    n.querySelectorAll?.('input[type="time"]').forEach(trocarCampoHora);
+  }
+}).observe(document.body, { childList: true, subtree: true });

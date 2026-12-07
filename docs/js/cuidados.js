@@ -180,7 +180,7 @@ function preencherFormRacao() {
   const r = racaoDoPet();
   caracteristicasForm = null;
   $('#racao-erro').hidden = true;
-  $('#racao-marca').value = r ? r.marca : '';
+  $('#racao-marca').value = (r && r.marca) || '';
   const ul = $('#racao-refeicoes');
   ul.innerHTML = '';
   const linhas = r && r.refeicoes.length ? r.refeicoes : [{ hora: '08:00', g: '' }, { hora: '18:00', g: '' }];

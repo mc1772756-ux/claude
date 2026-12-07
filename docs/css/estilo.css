@@ -945,3 +945,7 @@ label.botao-arquivo { flex: 0 1 auto; min-width: min(max-content, 100%); }
   .cores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .cor-opcao { overflow-wrap: anywhere; }
+/* seletor de hora próprio (hora : minuto) */
+.hora-sel { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.hora-sel select { flex: 1; min-width: 0; margin-top: 0; text-align: center; }
+.hora-sel > span { font-weight: 700; color: var(--texto); }
