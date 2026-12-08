@@ -24,7 +24,8 @@ function limparTextoNota(t) {
     .replace(/(\d)[oO](?=[\d,.])/g, (_, d) => d + '0')
     .replace(/([,.])\s?[oO](\d)/g, (_, s_, d) => s_ + '0' + d)
     .replace(/(\d) ([,.]\d{2})\b/g, '$1$2')                    // "189 ,90"
-    .replace(/(\d[,.]) (\d{2})\b/g, '$1$2');                   // "189, 90"
+    .replace(/(\d[,.]) (\d{2})\b/g, '$1$2')                   // "189, 90"
+    .replace(/(\d)\s?[Kk]\s?6\s?[Gg]\b/g, '$1KG');        // unidade lida "15K6G" (o OCR confunde G com 6)
 }
 
 // Data da compra: prefere a que vem perto de "emissão"/"data"
