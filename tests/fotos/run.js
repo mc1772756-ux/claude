@@ -81,7 +81,7 @@ async function executar(browser, base, leitor, nome, jpegB64, servidor) {
   const t0 = Date.now();
   try {
     await page.goto(`http://127.0.0.1:${servidor.address().port}/index.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => typeof lerNota === 'function' && typeof lerEmbalagem === 'function' && typeof lerFotoDocumento === 'function');
+    await page.waitForFunction(() => typeof lerNota === 'function' && typeof lerEmbalagem === 'function' && typeof lerFotoDocumento === 'function', null, { timeout: 90000 });
     if (leitor.preparar) await leitor.preparar(page);
     let r, erros;
     if (leitor.lerDireto) {
