@@ -613,6 +613,27 @@ async function lerCarteira(arquivo) {
       for (const l of lido.split('\n')) if (l.trim()) trechos.push({ texto: l.trim(), x: it.x, y: it.y, girado: true });
     }
     if (semNome.length) itens = extrairCarteira(trechos, p);
+    // vacina achada sem data (a célula ficou ilegível no OCR): lê só a faixa da linha, na coluna "Data"
+    const semData = itens.filter((it) => it.cat && !it.data && !it.orfao).slice(0, 6);
+    if (semData.length) {
+      await leitor.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '0123456789/.' });
+      for (const [n, it] of semData.entries()) {
+        etapa = `Lendo a data da vacina ${n + 1} de ${semData.length}…`;
+        const x0 = 0.3 * W, y0 = Math.max(0, it.y - 0.035) * H;
+        const w = 0.62 * W, h = Math.min(H - y0, 0.07 * H);
+        const f = Math.min(3, 2400 / w);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(w * f); cv.height = Math.round(h * f);
+        const ctx = cv.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(canvas, x0, y0, w, h, 0, 0, cv.width, cv.height);
+        const { data: d3 } = await leitor.recognize(cv);
+        const m = /(\d{1,2})\s?\/\s?(\d{1,2})\s?\/\s?(\d{4})/.exec(d3.text);
+        if (m) trechos.push({ texto: `${m[1]}/${m[2]}/${m[3]}`, x: 0.5, y: it.y });
+      }
+      await leitor.setParameters({ tessedit_char_whitelist: '' });
+      itens = extrairCarteira(trechos, p);
+    }
     await leitor.setParameters({ tessedit_pageseg_mode: '6' });
     try { if (localStorage.getItem('diario-pet-depurar') === '1') window.__leituraCarteira = { trechos, itens, W, H }; } catch (e) { /* ignora */ }
     mostrarCarteira(itens, texto.trim(), p);
