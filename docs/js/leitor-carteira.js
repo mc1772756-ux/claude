@@ -669,7 +669,9 @@ function linhaCarteira(it, i, p) {
   </div>`;
 }
 
+let leituraCarteira = null; // última leitura (itens) — usada pelos testes e pela revisão
 function mostrarCarteira(itens, texto, p) {
+  leituraCarteira = itens;
   const box = $('#carteira-resultado');
   if (!itens.length) {
     statusCarteira(texto.replace(/\W/g, '').length < 10

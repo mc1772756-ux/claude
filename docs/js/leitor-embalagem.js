@@ -301,34 +301,28 @@ function girarFoto(c, graus) {
   x.drawImage(c, -c.width / 2, -c.height / 2);
   return n;
 }
-// Palavras comuns em português (e em rótulos): texto de lado vira lixo como "ESTES", "FEEEERSAE",
-// que também tem 4+ letras; só palavras reais distinguem a leitura certa
-const PALAVRAS_REAIS = /\b(?:de|da|do|das|dos|para|com|por|em|na|no|nas|nos|ou|um|uma|que|ao|se|sem|mais|peso|data|total|valor|nome|idade|vacina|dose|lote|alimento|alimentos|ração|racao|cães|caes|cão|cao|gatos?|adultos?|filhotes?|proteína|proteina|umidade|mineral|matéria|materia|fibra|cálcio|calcio|fósforo|fosforo|farinha|milho|carne|frango|aves|óleo|oleo|vitamina|vitaminas|composição|composicao|ingredientes|garantia|kg|mg|g|ml)\b/gi;
-function palavrasReais(t) { return (t.match(PALAVRAS_REAIS) || []).length; }
-function pontosDeTexto(t) {
-  const palavras = (t.match(/[A-Za-zÀ-ú]{4,}/g) || []).length;
-  const medidas = (t.match(/\d+[,.]?\d*\s*(%|g|kg|kcal|mg)/gi) || []).length;
-  return palavras + medidas * 3 + palavrasReais(t) * 3;
+// Palavras que o leitor lê com confiança (≥ 75%): na orientação certa dá ~15–20; de lado ou em ruído dá quase zero.
+// (Antes se contava "palavras reais" e tamanho do texto, e o ruído de uma foto deitada às vezes ganhava.)
+function palavrasConfiantes(data) {
+  return (data.words || []).filter((w) => w.confidence >= 75 && /[A-Za-zÀ-ú]{3,}/.test(w.text)).length;
 }
+// Gira a foto (0, 90, 180 ou 270 e diagonais) para o texto ficar de pé. Fica como está se já estiver de pé.
 async function acharGiro(leitor, canvas) {
   const f = Math.min(1, 1100 / Math.max(canvas.width, canvas.height));
   const pequena = document.createElement('canvas');
   pequena.width = Math.round(canvas.width * f); pequena.height = Math.round(canvas.height * f);
   pequena.getContext('2d').drawImage(canvas, 0, 0, pequena.width, pequena.height);
-  // a foto como veio conta como base: só gira se outra posição achar bem mais texto
-  // (sem isso, uma foto certa com pouco texto podia ser girada por ruído do leitor)
-  const tBase = (await leitor.recognize(pequena)).data.text;
-  const notaBase = pontosDeTexto(tBase);
-  // já está de pé: muito texto E palavras de verdade (lixo de foto deitada também tem "muito texto")
-  if (notaBase >= 30 && palavrasReais(tBase) >= 6) return 0;
-  let melhor = 0, nota = notaBase;
+  const ler = async (c) => palavrasConfiantes((await leitor.recognize(c, {}, { text: true, blocks: true })).data);
+  // a foto como veio conta como base: só gira se outra posição achar bem mais texto de confiança
+  const base = await ler(pequena);
+  if (base >= 6) return 0;
+  let melhor = 0, nota = base;
   for (const g of [90, 270, 180, 45, 135, 225, 315]) {
-    const t = (await leitor.recognize(girarFoto(pequena, g))).data.text;
-    const n = pontosDeTexto(t);
+    const n = await ler(girarFoto(pequena, g));
     if (n > nota) { nota = n; melhor = g; }
-    if (nota >= 60 && palavrasReais(t) >= 10) break;
+    if (nota >= 12) break;
   }
-  return nota > notaBase * 1.5 + 5 ? melhor : 0;
+  return nota >= 6 && nota > base * 2 + 2 ? melhor : 0;
 }
 
 // "3.800" → 3800 · "3,8" → 3.8 · "10,1" → 10.1
@@ -697,7 +691,7 @@ $('#btn-limpar-embalagem').addEventListener('click', () => {
   limparEmbalagem();
 });
 
-$('#btn-ler-embalagem').addEventListener('click', async () => {
+async function lerEmbalagem() {
   if (lendoEmb || !fotosEmb.length) return;
   lendoEmb = true; cancelarEmb = false;
   renderFotosEmb();
@@ -787,7 +781,8 @@ $('#btn-ler-embalagem').addEventListener('click', async () => {
     aoProgressoOcr = () => {};
     renderFotosEmb();
   }
-});
+}
+$('#btn-ler-embalagem').addEventListener('click', lerEmbalagem);
 
 let leituraEmb = null;
 function colunaDoPet() {
