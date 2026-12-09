@@ -83,6 +83,13 @@ $('#diario-gastos').addEventListener('click', (ev) => {
   }
 });
 
+// "R$" pequeno e o número inteiro numa linha só (sem quebrar "189,9" / "0")
+// n: caracteres do maior valor da linha, para os blocos terem o mesmo tamanho de letra
+const partesReais = (v) => /^(\D*?)\s*(-?[\d.,]+)$/.exec(fmtReais(v).replace(/\u00a0/g, ' ').trim());
+function reaisBloco(v, n) {
+  const m = partesReais(v);
+  return m ? `<span class="moeda">${esc(m[1] || 'R$')}</span> <span class="valor" style="--n:${Math.max(n || 0, m[2].length)}">${esc(m[2])}</span>` : `<span class="valor">${esc(fmtReais(v))}</span>`;
+}
 function renderGastos() {
   const p = petAtual();
   $('#gastos-escopo-pet').textContent = p.nome;
@@ -109,11 +116,12 @@ function renderGastos() {
     return `<span class="delta">${pct > 0 ? '▲ +' : pct < 0 ? '▼ ' : '= '}${pct}%</span>`;
   };
 
+  const nMax = Math.max(...[atual, anterior, media].map((v) => partesReais(v)?.[2].length || 0));
   $('#gastos-resumo').innerHTML = regs.length ? `
     <dl class="fatos fatos-3">
-      <div><dt>Este mês</dt><dd>${fmtReais(atual)}</dd></div>
-      <div><dt>Mês passado</dt><dd>${fmtReais(anterior)}</dd></div>
-      <div><dt>Média 6 meses</dt><dd>${fmtReais(media)}</dd></div>
+      <div><dt>Este mês</dt><dd>${reaisBloco(atual, nMax)}</dd></div>
+      <div><dt>Mês passado</dt><dd>${reaisBloco(anterior, nMax)}</dd></div>
+      <div><dt>Média 6 meses</dt><dd>${reaisBloco(media, nMax)}</dd></div>
     </dl>
     <h3>Últimos 6 meses</h3>
     <ul class="barras">${totais.map(([m, v]) => `
@@ -561,7 +569,7 @@ function avisosDoPet(petId) {
   for (const r of estado.remedios.filter((x) => x.petId === petId && remedioAtivo(x) && x.inicio <= hoje)) {
     const e = estoqueRemedio(r);
     if (e && e.diasRestantes <= 3 && (!r.fim || e.acaba < r.fim)) {
-      lista.push({ nivel: e.diasRestantes <= 1 ? 'atrasada' : 'perto', icone: 'pilula', aba: 'saude', ordem: e.diasRestantes,
+      lista.push({ nivel: e.restante <= 0 ? 'atrasada' : 'perto', icone: 'pilula', aba: 'saude', ordem: e.diasRestantes,
         html: `<strong>${esc(r.nome)}</strong> — ${e.restante <= 0 ? 'o estoque acabou' : e.diasRestantes === 0 ? 'acaba hoje' : `acaba em ~${plural(e.diasRestantes, 'dia', 'dias')}`}: compre mais` });
     }
     if (r.fim) {
@@ -572,7 +580,7 @@ function avisosDoPet(petId) {
   }
   const er = estoqueRacao(p);
   if (er && er.diasRestantes !== null && er.diasRestantes <= 5) {
-    lista.push({ nivel: er.diasRestantes <= 1 ? 'atrasada' : 'perto', icone: 'racao', aba: 'peso', sub: 'racao', ordem: er.diasRestantes,
+    lista.push({ nivel: er.diasRestantes <= 0 ? 'atrasada' : 'perto', icone: 'racao', aba: 'peso', sub: 'racao', ordem: er.diasRestantes,
       html: er.diasRestantes <= 0 ? '<strong>Ração</strong> — o saco já deve ter acabado: registre o novo'
         : `<strong>Ração</strong> — acaba em ~${plural(er.diasRestantes, 'dia', 'dias')} (${fmtData(er.acaba)})` });
   }
@@ -619,8 +627,12 @@ function renderResumo() {
   const nAtras = avisos.filter((a) => a.nivel === 'atrasada').length, nPerto = avisos.length - nAtras + semReg;
   const nivel = nAtras ? 'atrasada' : nPerto ? 'perto' : 'ok';
   $('#resumo-anel').className = 'anel-pet anel-' + nivel;
-  $('#resumo-status').innerHTML = `<span class="selo ${nivel}">${nAtras ? (nAtras === 1 ? '1 item atrasado' : `${nAtras} itens atrasados`) + (nPerto ? ` · ${nPerto} perto` : '')
-    : nPerto ? (nPerto === 1 ? '1 item para os próximos dias' : `${nPerto} itens para os próximos dias`) : '✓ Tudo em dia'}</span>`;
+  // O selo só resume: a lista dos avisos fica na aba Agenda (toque leva até lá)
+  const txtStatus = nAtras ? (nAtras === 1 ? '1 item atrasado' : `${nAtras} itens atrasados`) + (nPerto ? ` · ${nPerto} perto` : '')
+    : nPerto ? (nPerto === 1 ? '1 item para os próximos dias' : `${nPerto} itens para os próximos dias`) : '';
+  $('#resumo-status').innerHTML = txtStatus
+    ? `<button type="button" class="selo selo-link ${nivel}" data-ir-agenda aria-label="${txtStatus}: ver na Agenda">${txtStatus} <span aria-hidden="true">›</span></button>`
+    : '<span class="selo ok">✓ Tudo em dia</span>';
 
   // Números grandes: o valor em destaque e a unidade pequena ao lado
   const grande = (txt) => {
@@ -655,19 +667,14 @@ function renderResumo() {
     ? `${ic('pilula')} <span><strong>Em uso:</strong> ${emUso.map((r) => esc(r.nome) + (r.frequencia ? ` (${esc(r.frequencia)})` : '')).join(', ')}</span>`
     : '';
 
-  const al = avisos;
-  $('#alertas').innerHTML = al.map((a) => `
-      <li class="alerta ${a.nivel}">
-        ${ic(a.icone)}
-        <span>${a.html}</span>
-      </li>`).join('');
-  for (const [aba, el] of [['inicio', '#contador-inicio'], ['saude', '#contador-saude'], ['diario', '#contador-diario']]) {
-    const n = aba === 'inicio' ? al.filter((a) => a.nivel === 'atrasada').length : al.filter((a) => a.aba === aba).length;
-    $(el).hidden = !n;
-    $(el).textContent = n;
-    $(el).setAttribute('aria-label', `${n} aviso(s)`);
-  }
+  // Contador só na aba Agenda: itens atrasados do pet escolhido
+  const nAg = avisos.filter((a) => a.nivel === 'atrasada').length;
+  const cont = $('#contador-agenda');
+  cont.hidden = !nAg;
+  cont.textContent = nAg;
+  cont.setAttribute('aria-label', nAg === 1 ? '1 atrasado' : `${nAg} atrasados`);
 }
+$('#resumo-status').addEventListener('click', (ev) => { if (ev.target.closest('[data-ir-agenda]')) irPara('agenda'); });
 let resumoAberto = true;
 try { resumoAberto = localStorage.getItem('diario-pet-resumo') !== 'fechado'; } catch (e) { /* ignora */ }
 function aplicarResumo() {
@@ -693,7 +700,7 @@ $('#resumo-fatos').addEventListener('click', (ev) => {
 });
 
 
-/* ---------- Sub-abas de Peso e ração: Peso | Corpo (ECC) | Ração | Alimentos ---------- */
+/* ---------- Sub-abas de Peso: Peso | Corpo (ECC) | Ração | Alimentos ---------- */
 const SUBABAS_PESO = ['registro', 'corpo', 'racao', 'alimentos'];
 let subabaPeso = 'registro';
 try { const s = localStorage.getItem('diario-pet-subaba-peso'); if (SUBABAS_PESO.includes(s)) subabaPeso = s; } catch (e) { /* ignora */ }
@@ -714,7 +721,7 @@ $('#subabas-peso').addEventListener('click', (ev) => {
 });
 // Navegação entre abas (e sub-abas) a partir de avisos, próximos e calendário
 function irPara(aba, sub) {
-  if (aba === 'racao' || aba === 'alimentos') { sub = aba; aba = 'peso'; } // Ração virou sub-aba de "Peso e ração"
+  if (aba === 'racao' || aba === 'alimentos') { sub = aba; aba = 'peso'; } // Ração virou sub-aba de "Peso"
   if (aba === 'peso' && sub) mostrarSubabaPeso(sub);
   if (aba === 'saude' && sub) mostrarSubaba(sub);
   if (aba === 'diario' && (sub === 'sintomas' || sub === 'consultas')) { aba = 'saude'; mostrarSubaba(sub); } // movidos para Saúde

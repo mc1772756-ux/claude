@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   4. Lembretes: resumo de todos os pets, avisos no celular e agenda completa
+   4. Cronograma da Agenda (todos os pets), avisos no celular (em Configurações) e agenda completa (.ics)
    ===================================================================== */
 let escopoLemb = 'pet';
 try { escopoLemb = localStorage.getItem('diario-pet-lemb-escopo') === 'todos' ? 'todos' : 'pet'; } catch (e) { /* ignora */ }
@@ -9,7 +9,7 @@ document.querySelectorAll('input[name="lemb-escopo"]').forEach((el) => {
   el.addEventListener('change', () => {
     escopoLemb = el.value;
     try { localStorage.setItem('diario-pet-lemb-escopo', escopoLemb); } catch (e) { /* ignora */ }
-    renderLembretes();
+    renderAgenda();
   });
 });
 const petsDoEscopo = () => (escopoLemb === 'todos' && estado.pets.length > 1 ? estado.pets.map((p) => p.id) : [estado.petAtual]);
@@ -27,44 +27,30 @@ function pendencias(petIds, diasFrente = 30) {
   }
   return out.sort((a, b) => (a.data + (a.hora || '')).localeCompare(b.data + (b.hora || '')));
 }
-function renderLembretes() {
-  const p = petAtual();
-  if (!p) return;
-  const varios = estado.pets.length > 1;
-  $('#lemb-escopo-grupo').hidden = !varios;
-  $('#lemb-escopo-pet').textContent = p.nome;
-  const ids = petsDoEscopo();
+// Cronograma (aba Agenda): atrasados, hoje, próximos 7, 30 e 90 dias — o único lugar com a lista de avisos
+function renderCronograma(ids) {
   const hoje = hojeISO();
-  const evs = pendencias(ids);
-  const grupos = [
-    ['Atrasados', (e) => e.data < hoje, 'atrasada'],
-    ['Hoje', (e) => e.data === hoje, 'perto'],
-    ['Próximos 7 dias', (e) => e.data > hoje && e.data <= somarDias(hoje, 7), ''],
-    ['Até 30 dias', (e) => e.data > somarDias(hoje, 7), ''],
-  ];
+  const evs = pendencias(ids, 90);
   const mostrarPet = ids.length > 1;
+  // Dose atrasada aparece com a data de hoje (para não sumir) e nível "alerta": vai para Atrasados
+  const atrasado = (e) => e.data < hoje || (e.data === hoje && e.nivel === 'alerta');
+  const grupos = [
+    ['Atrasados', atrasado, 'atrasada'],
+    ['Hoje', (e) => e.data === hoje && !atrasado(e), 'perto'],
+    ['Próximos 7 dias', (e) => e.data > hoje && e.data <= somarDias(hoje, 7), ''],
+    ['Até 30 dias', (e) => e.data > somarDias(hoje, 7) && e.data <= somarDias(hoje, 30), ''],
+    ['Até 90 dias', (e) => e.data > somarDias(hoje, 30), ''],
+  ];
   let html = '';
   for (const [nome, f, cls] of grupos) {
     const lista = evs.filter(f);
     if (!lista.length) continue;
-    html += `<h3 class="lemb-grupo">${nome} <span class="selo-n ${cls}">${lista.length}</span></h3><ul class="lista proximos">`;
-    html += lista.map((e) => {
-      const item = itemEvento(mostrarPet ? { ...e, titulo: `${nomePet(e.petId)}: ${e.titulo}` } : e);
-      return item.replace('<li class="clicavel"', `<li class="clicavel" data-lemb-pet="${e.petId}"`);
-    }).join('');
-    html += '</ul>';
+    html += `<h3 class="lemb-grupo">${nome} <span class="selo-n ${cls}">${lista.length}</span></h3><ul class="lista proximos">`
+      + lista.map((e) => itemEvento(mostrarPet ? { ...e, titulo: `${nomePet(e.petId)}: ${e.titulo}` } : e, { acoes: true })).join('')
+      + '</ul>';
   }
-  $('#lemb-grupos').innerHTML = html || '<p class="vazio-lemb">Nada atrasado nem marcado para os próximos 30 dias.</p>';
-  renderNotif();
+  $('#cal-lista').innerHTML = html || vazioIlustrado('agenda', 'Nada atrasado nem marcado para os próximos 90 dias. Vacinas com a próxima dose, retornos e o saco de ração aparecem aqui.', 'Registrar vacina', 'saude|prevencao|#saude-nome|vacina');
 }
-$('#lemb-grupos').addEventListener('click', (ev) => {
-  const li = ev.target.closest('[data-lemb-pet]');
-  if (!li || ev.target.closest('button, a')) return;
-  const [aba, sub] = li.dataset.irEvento.split('|');
-  if (li.dataset.lembPet !== estado.petAtual) { estado.petAtual = li.dataset.lembPet; salvar(); aoTrocarPet(); }
-  if (aba !== 'agenda') irPara(aba, sub || undefined);
-  else { renderTudo(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-});
 
 /* ----- Avisos do sistema (notificações) ----- */
 let syncPeriodicoAtivo = false;
@@ -79,14 +65,15 @@ async function registrarAvisosEmSegundoPlano() {
     return true;
   } catch (e) { return false; }
 }
+// Avisos do celular: ficam só em ⚙️ Configurações
 function renderNotif() {
-  const st = $('#notif-status'), b = $('#btn-notif'), t = $('#btn-notif-teste');
+  const st = $('#cfg-notif-status'), b = $('#cfg-notif-ativar'), t = $('#cfg-notif-teste');
+  if (!st) return;
   if (!('Notification' in window) || EMBUTIDO) {
     st.textContent = /iphone|ipad/i.test(navigator.userAgent)
-      ? 'No iPhone, os avisos só funcionam com o app instalado na Tela de Início (Compartilhar → Adicionar à Tela de Início). O jeito mais confiável é exportar a agenda abaixo: os alarmes ficam na agenda do celular.'
-      : 'Este navegador não mostra avisos. Exporte a agenda abaixo: os alarmes ficam na agenda do celular.';
+      ? 'No iPhone, os avisos só funcionam com o app instalado na Tela de Início (Compartilhar → Adicionar à Tela de Início). O jeito mais confiável é exportar a agenda (aba Agenda): os alarmes ficam na agenda do celular.'
+      : 'Este navegador não mostra avisos. Exporte a agenda (aba Agenda): os alarmes ficam na agenda do celular.';
     b.hidden = true; t.hidden = true;
-    if ($('#cfg-notif-status')) { $('#cfg-notif-status').textContent = st.textContent; $('#cfg-notif-ativar').hidden = true; $('#cfg-notif-teste').hidden = true; }
     return;
   }
   const perm = Notification.permission;
@@ -95,13 +82,12 @@ function renderNotif() {
   if (perm === 'granted') {
     st.textContent = syncPeriodicoAtivo
       ? 'Ativado ✓ O celular confere os lembretes algumas vezes por dia, mesmo com o app fechado, e avisa o que está atrasado, para hoje ou amanhã (no máximo um aviso por dia).'
-      : 'Ativado ✓ Mas este navegador só deixa conferir os lembretes com o app aberto. Para ter alarme garantido, instale o app (Android: Chrome → Instalar app) ou exporte a agenda abaixo.';
+      : 'Ativado ✓ Mas este navegador só deixa conferir os lembretes com o app aberto. Para ter alarme garantido, instale o app (Android: Chrome → Instalar app) ou exporte a agenda (aba Agenda).';
   } else if (perm === 'denied') {
     st.textContent = 'Os avisos estão bloqueados para este site. Para ligar, libere as notificações nas configurações do navegador.';
   } else {
     st.textContent = 'Receba um aviso no celular quando houver vacina, remédio, ração ou retorno atrasado, para hoje ou para amanhã.';
   }
-  if ($('#cfg-notif-status')) { $('#cfg-notif-status').textContent = st.textContent; $('#cfg-notif-ativar').hidden = b.hidden; $('#cfg-notif-teste').hidden = t.hidden; }
 }
 function renderConfigNotif() {
   const pr = prefsNotif();
@@ -110,10 +96,7 @@ function renderConfigNotif() {
   $('#cfg-notif-antec').value = String(pr.antecedencia);
   $('#cfg-notif-atrasados').checked = pr.atrasados;
   $('#cfg-backup-dias').value = String(pr.backupDias);
-  const st = $('#notif-status');
-  $('#cfg-notif-status').textContent = st ? st.textContent : '';
-  $('#cfg-notif-ativar').hidden = $('#btn-notif').hidden;
-  $('#cfg-notif-teste').hidden = $('#btn-notif-teste').hidden;
+  renderNotif();
   mostrarVersaoApp();
 }
 function salvarConfigNotif() {
@@ -124,8 +107,6 @@ function salvarConfigNotif() {
   atualizarLembreteBackup();
 }
 $('#cfg-notif').addEventListener('change', salvarConfigNotif);
-$('#cfg-notif-ativar').addEventListener('click', () => $('#btn-notif').click());
-$('#cfg-notif-teste').addEventListener('click', () => $('#btn-notif-teste').click());
 
 // Versão do app e aviso de versão nova (o service worker troca sozinho; a página só precisa recarregar)
 async function mostrarVersaoApp() {
@@ -168,13 +149,13 @@ function textoAviso(eventos, hoje, ant = 1, mostrarAtrasados = true) {
   const linhas = [...atras, ...deHoje, ...deAmanha].slice(0, 4).map((e) => `• ${e.pet}: ${e.titulo}${e.data < hoje ? ' (atrasado)' : e.data === amanha ? ' (amanhã)' : e.data > hoje ? ` (${e.data.slice(8)}/${e.data.slice(5, 7)})` : ''}`);
   return { titulo: `Diário do Pet: ${partes.join(', ')}`, corpo: linhas.join('\n') };
 }
-$('#btn-notif').addEventListener('click', async () => {
+$('#cfg-notif-ativar').addEventListener('click', async () => {
   try { await Notification.requestPermission(); } catch (e) { /* ignora */ }
   if (Notification.permission === 'granted') syncPeriodicoAtivo = await registrarAvisosEmSegundoPlano();
   gravarLembretesParaAvisos();
   renderNotif();
 });
-$('#btn-notif-teste').addEventListener('click', () => {
+$('#cfg-notif-teste').addEventListener('click', () => {
   const pr = prefsNotif();
   const evs = dadosParaAvisos().filter((e) => e.data <= somarDias(hojeISO(), pr.antecedencia) && (pr.atrasados || e.data >= hojeISO()));
   if (evs.length) { const t = textoAviso(evs, hojeISO(), pr.antecedencia, pr.atrasados); mostrarNotificacao(t.titulo, t.corpo); }
@@ -206,7 +187,7 @@ function gravarLembretesParaAvisos() {
 let versaoDados = 0;
 function aposSalvar() { versaoDados++; gravarLembretesParaAvisos(); }
 if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-  registrarAvisosEmSegundoPlano().then((ok) => { syncPeriodicoAtivo = ok; if (abaAtual === 'agenda') renderNotif(); });
+  registrarAvisosEmSegundoPlano().then((ok) => { syncPeriodicoAtivo = ok; renderNotif(); });
 }
 gravarLembretesParaAvisos();
 
@@ -534,13 +515,9 @@ function renderTodosPets() {
   const varios = estado.pets.length > 1;
   $('#cartao-todos-pets').hidden = !varios;
   if (!varios) { $('#cartao-lote').hidden = true; return; }
-  const hoje = hojeISO();
   $('#lista-todos-pets').innerHTML = estado.pets.map((p) => {
-    const al = avisosDoPet(p.id);
-    const nA = al.filter((a) => a.nivel === 'atrasada').length, nP = al.length - nA;
     const pesos = estado.pesos.filter((x) => x.petId === p.id).sort((a, b) => a.data.localeCompare(b.data));
     const ecc = ultimaAvaliacao(p.id);
-    const prox = eventosDoPet(p.id, hoje, somarDias(hoje, 60)).find((e) => !e.feito);
     const atual = p.id === estado.petAtual;
     const det = [idadeDoPet(p), pesos.length ? fmtKg(pesos[pesos.length - 1].kg) : '', ecc ? `ECC ${ecc.escore}/9` : ''].filter(Boolean).join(' · ');
     return `<li class="clicavel${atual ? ' atual' : ''}" data-trocar-pet="${p.id}">
@@ -548,9 +525,7 @@ function renderTodosPets() {
       <div class="info">
         <div class="principal">${esc(p.nome)}${atual ? ' <span class="delta">aberto</span>' : ''}</div>
         <div class="secundario">${esc(det || ESPECIES[p.especie].nome)}</div>
-        <div class="secundario">${prox ? `Próximo: ${esc(prox.titulo)} — ${quandoTexto(prox.data)[0]}` : 'Nada marcado nos próximos 60 dias'}</div>
       </div>
-      <span class="selos">${nA ? `<span class="selo-n atrasada" title="atrasados">${nA}</span>` : ''}${nP ? `<span class="selo-n perto" title="avisos">${nP}</span>` : ''}</span>
     </li>`;
   }).join('');
   if ($('#comparar-pets').open && petAtual()) renderComparacao();

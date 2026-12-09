@@ -528,7 +528,7 @@ function renderClinico() {
           ${ativo && estoqueRemedio(r) ? (() => { const e = estoqueRemedio(r); return `<span class="selo ${e.diasRestantes <= 3 ? 'perto' : 'neutro'}">Restam ~${fmtNum(e.restante, e.restante % 1 ? 1 : 0)} doses (${plural(e.diasRestantes, 'dia', 'dias')})</span>`; })() : ''}
           ${ativo && r.horas && r.horas.length ? `<div class="secundario">${ic('relogio')} Lembrete: ${r.horas.join(', ')}</div>` : ''}
           <div class="acoes">
-            ${ativo && r.horas && r.horas.length ? botoesEvento('rem-' + r.id, eventosRemedio(r), (ev) => `${ic('agenda')}${ev.hora}`) : ''}
+            ${ativo && r.horas && r.horas.length ? botoesEvento('rem-' + r.id, eventosRemedio(r)) : ''}
             <button type="button" class="btn pequeno" data-editar-remedio="${r.id}">Editar</button>
             ${ativo && r.inicio <= hojeISO() ? `<button type="button" class="btn pequeno" data-encerrar-remedio="${r.id}">Encerrar</button>` : ''}
             ${!ativo ? `<button type="button" class="btn pequeno" data-reativar-remedio="${r.id}">Voltar a usar</button>` : ''}
@@ -811,8 +811,8 @@ const CUIDADOS = {
     idade: [12, Infinity], obesidade: true,
     nome: 'Sobrepeso e obesidade',
     sinais: ['Fica difícil sentir as costelas', 'Some a "cintura" vista de cima', 'Cansa mais nos passeios'],
-    prevenir: 'Pese a ração na balança (copo medidor engana). Petiscos até 10% das calorias. Faça passeios diários e reavalie o ECC em Peso e ração → Corpo (ECC).',
-    inicial: 'Reduza aos poucos, seguindo a meta de Peso e ração → Corpo (ECC). Não faça jejum nem corte brusco. Troque petiscos por pedaços de cenoura ou da própria ração.',
+    prevenir: 'Pese a ração na balança (copo medidor engana). Petiscos até 10% das calorias. Faça passeios diários e reavalie o ECC em Peso → Corpo (ECC).',
+    inicial: 'Reduza aos poucos, seguindo a meta de Peso → Corpo (ECC). Não faça jejum nem corte brusco. Troque petiscos por pedaços de cenoura ou da própria ração.',
     quando: 'Mais comum após a castração e na meia-idade.',
     fontes: [F.aaha],
   },
@@ -1119,7 +1119,7 @@ const CUIDADOS = {
     nome: 'Obesidade e diabetes',
     sinais: ['Barriga pendurada, sem cintura', 'Dificuldade para se limpar nas costas', 'Diabetes: bebe e urina muito, come mais e emagrece'],
     prevenir: 'Porções medidas na balança e brincadeiras diárias (varinha, bolinha). Comedouros interativos ajudam.',
-    inicial: 'Reduza só um pouco por vez, seguindo a meta de Peso e ração → Corpo (ECC). Nunca deixe sem comer: o jejum causa lipidose hepática. Se ele parar de comer por 1–2 dias, vá ao veterinário.',
+    inicial: 'Reduza só um pouco por vez, seguindo a meta de Peso → Corpo (ECC). Nunca deixe sem comer: o jejum causa lipidose hepática. Se ele parar de comer por 1–2 dias, vá ao veterinário.',
     quando: 'Castrados e gatos de apartamento, a partir dos 5 anos.',
     fontes: [F.aaha, F.msdDiabetesGato],
   },

@@ -188,11 +188,11 @@ function baixarICS(r) {
   baixarTexto(nomeArquivo(r.tipo, r.nome, nomePet(r.petId)) + '.ics', textoICS(r));
 }
 
+// Um botão só: .ics para a agenda do celular (no visualizador do claude.ai, o link do Google Agenda)
 function botoesAgenda(r) {
   if (!r.proxima) return '';
-  const google = `<a class="btn pequeno" href="${esc(linkGoogleAgenda(r))}" target="_blank" rel="noopener">${ic('agenda')}Google Agenda</a>`;
-  if (EMBUTIDO) return google;
-  return `<button type="button" class="btn pequeno" data-agenda="${r.id}">${ic('agenda')}Agenda do celular</button>${google}`;
+  if (EMBUTIDO) return `<a class="btn pequeno" href="${esc(linkGoogleAgenda(r))}" target="_blank" rel="noopener">${ic('agenda')}Pôr na agenda</a>`;
+  return `<button type="button" class="btn pequeno" data-agenda="${r.id}">${ic('agenda')}Pôr na agenda</button>`;
 }
 
 function seloStatus(st) {

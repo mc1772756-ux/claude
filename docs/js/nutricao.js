@@ -510,12 +510,14 @@ function baixarTexto(nome, texto, tipo = 'text/calendar;charset=utf-8') {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-// Botões: no claude.ai só o Google Agenda funciona; como site, também o .ics
+// Um só jeito de pôr na agenda: como site (ou app instalado), um arquivo .ics com todos os horários,
+// que abre na agenda do celular. No visualizador do claude.ai o .ics não baixa: lá vai o link do Google Agenda
+// (um por horário, porque o link só leva um evento).
 const EVENTOS = new Map();
-function botoesEvento(chave, eventos, rotuloGoogle = (ev) => `${ic('agenda')}Google Agenda`) {
+function botoesEvento(chave, eventos) {
   EVENTOS.set(chave, eventos);
-  const google = eventos.map((ev) => `<a class="btn pequeno" href="${esc(linkGoogle(ev))}" target="_blank" rel="noopener">${rotuloGoogle(ev)}</a>`).join('');
-  return (EMBUTIDO ? '' : `<button type="button" class="btn pequeno" data-agenda-evento="${chave}">${ic('agenda')}Agenda do celular</button>`) + google;
+  if (!EMBUTIDO) return `<button type="button" class="btn pequeno" data-agenda-evento="${chave}">${ic('agenda')}Pôr na agenda</button>`;
+  return eventos.map((ev) => `<a class="btn pequeno" href="${esc(linkGoogle(ev))}" target="_blank" rel="noopener">${ic('agenda')}Pôr na agenda${eventos.length > 1 && ev.hora ? ' · ' + esc(ev.hora) : ''}</a>`).join('');
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-agenda-evento]');

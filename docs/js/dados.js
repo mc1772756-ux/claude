@@ -358,10 +358,13 @@ function renderSeletorPet() {
     return;
   }
   sel.disabled = false;
-  sel.innerHTML = estado.pets
-    .map((p) => { const n = avisosDoPet(p.id).length; return `<option value="${p.id}">${esc(p.nome)}${n ? ` (${n})` : ''}</option>`; })
-    .join('');
+  sel.innerHTML = estado.pets.map((p) => `<option value="${p.id}">${esc(p.nome)}</option>`).join('');
   sel.value = estado.petAtual;
+  // Ponto vermelho: o pet escolhido tem algo atrasado (a lista fica na aba Agenda)
+  const p = petAtual();
+  const n = p ? avisosDoPet(p.id).filter((a) => a.nivel === 'atrasada').length : 0;
+  $('#pet-ponto').hidden = !n;
+  $('#pet-ponto-txt').textContent = n ? `${p.nome} tem ${n === 1 ? '1 item atrasado' : n + ' itens atrasados'}: veja na aba Agenda.` : '';
 }
 
 function renderListaPets() {
@@ -615,7 +618,7 @@ function renderPeso() {
     est.innerHTML = `
       <div class="bloco"><div class="rot">Atual</div><div class="val">${fmtKg(ult.kg)}</div></div>
       <div class="bloco"><div class="rot">Variação total</div><div class="val">${var_ > 0 ? '+' : ''}${fmtKg(var_)}</div></div>
-      <div class="bloco"><div class="rot">Mín · Máx</div><div class="val">${fmtNum(min)} · ${fmtNum(max)}</div></div>`;
+      <div class="bloco"><div class="rot">Mín – Máx</div><div class="val">${fmtNum(min)} – ${fmtNum(max)}</div></div>`;
   } else {
     est.innerHTML = '';
   }

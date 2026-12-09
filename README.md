@@ -14,9 +14,10 @@ Na primeira vez que é aberto, um tutorial explica como cadastrar pets e cada ab
   código recebido por mensagem). Os dados são **juntados**: nada se perde, vale a edição mais
   recente e o que foi apagado em um é apagado no outro. As fotos também vão.
 - **Backup com senha** (criptografia AES-256) e importação que **junta** em vez de só substituir.
-- **Lembretes** (aba Agenda): atrasados / hoje / 7 dias / 30 dias de todos os pets, compromissos
-  que se repetem (toda semana, todo mês…), avisos no celular mesmo com o app fechado (Android com o
-  app instalado) e exportação da agenda inteira em `.ics` com alarmes.
+- **Cronograma** (aba Agenda): o único lugar com os avisos — atrasados / hoje / 7, 30 e 90 dias, de
+  um pet ou de todos, e compromissos que se repetem (toda semana, todo mês…). Cada item tem no máximo
+  um botão **Pôr na agenda**, e a agenda inteira sai num `.ics` com alarmes. Os avisos no celular
+  (mesmo com o app fechado, no Android com o app instalado) se ligam em ⚙️ Configurações.
 - **Padrões nos seus registros** (aba Início): tendência de peso e previsão para o peso ideal,
   sintomas que se repetem em intervalos regulares ou ficam mais frequentes, sintomas depois de
   trocar a ração ou começar um remédio, coceira depois do banho, mudança no escore corporal e

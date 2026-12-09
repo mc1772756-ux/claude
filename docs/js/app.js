@@ -120,7 +120,7 @@ function eventosDoPet(petId, ini, fim) {
   const er = estoqueRacao(p);
   if (er && er.acaba && dentro(er.acaba)) {
     ev.push({ chave: 'rac-fim', data: er.acaba, ic: 'racao', titulo: 'Ração deve acabar', detalhe: `${racaoDoPet(petId)?.marca || 'saco atual'} · ${fmtG(er.consumo)}/dia`,
-      nivel: er.diasRestantes <= 5 ? 'perto' : '', aba: 'peso', sub: 'racao' });
+      nivel: er.diasRestantes <= 0 ? 'alerta' : er.diasRestantes <= 5 ? 'perto' : '', aba: 'peso', sub: 'racao' });
   }
   const sacoP = sacoDono(p).saco;
   if (sacoP?.validade && dentro(sacoP.validade)) {
@@ -131,7 +131,7 @@ function eventosDoPet(petId, ini, fim) {
   for (const r of estado.remedios.filter((x) => x.petId === petId && remedioAtivo(x))) {
     if (r.fim && dentro(r.fim)) ev.push({ chave: 'rem-fim-' + r.id, data: r.fim, ic: 'pilula', titulo: `Último dia: ${r.nome}`, detalhe: r.dose || '', nivel: '', aba: 'saude', sub: 'clinico' });
     const e = estoqueRemedio(r);
-    if (e && dentro(e.acaba) && (!r.fim || e.acaba < r.fim)) ev.push({ chave: 'rem-est-' + r.id, data: e.acaba, ic: 'pilula', titulo: `${r.nome} acaba`, detalhe: 'compre mais antes', nivel: e.diasRestantes <= 3 ? 'perto' : '', aba: 'saude', sub: 'clinico' });
+    if (e && dentro(e.acaba) && (!r.fim || e.acaba < r.fim)) ev.push({ chave: 'rem-est-' + r.id, data: e.acaba, ic: 'pilula', titulo: `${r.nome} acaba`, detalhe: e.restante <= 0 ? 'o estoque acabou: compre mais' : 'compre mais antes', nivel: e.restante <= 0 ? 'alerta' : e.diasRestantes <= 3 ? 'perto' : '', aba: 'saude', sub: 'clinico' });
   }
   // Aniversário (só com data de nascimento real: com idade aproximada a data seria inventada)
   if (p.nascimento && !p.nascAprox) {
@@ -177,13 +177,8 @@ function eventosDoPet(petId, ini, fim) {
   return ev.sort((a, b) => (a.data + (a.hora || '')).localeCompare(b.data + (b.hora || '')));
 }
 
-// Um botão só: no app instalado gera o lembrete para a agenda do celular; dentro do Claude, Google Agenda
-function botaoAgenda(chave, ev) {
-  EVENTOS.set(chave, [ev]);
-  return EMBUTIDO
-    ? `<a class="btn pequeno" href="${esc(linkGoogle(ev))}" target="_blank" rel="noopener">${ic('agenda')}Google Agenda</a>`
-    : `<button type="button" class="btn pequeno" data-agenda-evento="${chave}">${ic('agenda')}Pôr na agenda</button>`;
-}
+// Um botão só ("Pôr na agenda"): .ics no site/app instalado; dentro do Claude, link do Google Agenda
+function botaoAgenda(chave, ev) { return botoesEvento(chave, [ev]); }
 function quandoTexto(d) {
   const n = diasEntre(hojeISO(), d);
   if (n < 0) return ['atrasado', 'hoje'];
@@ -197,17 +192,19 @@ function itemEvento(e, { acoes = false } = {}) {
   const [q, cls] = quandoTexto(e.data);
   const nivelIc = e.nivel === 'alerta' ? ' alerta-ic' : e.nivel === 'perto' ? ' perto-ic' : e.nivel === 'ok' ? ' ok-ic' : '';
   const c = e.compromisso;
+  // Compromisso anotado à mão: deslizar para a direita marca como feito
+  const deslizar = acoes && c && !e.feito;
   return `
-    <li class="clicavel" data-ir-evento="${e.aba}|${e.sub || ''}">
+    <li class="clicavel${deslizar ? ' deslizavel' : ''}"${deslizar ? ` data-deslizar="comp|${c.id}|${e.ocorrencia}"` : ''} data-ir-evento="${e.aba}|${e.sub || ''}"${e.petId ? ` data-lemb-pet="${e.petId}"` : ''}>
       <span class="ic-lista${nivelIc}">${ic(e.ic)}</span>
       <div class="info">
         <div class="principal">${esc(e.titulo)}${e.feito ? ' <span class="delta">feito</span>' : ''}</div>
         <div class="secundario">${DIAS_SEMANA[d.getDay()]}, ${fmtData(e.data)}${e.hora ? ' às ' + esc(e.hora) : ''}${e.detalhe ? ' · ' + esc(e.detalhe) : ''}</div>
-        ${acoes && (c || (e.google && e.data >= hojeISO())) ? `<div class="acoes">
-          ${e.google && e.data >= hojeISO() ? botaoAgenda('cal-' + e.chave, e.google) : ''}
-          ${c ? `<button type="button" class="btn pequeno" data-feito-comp="${c.id}|${e.ocorrencia}">${e.feito ? 'Desmarcar' : 'Feito'}</button>
+        ${acoes && c ? `<div class="acoes">
+          <button type="button" class="btn pequeno" data-feito-comp="${c.id}|${e.ocorrencia}">${e.feito ? 'Desmarcar' : 'Feito'}</button>
           <button type="button" class="btn pequeno" data-editar-comp="${c.id}">Editar</button>
-          <button type="button" class="btn pequeno perigo" data-remover-comp="${c.id}">Excluir</button>` : ''}
+          ${e.google && e.data >= hojeISO() ? botaoAgenda('cal-' + e.chave, e.google) : ''}
+          <button type="button" class="btn pequeno perigo" data-remover-comp="${c.id}">Excluir</button>
         </div>` : ''}
       </div>
       <span class="quando ${cls}">${q}</span>
@@ -222,8 +219,8 @@ function irDoEvento(ev) {
   irPara(aba, sub || undefined);
 }
 
-/* Início: próximos 60 dias (+ atrasados ainda pendentes) */
-// Doses de remédio de hoje (marcar como dada) + o que está atrasado ou vence hoje, de todos os pets
+/* Início: remédios de hoje */
+// Doses de remédio de hoje de todos os pets (marcar como dada)
 function dosesDeHoje() {
   const hoje = hojeISO(), out = [];
   for (const r of estado.remedios) {
@@ -245,64 +242,47 @@ function marcarDose(id, hora) {
   salvar();
   renderTudo();
 }
+// Início: só os remédios de hoje (marcar como dada). Avisos e prazos ficam na aba Agenda.
 function renderHoje() {
   const box = $('#hoje-conteudo');
-  // pendencias() vem no último <script>: na 1ª pintura ainda não existe; o renderTudo() do fim do arquivo pinta de novo
-  if (!box || typeof pendencias !== 'function') return;
-  const hoje = hojeISO();
+  if (!box) return;
   const varios = estado.pets.length > 1;
   const nomeDe = (id) => (varios ? nomePet(id) + ': ' : '');
-  const evs = pendencias(estado.pets.map((p) => p.id), 7);
-  const atras = evs.filter((e) => e.data < hoje), deHoje = evs.filter((e) => e.data === hoje), semana = evs.filter((e) => e.data > hoje);
   const doses = dosesDeHoje();
-  let html = '';
-  if (doses.length) {
-    html += `<h3 class="lemb-grupo">Remédios de hoje <span class="selo-n ${doses.every((d) => d.feita) ? '' : 'perto'}">${doses.filter((d) => d.feita).length}/${doses.length}</span></h3><ul class="lista">`
-      + doses.map((d) => `<li class="dose-hoje${d.feita ? '' : ' deslizavel'}"${d.feita ? '' : ` data-deslizar="dose|${d.r.id}|${esc(d.hora)}"`}><div class="info"><div class="principal">${esc(d.hora)} · ${esc(nomeDe(d.r.petId) + d.r.nome)}</div><div class="secundario">${esc(d.r.dose || '')}</div></div>
+  $('#cartao-hoje').hidden = !doses.length;
+  if (!doses.length) { box.innerHTML = ''; return; }
+  const n = $('#hoje-doses-n');
+  n.textContent = `${doses.filter((d) => d.feita).length}/${doses.length}`;
+  n.className = 'selo-n' + (doses.every((d) => d.feita) ? '' : ' perto');
+  box.innerHTML = '<ul class="lista">'
+    + doses.map((d) => `<li class="dose-hoje${d.feita ? '' : ' deslizavel'}"${d.feita ? '' : ` data-deslizar="dose|${d.r.id}|${esc(d.hora)}"`}><div class="info"><div class="principal">${esc(d.hora)} · ${esc(nomeDe(d.r.petId) + d.r.nome)}</div><div class="secundario">${esc(d.r.dose || '')}</div></div>
         <button type="button" class="btn pequeno${d.feita ? '' : ' primario'}" data-dose-remedio="${d.r.id}|${d.hora}" aria-pressed="${d.feita}">${d.feita ? '✓ Dada' : 'Marcar como dada'}</button></li>`).join('') + '</ul>';
-  }
-  const bloco = (titulo, lista, cls) => (lista.length
-    ? `<h3 class="lemb-grupo">${titulo} <span class="selo-n ${cls}">${lista.length}</span></h3><ul class="lista proximos">`
-      + lista.slice(0, 4).map((e) => {
-        const h = itemEvento(varios ? { ...e, titulo: nomePet(e.petId) + ': ' + e.titulo } : e);
-        return e.compromisso && !e.feito ? h.replace('<li class="clicavel"', `<li class="clicavel deslizavel" data-deslizar="comp|${e.compromisso.id}|${e.ocorrencia}"`) : h;
-      }).join('')
-      + (lista.length > 4 ? `<li class="vazio">e mais ${lista.length - 4} na agenda</li>` : '') + '</ul>' : '');
-  html += bloco('Atrasados', atras, 'atrasada') + bloco('Para hoje', deHoje, 'perto');
-  if (semana.length) html += `<p class="dica-campo">Mais ${plural(semana.length, 'item', 'itens')} nos próximos 7 dias (veja em Próximos).</p>`;
-  box.innerHTML = html || vazioIlustrado('check', 'Tudo em dia por hoje. Nada atrasado nem marcado.', '', '');
-  if (html && box.querySelector('.deslizavel')) box.insertAdjacentHTML('beforeend', '<p class="dica-campo dica-deslizar">Dica: deslize para a direita para marcar como feito.</p>');
+  if (box.querySelector('.deslizavel')) box.insertAdjacentHTML('beforeend', '<p class="dica-campo dica-deslizar">Dica: deslize para a direita para marcar como dada.</p>');
 }
 $('#hoje-conteudo').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-dose-remedio]');
-  if (b) { const [id, hora] = b.dataset.doseRemedio.split('|'); marcarDose(id, hora); return; }
-  irDoEvento(ev);
+  if (b) { const [id, hora] = b.dataset.doseRemedio.split('|'); marcarDose(id, hora); }
 });
 
-function renderProximos() {
-  // um erro no cartão Hoje não pode interromper o carregamento do app (bloqueava exportar/importar)
-  try { renderHoje(); } catch (e) { console.warn('cartão Hoje', e); }
-  const hoje = hojeISO();
-  const evs = eventosDoPet(estado.petAtual, somarDias(hoje, -60), somarDias(hoje, 60))
-    .filter((e) => e.data >= hoje || (e.nivel === 'alerta' && !e.compromisso))
-    .filter((e) => !e.feito);
-  $('#lista-proximos').innerHTML = evs.length
-    ? evs.slice(0, 8).map((e) => itemEvento(e)).join('') + (evs.length > 8 ? `<li class="vazio">e mais ${evs.length - 8} no calendário</li>` : '')
-    : `<li class="vazio">${vazioIlustrado('agenda', 'Nada marcado para os próximos 60 dias. Vacinas com a próxima dose, retornos e o saco de ração aparecem aqui.', 'Registrar vacina', 'saude|prevencao|#saude-nome|vacina')}</li>`;
-}
-$('#lista-proximos').addEventListener('click', irDoEvento);
-$('#btn-ver-agenda').addEventListener('click', () => irPara('agenda'));
-
-/* Aba Agenda: mês + lista */
+/* Aba Agenda: mês + cronograma (o único lugar com a lista de avisos e prazos) */
 let mesCal = hojeISO().slice(0, 7);
 let diaCal = '';
+// Eventos dos pets escolhidos (este pet ou todos), com o nome do pet quando são vários
+function eventosDoEscopo(ids, ini, fim) {
+  const varios = ids.length > 1;
+  return ids.flatMap((id) => eventosDoPet(id, ini, fim).map((e) => ({ ...e, petId: id, titulo: varios ? `${nomePet(id)}: ${e.titulo}` : e.titulo })))
+    .sort((x, y) => (x.data + (x.hora || '')).localeCompare(y.data + (y.hora || '')));
+}
 function renderAgenda() {
+  const ids = typeof petsDoEscopo === 'function' ? petsDoEscopo() : [estado.petAtual];
+  $('#lemb-escopo-grupo').hidden = estado.pets.length < 2;
+  $('#lemb-escopo-pet').textContent = petAtual()?.nome || 'Este pet';
   const [a, m] = mesCal.split('-').map(Number);
   const ini = `${mesCal}-01`;
   const ult = new Date(a, m, 0).getDate();
   const fim = `${mesCal}-${String(ult).padStart(2, '0')}`;
   $('#cal-titulo').textContent = `${NOMES_MES_LONGO[m - 1]} ${a}`;
-  const evsMes = eventosDoPet(estado.petAtual, ini, fim);
+  const evsMes = eventosDoEscopo(ids, ini, fim);
   const porDia = {};
   for (const e of evsMes) (porDia[e.data] = porDia[e.data] || []).push(e);
   const primeiro = new Date(a, m - 1, 1).getDay();
@@ -317,19 +297,18 @@ function renderAgenda() {
   }
   $('#cal-grade').innerHTML = html;
   $('#cal-legenda').innerHTML = '<span><i style="background:var(--erro)"></i>atrasado</span><span><i style="background:var(--aviso)"></i>perto</span><span><i style="background:var(--primaria)"></i>agendado</span><span><i style="background:var(--ok)"></i>aniversário / feito</span>';
-  // Lista: o dia escolhido, ou os próximos 90 dias
-  let evs, titulo;
-  if (diaCal) {
-    evs = eventosDoPet(estado.petAtual, diaCal, diaCal);
-    titulo = `${DIAS_SEMANA[dataLocal(diaCal).getDay()]}, ${fmtData(diaCal)}`;
-  } else {
-    evs = eventosDoPet(estado.petAtual, somarDias(hoje, -60), somarDias(hoje, 90)).filter((e) => e.data >= hoje || (e.nivel === 'alerta' && !e.compromisso));
-    titulo = 'Próximos compromissos';
-  }
-  $('#cal-lista-titulo').textContent = titulo;
+  // Lista: o dia escolhido, ou o cronograma (atrasados, hoje, próximos dias)
   $('#cal-limpar-dia').hidden = !diaCal;
-  $('#cal-lista').innerHTML = evs.length ? evs.map((e) => itemEvento(e, { acoes: true })).join('')
-    : `<li class="vazio">${diaCal ? 'Nada neste dia.' : 'Nada nos próximos 90 dias.'}</li>`;
+  if (diaCal) {
+    const evs = eventosDoEscopo(ids, diaCal, diaCal);
+    $('#cal-lista-titulo').innerHTML = `${ic('agenda')}${DIAS_SEMANA[dataLocal(diaCal).getDay()]}, ${fmtData(diaCal)}`;
+    $('#cal-lista').innerHTML = evs.length ? `<ul class="lista proximos">${evs.map((e) => itemEvento(e, { acoes: true })).join('')}</ul>`
+      : '<p class="vazio-lemb">Nada neste dia.</p>';
+  } else {
+    $('#cal-lista-titulo').innerHTML = `${ic('relogio')}Cronograma`;
+    if (typeof renderCronograma === 'function') renderCronograma(ids);
+  }
+  if ($('#cal-lista .deslizavel')) $('#cal-lista').insertAdjacentHTML('beforeend', '<p class="dica-campo dica-deslizar">Dica: deslize um compromisso para a direita para marcar como feito.</p>');
 }
 $('#cal-ant').addEventListener('click', () => { const [a, m] = mesCal.split('-').map(Number); const d = new Date(a, m - 2, 1); mesCal = paraISO(d).slice(0, 7); diaCal = ''; renderAgenda(); });
 $('#cal-prox').addEventListener('click', () => { const [a, m] = mesCal.split('-').map(Number); const d = new Date(a, m, 1); mesCal = paraISO(d).slice(0, 7); diaCal = ''; renderAgenda(); });
@@ -363,6 +342,11 @@ $('#cal-lista').addEventListener('click', (ev) => {
     estado.agenda = estado.agenda.filter((x) => x.id !== b.dataset.removerComp);
     salvar(); renderTudo();
     return;
+  }
+  // Item de outro pet (cronograma de todos os pets): abre aquele pet
+  const li = ev.target.closest('[data-lemb-pet]');
+  if (li && !ev.target.closest('button, a') && li.dataset.lembPet !== estado.petAtual && estado.pets.some((p) => p.id === li.dataset.lembPet)) {
+    estado.petAtual = li.dataset.lembPet; salvar(); aoTrocarPet();
   }
   irDoEvento(ev);
 });
@@ -515,8 +499,8 @@ function renderTudo() {
   if (!temPet) return;
   renderResumo();
   // (as partes de padrões, vários pets e lembretes ficam no último <script>, carregado depois)
-  if (abaAtual === 'inicio') { renderProximos(); if (typeof renderPadroes === 'function') { renderPadroes(); renderTodosPets(); } if (typeof renderContatos === 'function') { try { renderContatos(); } catch (e) { console.warn('contatos', e); } } }
-  else if (abaAtual === 'agenda') { renderAgenda(); if (typeof renderLembretes === 'function') renderLembretes(); }
+  if (abaAtual === 'inicio') { try { renderHoje(); } catch (e) { console.warn('remédios de hoje', e); } if (typeof renderPadroes === 'function') { renderPadroes(); renderTodosPets(); } if (typeof renderContatos === 'function') { try { renderContatos(); } catch (e) { console.warn('contatos', e); } } }
+  else if (abaAtual === 'agenda') renderAgenda();
   else if (abaAtual === 'peso') { renderPeso(); renderEcc(); renderListaEcc(); renderRacao(); renderSaco(); renderAlimentos(); }
   else if (abaAtual === 'diario') renderDiario();
   else { renderSaude(); renderClinico(); renderRaca(); renderSocorros(); if (typeof renderCirurgias === 'function') { try { renderCirurgias(); } catch (e) { console.warn('cirurgias', e); } } }
@@ -925,12 +909,12 @@ const PASSOS_TUTORIAL = [
       <li>Escolha uma foto ou um ícone e toque em <strong>Adicionar</strong>.</li>
       <li>Na mesma tela você edita ou exclui um pet e cadastra quantos quiser.</li></ul>` },
   { ic: 'pata', alvo: () => (estado.pets.length ? '#pet-atual' : null), titulo: 'Trocar de pet', texto: `<p>Com mais de um pet, escolha aqui qual você está vendo. Todas as abas mostram os dados do pet escolhido.</p>
-      <p>O número entre parênteses é a quantidade de avisos daquele pet.</p>` },
+      <p>Um ponto vermelho no seletor quer dizer que o pet escolhido tem algo atrasado: a lista está na aba <strong>Agenda</strong>.</p>` },
   { ic: 'inicio', alvo: '[data-aba="inicio"]', titulo: 'Início', texto: `<p>O resumo do pet: peso, idade, próxima vacina, gastos do mês, ração por dia e último banho. O anel em volta da foto fica verde (em dia), amarelo (algo perto) ou vermelho (algo atrasado).</p>
-      <p>Logo abaixo: o cartão <strong>Hoje</strong> (deslize para a direita para marcar um remédio como dado), os <strong>próximos compromissos</strong>, seus <strong>contatos</strong> (veterinário, emergência 24 h) e <strong>lugares</strong>, o relatório para o veterinário e a <strong>retrospectiva do ano</strong>.</p>` },
-  { ic: 'agenda', alvo: '[data-aba="agenda"]', titulo: 'Agenda', texto: `<p>Um calendário que junta sozinho tudo o que está por vir: próximas vacinas (inclusive as sugeridas pelo plano de vacinação), vermífugo, retornos, fim da ração e dos remédios, cio previsto e aniversário.</p>
-      <p>Anote também banho e tosa, exames ou consultas marcadas, e mande para a agenda do celular ou o Google Agenda.</p>` },
-  { ic: 'peso', alvo: '[data-aba="peso"]', titulo: 'Peso e ração', texto: `<p>Quatro sub-abas no alto da tela:</p>
+      <p>Logo abaixo: os <strong>remédios de hoje</strong> (deslize para a direita para marcar como dado), o relatório para o veterinário, a <strong>retrospectiva do ano</strong>, seus <strong>contatos</strong> (veterinário, emergência 24 h) e <strong>lugares</strong>. Toque no selo de atrasados para ver a lista na Agenda.</p>` },
+  { ic: 'agenda', alvo: '[data-aba="agenda"]', titulo: 'Agenda', texto: `<p>O calendário e o <strong>cronograma</strong>: o único lugar com o que está atrasado, para hoje e para os próximos dias — vacinas (inclusive as sugeridas pelo plano de vacinação), vermífugo, retornos, fim da ração e dos remédios, cio previsto e aniversário.</p>
+      <p>Anote também banho e tosa, exames ou consultas marcadas, e leve tudo para a agenda do celular com um arquivo só.</p>` },
+  { ic: 'peso', alvo: '[data-aba="peso"]', titulo: 'Peso', texto: `<p>Quatro sub-abas no alto da tela:</p>
       <ul><li><strong>Peso:</strong> registre as pesagens e veja o gráfico.</li>
       <li><strong>Corpo (ECC):</strong> avalie o escore corporal e veja o peso ideal, as calorias e as gramas de ração por dia.</li>
       <li><strong>Ração:</strong> leia a embalagem por foto, controle o saco (quando acaba e validade), veja o custo por dia e por ano, configure o alimentador e acompanhe a <strong>areia e o tapete higiênico</strong> (com lista de compras).</li>
@@ -943,7 +927,7 @@ const PASSOS_TUTORIAL = [
       <li><strong>Consultas:</strong> consultas, retornos e <strong>exames de sangue lidos por foto</strong>, com o que está fora da referência.</li>
       <li><strong>Gastos:</strong> quanto você gasta por mês, com leitura da nota fiscal por foto.</li>
       <li><strong>Passeios</strong> (ou brincadeiras, para gatos): minutos por dia e a meta da semana.</li></ul>` },
-  { ic: 'config', alvo: '#btn-config', titulo: 'Configurações e backup', texto: `<p>Na engrenagem você muda a cor e o tema e faz o <strong>backup</strong>: exporte de vez em quando e antes de trocar de celular.</p>
+  { ic: 'config', alvo: '#btn-config', titulo: 'Configurações e backup', texto: `<p>Na engrenagem você muda a cor e o tema, liga os <strong>avisos no celular</strong> e faz o <strong>backup</strong>: exporte de vez em quando e antes de trocar de celular.</p>
       <p>Este tutorial fica lá também, em <strong>Ver o tutorial de novo</strong>. Cada tela tem ainda um <strong>Como funciona</strong> que abre e fecha.</p>` },
 ];
 let passoTutorial = 0;

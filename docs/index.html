@@ -33,7 +33,8 @@
     <h1><i data-ic="pata"></i><span class="titulo-app">Diário do Pet</span></h1>
     <div class="seletor-pet">
       <label for="pet-atual" class="vis-oculto">Pet selecionado</label>
-      <select id="pet-atual"></select>
+      <span class="sel-pet-caixa"><select id="pet-atual" aria-describedby="pet-ponto-txt"></select><span class="ponto-pet" id="pet-ponto" hidden aria-hidden="true"></span></span>
+      <span class="vis-oculto" id="pet-ponto-txt"></span>
       <button type="button" class="btn icone" id="btn-pets" aria-label="Meus pets"><i data-ic="pata"></i></button>
       <button type="button" class="btn icone" id="btn-config" aria-label="Configurações"><i data-ic="config"></i></button>
     </div>
@@ -293,22 +294,19 @@
         <dl class="fatos" id="resumo-fatos"></dl>
         <p class="em-uso" id="resumo-remedios" hidden></p>
       </div>
-      <ul class="alertas" id="alertas" aria-live="polite"></ul>
     </section>
       <div class="cartao" id="cartao-doencas-atuais">
         <h2><i data-ic="curativo"></i>Doenças atuais</h2>
         <ul class="lista" id="lista-doencas-atuais"></ul>
         <button type="button" class="btn pequeno" id="btn-ver-doencas" style="margin-top:8px">Ver na aba Saúde</button>
       </div>
-      <div class="cartao" id="cartao-hoje">
-        <h2><i data-ic="alerta"></i>Hoje</h2>
+      <div class="cartao" id="cartao-hoje" hidden>
+        <h2><i data-ic="pilula"></i>Remédios de hoje <span class="selo-n" id="hoje-doses-n"></span></h2>
         <div id="hoje-conteudo"></div>
       </div>
       <div class="cartao">
-        <h2><i data-ic="agenda"></i>Próximos</h2>
-        <ul class="lista proximos" id="lista-proximos"></ul>
-        <button type="button" class="btn" id="btn-ver-agenda" style="width:100%;margin-top:8px">Ver calendário completo</button>
-        <button type="button" class="btn" id="btn-relatorio" style="width:100%;margin-top:8px"><i data-ic="diario"></i>Relatório para o veterinário</button>
+        <h2><i data-ic="diario"></i>Relatórios</h2>
+        <button type="button" class="btn" id="btn-relatorio" style="width:100%"><i data-ic="diario"></i>Relatório para o veterinário</button>
         <button type="button" class="btn" id="btn-retrospectiva" style="width:100%;margin-top:8px"><i data-ic="bolo"></i>Retrospectiva do ano</button>
       </div>
       <div class="cartao" id="cartao-contatos">
@@ -456,28 +454,20 @@
         <div class="cal-grade" id="cal-grade" role="group" aria-label="Dias do mês"></div>
         <div class="cal-legenda" id="cal-legenda"></div>
       </div>
-      <div class="cartao">
+      <div class="cartao" id="cartao-cronograma">
         <div class="cab-gastos">
-          <h2 id="cal-lista-titulo">Próximos compromissos</h2>
+          <h2 id="cal-lista-titulo"><i data-ic="relogio"></i>Cronograma</h2>
           <button type="button" class="btn pequeno" id="cal-limpar-dia" hidden>Ver todos</button>
         </div>
-        <ul class="lista proximos" id="cal-lista"></ul>
-      </div>
-      <div class="cartao" id="cartao-lembretes">
-        <h2><i data-ic="relogio"></i>Lembretes</h2>
-        <div class="segmentos compacto" role="radiogroup" aria-label="Pets dos lembretes" id="lemb-escopo-grupo" style="margin-bottom:12px">
+        <div class="segmentos compacto" role="radiogroup" aria-label="Pets do cronograma" id="lemb-escopo-grupo" style="margin-bottom:12px">
           <label class="seg"><input type="radio" name="lemb-escopo" value="pet" checked><span id="lemb-escopo-pet">Este pet</span></label>
           <label class="seg"><input type="radio" name="lemb-escopo" value="todos"><span>Todos os pets</span></label>
         </div>
-        <div id="lemb-grupos"></div>
-        <h3>Avisos neste celular</h3>
-        <p class="dica-campo" id="notif-status" style="margin:0 0 8px"></p>
-        <div class="linha-botoes">
-          <button type="button" class="btn pequeno" id="btn-notif"><i data-ic="alerta"></i>Ativar avisos</button>
-          <button type="button" class="btn pequeno" id="btn-notif-teste" hidden>Testar</button>
-        </div>
-        <h3>Levar tudo para a agenda do celular</h3>
-        <p class="dica-campo" style="margin:0 0 8px">Gera um arquivo com todos os lembretes (vacinas, remédios, ração, retornos, compromissos que se repetem e aniversários), com alarme. Abra no celular para importar na agenda.</p>
+        <div id="cal-lista" aria-live="polite"></div>
+      </div>
+      <div class="cartao">
+        <h2><i data-ic="baixar"></i>Levar para a agenda do celular</h2>
+        <p class="dica-campo" style="margin:0 0 8px">Gera um arquivo com todos os lembretes (vacinas, remédios, ração, retornos, compromissos que se repetem e aniversários), com alarme. Abra no celular para importar na agenda. Os avisos do app se ajustam em ⚙️ Configurações.</p>
         <div class="linha">
           <label>Período
             <select id="lemb-periodo">
@@ -890,25 +880,6 @@
       </div>
 
       <div id="saude-prevencao">
-      <div class="cartao">
-        <details class="riscos-pet riscos-prevencao">
-          <summary><i data-ic="info"></i>Riscos para o pet<span class="riscos-sub">doenças e remédios</span></summary>
-          <h2 class="riscos-grupo">Doenças</h2>
-          <ul class="riscos-lista">
-            <li class="risco-item grave"><b>Procure o veterinário já</b>Falta de ar, desmaio, convulsão, sangue nas fezes ou não urinar.</li>
-            <li class="risco-item"><b>Não pare o tratamento sozinho</b>Mudança de dose ou de dieta só com o veterinário.</li>
-            <li class="risco-item"><b>Diabetes e insulina</b>Insulina sem comida causa hipoglicemia: tremores e fraqueza.</li>
-            <li class="risco-item"><b>Passa para pessoas</b>Use luvas em feridas e lave bem as mãos.</li>
-          </ul>
-          <h2 class="riscos-grupo">Remédios</h2>
-          <ul class="riscos-lista">
-            <li class="risco-item grave"><b>Nunca dê remédio humano</b>Paracetamol, dipirona e ibuprofeno são tóxicos para gatos.</li>
-            <li class="risco-item"><b>Produtos de cão</b>Permetrina é tóxica para gatos: confira a espécie na embalagem.</li>
-            <li class="risco-item"><b>Dose pelo peso</b>Confira o peso atual antes de dar qualquer dose.</li>
-            <li class="risco-item grave"><b>Intoxicação</b>Vômito, tremores ou muito sono depois de um remédio: leve a embalagem ao veterinário.</li>
-          </ul>
-        </details>
-      </div>
       <div class="cartao">
         <details class="raca-retratil" id="retratil-banho">
         <summary><h2><i data-ic="banho"></i>Banho e tosa</h2></summary>
@@ -1336,11 +1307,11 @@
   </div>
 
   <nav class="abas" id="abas" aria-label="Seções" hidden>
-    <button type="button" class="aba-btn" data-aba="inicio" aria-current="page"><i data-ic="inicio"></i>Início<span class="contador" id="contador-inicio" hidden></span></button>
-    <button type="button" class="aba-btn" data-aba="agenda"><i data-ic="agenda"></i>Agenda</button>
-    <button type="button" class="aba-btn" data-aba="peso"><i data-ic="peso"></i>Peso e ração</button>
-    <button type="button" class="aba-btn" data-aba="saude"><i data-ic="saude"></i>Saúde<span class="contador" id="contador-saude" hidden></span></button>
-    <button type="button" class="aba-btn" data-aba="diario"><i data-ic="diario"></i>Diário<span class="contador" id="contador-diario" hidden></span></button>
+    <button type="button" class="aba-btn" data-aba="inicio" aria-current="page"><i data-ic="inicio"></i>Início</button>
+    <button type="button" class="aba-btn" data-aba="agenda"><i data-ic="agenda"></i>Agenda<span class="contador" id="contador-agenda" hidden></span></button>
+    <button type="button" class="aba-btn" data-aba="peso"><i data-ic="peso"></i>Peso</button>
+    <button type="button" class="aba-btn" data-aba="saude"><i data-ic="saude"></i>Saúde</button>
+    <button type="button" class="aba-btn" data-aba="diario"><i data-ic="diario"></i>Diário</button>
   </nav>
 
   <script src="js/icones.js"></script>
