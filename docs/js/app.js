@@ -465,15 +465,26 @@ document.addEventListener('touchend', (ev) => {
   if (Date.now() - a.t > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
   if (window.getSelection && String(window.getSelection())) return;
   const passo = dx < 0 ? 1 : -1;
-  const subs = (aba) => [...(document.querySelector('#aba-' + aba + ' .subabas')?.querySelectorAll(':scope > .subaba') || [])].filter((b) => b.getClientRects().length);
-  // Com sub-abas: anda entre elas; só nas extremidades passa para a aba vizinha
-  const atuais = subs(abaAtual), j = atuais.findIndex((b) => b.getAttribute('aria-selected') === 'true');
-  if (j >= 0 && atuais[j + passo]) { atuais[j + passo].click(); window.scrollTo({ top: 0 }); animarEntrada($('#aba-' + abaAtual), passo); return; }
+  // Sub-abas (inclusive aninhadas, como os grupos de Alimentos): anda pela mais interna primeiro;
+  // só nas extremidades de todas passa para a aba vizinha, entrando pela ponta certa.
+  const visivel = (el) => el.getClientRects().length > 0;
+  const listas = (aba) => [...document.querySelectorAll('#aba-' + aba + ' .subabas')].filter(visivel)
+    .map((l) => [...l.querySelectorAll(':scope > .subaba')].filter(visivel)).filter((l) => l.length);
+  const irPontas = (aba, desde) => {
+    for (let k = desde; k < listas(aba).length; k++) { const l = listas(aba)[k]; (passo > 0 ? l[0] : l[l.length - 1]).click(); }
+  };
+  const atuais = listas(abaAtual);
+  for (let k = atuais.length - 1; k >= 0; k--) {
+    const j = atuais[k].findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    if (j >= 0 && atuais[k][j + passo]) {
+      atuais[k][j + passo].click(); irPontas(abaAtual, k + 1);
+      window.scrollTo({ top: 0 }); animarEntrada($('#aba-' + abaAtual), passo); return;
+    }
+  }
   const i = ABAS.indexOf(abaAtual) + passo;
   if (i < 0 || i >= ABAS.length) return;
   mostrarAba(ABAS[i]);
-  const novas = subs(ABAS[i]);
-  if (novas.length) (passo > 0 ? novas[0] : novas[novas.length - 1]).click();
+  irPontas(ABAS[i], 0);
   window.scrollTo({ top: 0 });
   animarEntrada($('#aba-' + ABAS[i]), passo);
 }, { passive: true });
