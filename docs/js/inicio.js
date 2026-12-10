@@ -60,7 +60,7 @@ let DADOS_INICIAIS = null;
 
 (function iniciar() {
   const SCRIPTS = ['icones', 'dados', 'vacinas', 'leitor-carteira', 'cuidados', 'nutricao', 'leitor-embalagem', 'leitor-nota',
-    'diario', 'app', 'sincronizacao', 'lembretes-padroes', 'novidades', 'extras', 'leitor-documentos', 'registro-rapido'];
+    'diario', 'app', 'sincronizacao', 'lembretes-padroes', 'novidades', 'extras', 'leitor-documentos', 'registro-rapido', 'animacoes'];
   let foi = false;
   function carregarScripts() {
     if (foi) return;

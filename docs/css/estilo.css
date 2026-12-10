@@ -896,14 +896,14 @@ details.raca-retratil > summary { cursor: pointer; list-style: none; display: fl
 details.raca-retratil > summary::-webkit-details-marker { display: none; }
 details.raca-retratil > summary h2 { margin: 0; flex: 1; }
 details.raca-retratil > summary::after { content: '▾'; font-size: 1.1rem; transition: transform .15s; }
-details.raca-retratil:not([open]) > summary::after { transform: rotate(-90deg); }
+details.raca-retratil[open] > summary::after { transform: rotate(180deg); }
 
 /* Cartão retrátil (ex.: Adicionar doença) */
 details.cartao-retratil > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
 details.cartao-retratil > summary::-webkit-details-marker { display: none; }
 details.cartao-retratil > summary h2 { margin: 0; flex: 1; }
 details.cartao-retratil > summary::after { content: '▾'; font-size: 1.1rem; transition: transform .15s; }
-details.cartao-retratil:not([open]) > summary::after { transform: rotate(-90deg); }
+details.cartao-retratil[open] > summary::after { transform: rotate(180deg); }
 details.cartao-retratil[open] > summary { margin-bottom: 10px; }
 
 
@@ -1032,4 +1032,41 @@ details.menu-acoes[open] > summary { background: var(--neutro-fundo); border-col
 /* ---------- iPhone: segue o tamanho de texto do sistema (Ajustes > Tela > Tamanho do Texto) ---------- */
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   html:not([data-texto="grande"]):not([data-texto="maior"]) { font: -apple-system-body; }
+}
+
+/* ---------- Animações (todas desligadas com "reduzir movimento") ---------- */
+.btn, .aba-btn, .subaba { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.btn:active:not(:disabled), .aba-btn:active, .subaba:active { transform: scale(.96); }
+.onda { position: absolute; border-radius: 50%; background: currentColor; opacity: .18; transform: scale(0); pointer-events: none; animation: onda .5s ease-out forwards; }
+@keyframes onda { to { transform: scale(1); opacity: 0; } }
+
+#check-salvo { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 80; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--cartao); color: var(--ok); font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 12px) scale(.9); pointer-events: none; transition: opacity .2s, transform .2s; }
+#check-salvo.mostra { opacity: 1; transform: translate(-50%, 0) scale(1); }
+#check-salvo svg { width: 32px; height: 32px; fill: none; stroke: var(--ok); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+#check-salvo circle { fill: var(--ok-fundo); stroke-width: 3; }
+#check-salvo path { stroke-dasharray: 36; stroke-dashoffset: 36; }
+#check-salvo.mostra path { animation: tracar .35s .1s ease-out forwards; }
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+
+.chuva-patas { position: fixed; inset: 0; z-index: 79; pointer-events: none; overflow: hidden; }
+.chuva-patas svg { position: absolute; top: -40px; width: var(--tam); height: var(--tam); fill: none; stroke: var(--primaria); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: pata-cai 1.6s ease-in forwards; }
+@keyframes pata-cai { from { transform: translateY(0) rotate(0); opacity: 1; } 80% { opacity: 1; } to { transform: translateY(70vh) rotate(var(--giro)); opacity: 0; } }
+
+main details:not(.ajuda):not(.menu-acoes):not(.raca-retratil):not(.cartao-retratil) > summary::after { content: '▾'; margin-left: auto; padding-left: 8px; font-size: 1.1rem; transition: transform .2s; }
+main details[open]:not(.ajuda):not(.menu-acoes):not(.raca-retratil):not(.cartao-retratil) > summary::after { transform: rotate(180deg); }
+main details > summary::-webkit-details-marker { display: none; }
+
+.aba:not([hidden]) > .cartao, .aba:not([hidden]) > div:not([hidden]) > .cartao { animation: cartao-entra .3s ease-out both; }
+.aba > .cartao:nth-child(2), .aba > div > .cartao:nth-child(2) { animation-delay: .04s; }
+.aba > .cartao:nth-child(3), .aba > div > .cartao:nth-child(3) { animation-delay: .08s; }
+.aba > .cartao:nth-child(n+4), .aba > div > .cartao:nth-child(n+4) { animation-delay: .12s; }
+@keyframes cartao-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .aba-btn, .subaba { transition: none; }
+  .btn:active:not(:disabled), .aba-btn:active, .subaba:active { transform: none; }
+  .onda, .chuva-patas { display: none; }
+  #check-salvo, #check-salvo.mostra path { transition: none; animation: none; stroke-dashoffset: 0; }
+  .aba > .cartao, .aba > div > .cartao { animation: none !important; }
+  main details > summary::after { transition: none; }
 }
