@@ -1180,7 +1180,7 @@ const CUIDADOS = {
     nome: 'Parvovirose',
     sinais: ['Fica quieto e para de comer', 'Febre', 'Vômitos e, em 1 a 2 dias, diarreia com sangue', 'Dor na barriga'],
     urgente: 'Vômito com diarreia com sangue, principalmente em filhote ou cão sem vacina: emergência no mesmo dia. Pode matar em poucas horas.',
-    prevenir: 'Vacinação completa do filhote e reforços conforme o veterinário. Até terminar as vacinas, evite chão de rua, praças e contato com cães desconhecidos. O vírus resiste meses no ambiente e a muitos desinfetantes comuns.',
+    prevenir: 'Vacinação completa do filhote e reforços conforme o veterinário. Até terminar as vacinas, evite chão de rua, praças e contato com cães desconhecidos. O vírus resiste meses (até mais de 1 ano) no ambiente e a muitos desinfetantes comuns.',
     inicial: 'Não dê remédio por conta própria e não espere melhorar. Leve ao veterinário logo. Separe dos outros cães e recolha as fezes: o vírus sai nelas por até 3 semanas.',
     quando: 'Principalmente filhotes e cães adultos sem vacina.',
     fontes: [F.msdParvo],

@@ -208,7 +208,7 @@ function diasReceita(t) {
   return 0;
 }
 function horasDoIntervalo(h) {
-  return { 24: ['08:00'], 12: ['08:00', '20:00'], 8: ['06:00', '14:00', '22:00'], 6: ['00:00', '06:00', '12:00', '18:00'], 48: ['08:00'], 72: ['08:00'] }[h] || [];
+  return { 24: ['08:00'], 12: ['08:00', '20:00'], 8: ['06:00', '14:00', '22:00'], 6: ['00:00', '06:00', '12:00', '18:00'] }[h] || []; // a cada 2 ou 3 dias: sem horário fixo (o lembrete diário daria dose a mais)
 }
 function extrairReceita(texto) {
   const linhas = texto.split(/\n/).map((l) => semPontilhado(l.replace(/[|_]{2,}/g, ' '))).filter((l) => l.length > 2);
@@ -278,7 +278,7 @@ $('#receita-resultado').addEventListener('click', (ev) => {
     const horas = [...new Set(v('horas').split(/[,;\s]+/).map((h) => { const m = /^(\d{1,2})[:h.]?(\d{2})?$/.exec(h); return m && Number(m[1]) < 24 && Number(m[2] || 0) < 60 ? `${m[1].padStart(2, '0')}:${(m[2] || '00')}` : ''; }).filter(Boolean))].sort();
     const dias = Number(v('dias'));
     novos.push({ id: novoId(), petId: p.id, nome, dose: v('dose'), frequencia: v('freq'), horarios: '', inicio: hoje, fim: dias > 0 ? somarDias(hoje, dias - 1) : '',
-      doencaId: '', obs: 'Lido da receita', horas, dosesDia: horas.length || null, estoque: null, estoqueData: '', criado: Date.now() });
+      doencaId: '', obs: 'Lido da receita', horas, dosesDia: horas.length || (r.intervalo > 24 ? Math.round((24 / r.intervalo) * 100) / 100 : null), estoque: null, estoqueData: '', criado: Date.now() });
   });
   if (!novos.length) { statusDoc('receita', 'Marque pelo menos um remédio com nome.', 'erro-leitura'); return; }
   estado.remedios.push(...novos);
