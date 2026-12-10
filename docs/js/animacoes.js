@@ -138,3 +138,15 @@ document.addEventListener('click', (ev) => {
     anim.onfinish = fim;
   }
 });
+
+/* ---------- Menu "⋯": não deixa a lista sair da tela em celulares estreitos ---------- */
+document.addEventListener('toggle', (ev) => {
+  const d = ev.target;
+  if (!d.classList?.contains('menu-acoes') || !d.open) return;
+  const lista = d.querySelector('.menu-acoes-lista');
+  if (!lista) return;
+  lista.style.left = ''; lista.style.right = '';
+  const r = lista.getBoundingClientRect(), W = document.documentElement.clientWidth;
+  if (r.right > W - 8) { lista.style.left = 'auto'; lista.style.right = '0'; }
+  if (lista.getBoundingClientRect().left < 8) { lista.style.right = 'auto'; lista.style.left = (8 - d.getBoundingClientRect().left) + 'px'; }
+}, true);

@@ -1070,3 +1070,6 @@ main details > summary::-webkit-details-marker { display: none; }
   .aba > .cartao, .aba > div > .cartao { animation: none !important; }
   main details > summary::after { transition: none; }
 }
+
+/* Link dentro de frase: fica na linha do texto (não estica a altura da linha) */
+p .link, .dica-campo .link, #resumo-det .link { display: inline; min-height: 0; line-height: inherit; vertical-align: baseline; }

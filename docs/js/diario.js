@@ -151,7 +151,7 @@ function renderGastos() {
       </li>`;
   };
   const antigos = regs.filter((g) => mesDe(g.data) !== mesAtual);
-  $('#lista-gastos').innerHTML = doMes.length ? doMes.map(item).join('') : `<li class="vazio">${vazioIlustrado('moedas', 'Nenhum gasto neste mês.', 'Adicionar gasto', 'diario|gastos|#gasto-valor')}</li>`;
+  $('#lista-gastos').innerHTML = doMes.length ? doMes.map(item).join('') : '<li class="vazio">Nenhum gasto neste mês.</li>';
   $('#det-gastos-antigos').hidden = !antigos.length;
   $('#lista-gastos-antigos').innerHTML = $('#det-gastos-antigos').open ? listaLimitada('gastos-antigos', antigos, item) : '';
   carregarFotos($('#diario-gastos'));
