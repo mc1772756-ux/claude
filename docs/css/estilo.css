@@ -1013,3 +1013,10 @@ details.menu-acoes[open] > summary { background: var(--neutro-fundo); border-col
 .leitor-compacto .leitor-botoes .btn { min-height: 44px; padding: 6px 10px; }
 .leitor-compacto details.ajuda { margin: 4px 0 0; }
 .leitor-compacto details.ajuda:not([open]) > summary { min-height: 32px; font-size: 0.85rem; font-weight: 500; }
+
+/* Troca de aba por deslizar */
+@keyframes aba-entra-dir { from { opacity: .4; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes aba-entra-esq { from { opacity: .4; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.aba.entra-dir { animation: aba-entra-dir .2s ease-out; }
+.aba.entra-esq { animation: aba-entra-esq .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .aba.entra-dir, .aba.entra-esq { animation: none; } }

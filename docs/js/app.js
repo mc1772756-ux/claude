@@ -439,6 +439,40 @@ $('#abas').addEventListener('click', (ev) => {
   if (b) { mostrarAba(b.dataset.aba); window.scrollTo({ top: 0 }); }
 });
 
+/* Deslizar para os lados troca de aba (na ordem da barra).
+   Ignora: itens deslizáveis, campos, gráficos, áreas com rolagem horizontal, janelas abertas e bordas da tela. */
+let toqueAba = null;
+function rolaNaHorizontal(el) {
+  for (; el && el !== document.body; el = el.parentElement) {
+    if (el.scrollWidth > el.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true;
+  }
+  return false;
+}
+document.addEventListener('touchstart', (ev) => {
+  toqueAba = null;
+  if (ev.touches.length !== 1 || $('#abas').hidden) return;
+  const t = ev.touches[0], alvo = ev.target;
+  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+  if (alvo.closest('.deslizavel, input, textarea, select, svg, canvas, [contenteditable], [data-sem-deslizar]')) return;
+  if ([...document.querySelectorAll('[role="dialog"], dialog[open]')].some((d) => d.getClientRects().length)) return;
+  if (rolaNaHorizontal(alvo)) return;
+  toqueAba = { x: t.clientX, y: t.clientY, t: Date.now() };
+}, { passive: true });
+document.addEventListener('touchend', (ev) => {
+  const a = toqueAba; toqueAba = null;
+  if (!a || !ev.changedTouches.length) return;
+  const dx = ev.changedTouches[0].clientX - a.x, dy = ev.changedTouches[0].clientY - a.y;
+  if (Date.now() - a.t > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+  if (window.getSelection && String(window.getSelection())) return;
+  const i = ABAS.indexOf(abaAtual) + (dx < 0 ? 1 : -1);
+  if (i < 0 || i >= ABAS.length) return;
+  mostrarAba(ABAS[i]);
+  window.scrollTo({ top: 0 });
+  const painel = $('#aba-' + ABAS[i]);
+  if (painel) { painel.classList.remove('entra-dir', 'entra-esq'); void painel.offsetWidth; painel.classList.add(dx < 0 ? 'entra-dir' : 'entra-esq'); }
+}, { passive: true });
+document.addEventListener('touchcancel', () => { toqueAba = null; }, { passive: true });
+
 /* ---------- Troca de pet ---------- */
 // Formulários com dados de um pet não podem "vazar" para outro
 function aoTrocarPet() {
