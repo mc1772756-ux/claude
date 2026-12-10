@@ -1037,7 +1037,7 @@ details.menu-acoes[open] > summary { background: var(--neutro-fundo); border-col
 /* ---------- Animações (todas desligadas com "reduzir movimento") ---------- */
 .btn, .aba-btn, .subaba { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
 .btn:active:not(:disabled), .aba-btn:active, .subaba:active { transform: scale(.96); }
-.onda { position: absolute; border-radius: 50%; background: currentColor; opacity: .18; transform: scale(0); pointer-events: none; animation: onda .5s ease-out forwards; }
+.onda { position: absolute; border-radius: 50%; background: currentColor; opacity: .18; transform: scale(0); pointer-events: none; animation: onda .4s ease-out forwards; }
 @keyframes onda { to { transform: scale(1); opacity: 0; } }
 
 #check-salvo { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 80; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--cartao); color: var(--ok); font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 12px) scale(.9); pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -1056,10 +1056,10 @@ main details:not(.ajuda):not(.menu-acoes):not(.raca-retratil):not(.cartao-retrat
 main details[open]:not(.ajuda):not(.menu-acoes):not(.raca-retratil):not(.cartao-retratil) > summary::after { transform: rotate(180deg); }
 main details > summary::-webkit-details-marker { display: none; }
 
-.aba:not([hidden]) > .cartao, .aba:not([hidden]) > div:not([hidden]) > .cartao { animation: cartao-entra .3s ease-out both; }
-.aba > .cartao:nth-child(2), .aba > div > .cartao:nth-child(2) { animation-delay: .04s; }
-.aba > .cartao:nth-child(3), .aba > div > .cartao:nth-child(3) { animation-delay: .08s; }
-.aba > .cartao:nth-child(n+4), .aba > div > .cartao:nth-child(n+4) { animation-delay: .12s; }
+.aba:not([hidden]) > .cartao, .aba:not([hidden]) > div:not([hidden]) > .cartao { animation: cartao-entra .2s ease-out both; }
+.aba > .cartao:nth-child(2), .aba > div > .cartao:nth-child(2) { animation-delay: .03s; }
+.aba > .cartao:nth-child(3), .aba > div > .cartao:nth-child(3) { animation-delay: .06s; }
+.aba > .cartao:nth-child(n+4), .aba > div > .cartao:nth-child(n+4) { animation-delay: .08s; }
 @keyframes cartao-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {

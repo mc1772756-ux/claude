@@ -126,15 +126,15 @@ document.addEventListener('click', (ev) => {
   det.style.overflow = 'hidden';
   const fim = () => { det.style.height = ''; det.style.overflow = ''; det._animando = false; };
   if (det.open) {
-    const anim = det.animate({ height: [inicio + 'px', sum.offsetHeight + 'px'] }, { duration: 200, easing: 'ease-out' });
+    const anim = det.animate({ height: [inicio + 'px', sum.offsetHeight + 'px'] }, { duration: 160, easing: 'ease-out' });
     anim.onfinish = () => { det.open = false; fim(); };
   } else {
     det.open = true;
     const alvo = det.offsetHeight;
-    [...det.children].filter((c) => c !== sum).slice(0, 12).forEach((c, i) => {
-      c.animate({ opacity: [0, 1], transform: ['translateY(6px)', 'none'] }, { duration: 220, delay: 40 + i * 45, easing: 'ease-out', fill: 'backwards' });
+    [...det.children].filter((c) => c !== sum).slice(0, 6).forEach((c, i) => {
+      c.animate({ opacity: [0, 1], transform: ['translateY(6px)', 'none'] }, { duration: 180, delay: i * 25, easing: 'ease-out', fill: 'backwards' });
     });
-    const anim = det.animate({ height: [inicio + 'px', alvo + 'px'] }, { duration: 220, easing: 'ease-out' });
+    const anim = det.animate({ height: [inicio + 'px', alvo + 'px'] }, { duration: 180, easing: 'ease-out' });
     anim.onfinish = fim;
   }
 });
