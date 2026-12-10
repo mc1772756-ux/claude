@@ -481,7 +481,8 @@
         <div id="lemb-status" class="leitura-status" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="cartao">
-        <h2 id="form-compromisso-titulo"><i data-ic="mais"></i>Anotar compromisso</h2>
+        <details class="raca-retratil form-retratil" id="retratil-compromisso">
+        <summary><h2 id="form-compromisso-titulo"><i data-ic="mais"></i>Anotar compromisso</h2></summary>
         <details class="ajuda" data-ajuda="agenda"><summary><i data-ic="info"></i>Como funciona</summary>
           <p>O calendário junta sozinho as próximas vacinas, vermífugos, antipulgas, retornos, fim dos remédios, quando a ração deve acabar, a validade do saco e o aniversário do pet. Aqui você anota o que não está no resto do app, como um banho e tosa ou uma consulta marcada.</p>
         </details>
@@ -525,6 +526,7 @@
             <button type="button" class="btn" id="btn-cancelar-comp" hidden>Cancelar</button>
           </div>
         </form>
+        </details>
       </div>
     </section>
 
@@ -538,7 +540,8 @@
       </div>
       <div id="peso-registro">
       <div class="cartao">
-        <h2><i data-ic="peso"></i>Registrar peso</h2>
+        <details class="raca-retratil form-retratil" id="retratil-peso">
+        <summary><h2><i data-ic="peso"></i>Registrar peso</h2></summary>
         <form id="form-peso" novalidate>
           <div class="linha">
             <label>Data
@@ -554,6 +557,7 @@
           <p class="erro" id="peso-erro" role="alert" hidden></p>
           <button type="submit" class="btn primario">Salvar peso</button>
         </form>
+        </details>
       </div>
 
       <div class="cartao">
@@ -626,15 +630,17 @@
         <div id="racao-resumo"></div>
       </div>
 
-      <div class="cartao" id="cartao-embalagem">
-        <h2><i data-ic="camera"></i>Ler a embalagem</h2>
-        <details class="ajuda" data-ajuda="emb"><summary><i data-ic="info"></i>Como funciona</summary>
+      <div class="cartao leitor-compacto" id="cartao-embalagem">
+        <div class="leitor-topo">
+          <h2><i data-ic="camera"></i>Ler a embalagem</h2>
+          <div class="leitor-botoes" id="embalagem-botoes">
+          <label class="btn pequeno botao-arquivo" title="Tirar foto"><i data-ic="camera"></i>Foto<input type="file" id="embalagem-camera" accept="image/*" capture="environment"></label>
+          <label class="btn pequeno botao-arquivo" title="Escolher da galeria"><i data-ic="imagem"></i>Galeria<input type="file" id="embalagem-galeria" accept="image/*" multiple></label>
+          </div>
+        </div>
+        <details class="ajuda" data-fechada data-ajuda="emb"><summary><i data-ic="info"></i>Como funciona</summary>
           <p>Fotografe a frente, o verso (tabela de alimentação) e a lateral (energia metabolizável), de perto e com o pacote inclinado para não refletir a luz. O app lê o texto no próprio aparelho e preenche marca, tamanho do saco, energia, validade, características e as gramas por dia. Até 3 fotos por leitura.</p>
         </details>
-        <div class="linha-botoes" id="embalagem-botoes">
-          <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="embalagem-camera" accept="image/*" capture="environment"></label>
-          <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="embalagem-galeria" accept="image/*" multiple></label>
-        </div>
         <div class="fotos-emb" id="embalagem-fotos"></div>
         <div class="linha-botoes" id="embalagem-acoes" hidden>
           <button type="button" class="btn primario" id="btn-ler-embalagem">Ler embalagem</button>
@@ -763,7 +769,8 @@
           <div id="triagem-conteudo"></div>
         </div>
         <div class="cartao">
-          <h2 id="form-sintoma-titulo">Registrar sintoma</h2>
+          <details class="raca-retratil form-retratil" id="retratil-sintoma">
+          <summary><h2 id="form-sintoma-titulo">Registrar sintoma</h2></summary>
           <form id="form-sintoma" novalidate>
             <input type="hidden" id="sintoma-id">
             <label>O que aconteceu
@@ -799,6 +806,7 @@
               <button type="button" class="btn" id="btn-cancelar-sintoma" hidden>Cancelar</button>
             </div>
           </form>
+          </details>
         </div>
         <div class="cartao">
           <h2>Últimos 30 dias</h2>
@@ -813,16 +821,18 @@
 
       <!-- Consultas e exames -->
       <div id="diario-consultas" hidden>
-        <div class="cartao" id="cartao-exame">
-          <h2><i data-ic="gota"></i>Exames de sangue</h2>
-          <details class="ajuda" data-ajuda="exame"><summary><i data-ic="info"></i>Como funciona</summary>
+        <div class="cartao leitor-compacto" id="cartao-exame">
+          <div class="leitor-topo">
+            <h2><i data-ic="gota"></i>Exames de sangue</h2>
+            <div class="leitor-botoes" id="exame-botoes">
+            <label class="btn pequeno botao-arquivo" title="Tirar foto"><i data-ic="camera"></i>Foto<input type="file" id="exame-camera" accept="image/*" capture="environment"></label>
+            <label class="btn pequeno botao-arquivo" title="Escolher da galeria"><i data-ic="imagem"></i>Galeria<input type="file" id="exame-galeria" accept="image/*"></label>
+            <label class="btn pequeno botao-arquivo"><i data-ic="enviar"></i>PDF<input type="file" id="exame-arquivo" accept="application/pdf,.pdf"></label>
+            </div>
+          </div>
+          <details class="ajuda" data-fechada data-ajuda="exame"><summary><i data-ic="info"></i>Como funciona</summary>
             <p>Fotografe o resultado impresso (uma página por vez) ou escolha o arquivo PDF do laboratório (até 10 páginas). O app lê no aparelho os valores, compara com a referência do próprio laboratório (ou, se não achar, com uma referência geral para cães e gatos) e marca o que está alto ou baixo. Confira os números antes de salvar. A foto não fica guardada.</p>
           </details>
-          <div class="linha-botoes" id="exame-botoes">
-            <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="exame-camera" accept="image/*" capture="environment"></label>
-            <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="exame-galeria" accept="image/*"></label>
-            <label class="btn pequeno botao-arquivo"><i data-ic="enviar"></i>Escolher arquivo (PDF)<input type="file" id="exame-arquivo" accept="application/pdf,.pdf"></label>
-          </div>
           <div class="fotos-emb" id="exame-fotos"></div>
           <div class="leitura-status" id="exame-status" role="status" aria-live="polite" hidden></div>
           <div id="exame-resultado" hidden></div>
@@ -912,9 +922,9 @@
               <select id="raca-guia"></select>
             </label>
             <div id="grupos-cuidados"></div>
+            <p class="nota aviso-raca">Informações gerais sobre predisposições descritas na literatura veterinária. Não substituem a consulta: leve esta lista ao veterinário e pergunte quais exames fazem sentido para o seu pet.</p>
           </details>
         </div>
-        <p class="nota aviso-raca">Informações gerais sobre predisposições descritas na literatura veterinária. Não substituem a consulta: leve esta lista ao veterinário e pergunte quais exames fazem sentido para o seu pet.</p>
       </div>
       <div class="cartao" id="cartao-socorros">
         <details class="raca-retratil">
@@ -924,22 +934,25 @@
         </details>
       </div>
 
-      <div class="cartao" id="cartao-carteira">
-        <h2><i data-ic="camera"></i>Ler carteira de vacinação</h2>
-        <details class="ajuda" data-ajuda="carteira"><summary><i data-ic="info"></i>Como funciona</summary>
+      <div class="cartao leitor-compacto" id="cartao-carteira">
+        <div class="leitor-topo">
+          <h2><i data-ic="camera"></i>Ler carteira de vacinação</h2>
+          <div class="leitor-botoes" id="carteira-botoes">
+          <label class="btn pequeno botao-arquivo" title="Tirar foto"><i data-ic="camera"></i>Foto<input type="file" id="carteira-camera" accept="image/*" capture="environment"></label>
+          <label class="btn pequeno botao-arquivo" title="Escolher da galeria"><i data-ic="imagem"></i>Galeria<input type="file" id="carteira-galeria" accept="image/*"></label>
+          </div>
+        </div>
+        <details class="ajuda" data-fechada data-ajuda="carteira"><summary><i data-ic="info"></i>Como funciona</summary>
           <p>Fotografe uma página da carteira, reta e com boa luz. O app lê no próprio aparelho as etiquetas das vacinas (V10, V4, antirrábica, Vanguard, Nobivac, Rabisin…) e as datas, e monta a lista para você conferir. Datas escritas à mão nem sempre são lidas: confira e corrija antes de salvar. Doses já registradas vêm desmarcadas.</p>
         </details>
-        <div class="linha-botoes" id="carteira-botoes">
-          <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="carteira-camera" accept="image/*" capture="environment"></label>
-          <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="carteira-galeria" accept="image/*"></label>
-        </div>
         <div class="fotos-emb" id="carteira-fotos"></div>
         <div class="leitura-status" id="carteira-status" role="status" aria-live="polite" hidden></div>
         <div id="carteira-resultado" hidden></div>
       </div>
 
       <div class="cartao">
-        <h2 id="form-saude-titulo">Registrar vacina, vermífugo ou antipulgas</h2>
+        <details class="raca-retratil form-retratil" id="retratil-saude">
+        <summary><h2 id="form-saude-titulo">Registrar vacina, vermífugo ou antipulgas</h2></summary>
         <form id="form-saude" novalidate>
           <input type="hidden" id="saude-id">
           <div class="segmentos" role="radiogroup" aria-label="Tipo">
@@ -969,6 +982,7 @@
             <button type="button" class="btn" id="btn-cancelar-saude" hidden>Cancelar</button>
           </div>
         </form>
+        </details>
       </div>
 
       <div class="cartao" id="cartao-plano-vacinas">
@@ -1113,15 +1127,17 @@
           </form>
         </details>
 
-        <div class="cartao" id="cartao-receita">
-          <h2><i data-ic="papel"></i>Ler receita do veterinário</h2>
-          <details class="ajuda" data-ajuda="receita"><summary><i data-ic="info"></i>Como funciona</summary>
+        <div class="cartao leitor-compacto" id="cartao-receita">
+          <div class="leitor-topo">
+            <h2><i data-ic="papel"></i>Ler receita do veterinário</h2>
+            <div class="leitor-botoes" id="receita-botoes">
+            <label class="btn pequeno botao-arquivo" title="Tirar foto"><i data-ic="camera"></i>Foto<input type="file" id="receita-camera" accept="image/*" capture="environment"></label>
+            <label class="btn pequeno botao-arquivo" title="Escolher da galeria"><i data-ic="imagem"></i>Galeria<input type="file" id="receita-galeria" accept="image/*"></label>
+            </div>
+          </div>
+          <details class="ajuda" data-fechada data-ajuda="receita"><summary><i data-ic="info"></i>Como funciona</summary>
             <p>Fotografe a receita inteira, reta e com boa luz. O app lê no aparelho o nome dos remédios, a dose, de quantas em quantas horas e por quantos dias, e monta os horários. Confira tudo antes de salvar: letra de mão nem sempre é lida. A foto não fica guardada.</p>
           </details>
-          <div class="linha-botoes" id="receita-botoes">
-            <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="receita-camera" accept="image/*" capture="environment"></label>
-            <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="receita-galeria" accept="image/*"></label>
-          </div>
           <div class="fotos-emb" id="receita-fotos"></div>
           <div class="leitura-status" id="receita-status" role="status" aria-live="polite" hidden></div>
           <div id="receita-resultado" hidden></div>
@@ -1228,21 +1244,24 @@
           </div>
           <div id="gastos-resumo"></div>
         </div>
-        <div class="cartao" id="cartao-nota">
-          <h2><i data-ic="nota"></i>Ler nota fiscal</h2>
-          <details class="ajuda" data-ajuda="nota"><summary><i data-ic="info"></i>Como funciona</summary>
+        <div class="cartao leitor-compacto" id="cartao-nota">
+          <div class="leitor-topo">
+            <h2><i data-ic="nota"></i>Ler nota fiscal</h2>
+            <div class="leitor-botoes" id="nota-botoes">
+            <label class="btn pequeno botao-arquivo" title="Tirar foto"><i data-ic="camera"></i>Foto<input type="file" id="nota-camera" accept="image/*" capture="environment"></label>
+            <label class="btn pequeno botao-arquivo" title="Escolher da galeria"><i data-ic="imagem"></i>Galeria<input type="file" id="nota-galeria" accept="image/*"></label>
+            </div>
+          </div>
+          <details class="ajuda" data-fechada data-ajuda="nota"><summary><i data-ic="info"></i>Como funciona</summary>
             <p>Fotografe a nota ou o cupom inteiro, reto e com boa luz. O app lê no próprio aparelho a data, o valor total, a loja e os itens, sugere a categoria (ração, veterinário, remédios…) e lança o gasto. A foto fica guardada junto com o gasto.</p>
           </details>
-          <div class="linha-botoes" id="nota-botoes">
-            <label class="btn pequeno botao-arquivo"><i data-ic="camera"></i>Tirar foto<input type="file" id="nota-camera" accept="image/*" capture="environment"></label>
-            <label class="btn pequeno botao-arquivo"><i data-ic="imagem"></i>Escolher da galeria<input type="file" id="nota-galeria" accept="image/*"></label>
-          </div>
           <div class="fotos-emb" id="nota-fotos"></div>
           <div class="leitura-status" id="nota-status" role="status" aria-live="polite" hidden></div>
           <div id="nota-resultado" hidden></div>
         </div>
         <div class="cartao">
-          <h2 id="form-gasto-titulo">Adicionar gasto</h2>
+          <details class="raca-retratil form-retratil" id="retratil-gasto">
+          <summary><h2 id="form-gasto-titulo">Adicionar gasto</h2></summary>
           <form id="form-gasto" novalidate>
             <input type="hidden" id="gasto-id">
             <div class="linha">
@@ -1261,6 +1280,7 @@
               <button type="button" class="btn" id="btn-cancelar-gasto" hidden>Cancelar</button>
             </div>
           </form>
+          </details>
         </div>
         <div class="cartao">
           <h2>Lançamentos</h2>
@@ -1314,20 +1334,7 @@
     <button type="button" class="aba-btn" data-aba="diario"><i data-ic="diario"></i>Diário</button>
   </nav>
 
-  <script src="js/icones.js"></script>
-  <script src="js/dados.js"></script>
-  <script src="js/vacinas.js"></script>
-  <script src="js/leitor-carteira.js"></script>
-  <script src="js/cuidados.js"></script>
-  <script src="js/nutricao.js"></script>
-  <script src="js/leitor-embalagem.js"></script>
-  <script src="js/leitor-nota.js"></script>
-  <script src="js/diario.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/sincronizacao.js"></script>
-  <script src="js/lembretes-padroes.js"></script>
-  <script src="js/novidades.js"></script>
-  <script src="js/extras.js"></script>
-  <script src="js/leitor-documentos.js"></script>
+  <!-- js/inicio.js abre o banco de dados e então carrega o resto do app, na ordem -->
+  <script src="js/inicio.js"></script>
 
 </body></html>

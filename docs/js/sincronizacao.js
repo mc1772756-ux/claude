@@ -66,7 +66,7 @@ function anotarTrocaDeRacao(antes, depois) {
 }
 sanearEstado(estado); // mesmas regras para os dados daqui e os que vêm de fora
 tirarFotografia();
-window.addEventListener('storage', (ev) => { if (ev.key === CHAVE) { sanearEstado(estado); tirarFotografia(); if (typeof versaoDados === 'number') versaoDados++; } });
+window.addEventListener('diario-pet-externo', () => { sanearEstado(estado); tirarFotografia(); if (typeof versaoDados === 'number') versaoDados++; });
 
 /* ---------- Juntar dois estados ---------- */
 function venceRemoto(r, l) {

@@ -129,7 +129,7 @@ function editarSaude(id) {
   $('#form-saude-titulo').textContent = `Editar ${TIPOS[r.tipo].nome.toLowerCase()}: ${r.nome}`;
   $('#btn-salvar-saude').textContent = 'Salvar alterações';
   $('#btn-cancelar-saude').hidden = false;
-  $('#form-saude').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  abrirAte('#form-saude', 'center');
 }
 
 // Atalho: "Registrar nova dose" já preenche tipo e nome
@@ -141,7 +141,7 @@ function novaDose(id) {
   atualizarSugestoes();
   $('#saude-nome').value = r.nome;
   sugerirProximaDose();
-  $('#form-saude').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  abrirAte('#form-saude', 'center');
   $('#saude-proxima').focus({ preventScroll: true });
 }
 
@@ -223,9 +223,9 @@ function renderSaude() {
           ${atual ? seloStatus(statusDose(r.proxima)) : '<span class="selo neutro">Dose anterior</span>'}
           <div class="acoes">
             ${atual ? `<button type="button" class="btn pequeno" data-nova-dose="${r.id}">+ Nova dose</button>` : ''}
-            ${atual ? botoesAgenda(r) : ''}
-            <button type="button" class="btn pequeno" data-editar-saude="${r.id}">Editar</button>
-            <button type="button" class="btn pequeno perigo" data-remover-saude="${r.id}">Excluir</button>
+            ${menuAcoes(`${atual ? botoesAgenda(r) : ''}
+              <button type="button" class="btn pequeno" data-editar-saude="${r.id}">Editar</button>
+              <button type="button" class="btn pequeno perigo" data-remover-saude="${r.id}">Excluir</button>`)}
           </div>
         </div>
       </li>`;
@@ -467,7 +467,7 @@ $('#plano-vacinas').addEventListener('click', (ev) => {
     const ultimo = dosesDaVacina(v, p.id).pop();
     $('#saude-nome').value = ultimo ? ultimo.nome : v.sugestao;
     sugerirProximaDose();
-    $('#form-saude').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    abrirAte('#form-saude', 'center');
     $('#saude-data').focus({ preventScroll: true });
   }
 });

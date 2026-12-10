@@ -377,7 +377,7 @@ function editarCompromisso(id) {
   $('#form-compromisso-titulo').innerHTML = `${ic('agenda')}Editar compromisso`;
   $('#btn-salvar-comp').textContent = 'Salvar alterações';
   $('#btn-cancelar-comp').hidden = false;
-  $('#form-compromisso').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  abrirAte('#form-compromisso', 'center');
 }
 $('#btn-cancelar-comp').addEventListener('click', limparFormCompromisso);
 $('#comp-repetir').addEventListener('change', () => { $('#comp-ate-rot').hidden = !$('#comp-repetir').value; });
@@ -458,10 +458,9 @@ function aoTrocarPet() {
 }
 
 /* ---------- Mudanças vindas de outra aba/janela ---------- */
-window.addEventListener('storage', (ev) => {
-  if (ev.key !== CHAVE) return;
-  const antes = estado.petAtual;
-  estado = carregar();
+// dados.js já recarregou `estado` (BroadcastChannel do banco, ou evento storage no modo localStorage)
+window.addEventListener('diario-pet-externo', (ev) => {
+  const antes = ev.detail.antes;
   const sumiu = (campo, lista) => $(campo).value && !lista.some((r) => r.id === $(campo).value);
   if (estado.petAtual !== antes || sumiu('#saude-id', estado.saude) || sumiu('#doenca-id', estado.doencas) || sumiu('#remedio-id', estado.remedios)) aoTrocarPet();
   else renderTudo();
@@ -866,7 +865,9 @@ aplicarCor(corFundo);
 /* ---------- App instalável (PWA) ---------- */
 const MODO_APP = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  // Os scripts entram depois do banco abrir (js/inicio.js): a página pode já ter terminado de carregar
+  const registrarSW = () => { navigator.serviceWorker.register('sw.js').catch(() => {}); };
+  if (document.readyState === 'complete') registrarSW(); else window.addEventListener('load', registrarSW);
 }
 // Pede ao navegador para não apagar os dados quando faltar espaço
 if (navigator.storage && navigator.storage.persist) {

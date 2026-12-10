@@ -1,4 +1,4 @@
-/* Diário do Pet — dados salvos no navegador (localStorage + IndexedDB para fotos) */
+/* Diário do Pet — dados salvos no aparelho (IndexedDB; localStorage se o IndexedDB não abrir; fotos em outro banco) */
 'use strict';
 
 const CHAVE = 'diario-pet-v1';
@@ -142,15 +142,54 @@ function normalizarEstado(e) {
   return e;
 }
 
-function carregar() {
+/* ---------- Onde os dados ficam ----------
+   'idb': IndexedDB (aberto em js/inicio.js antes deste arquivo), um registro por coleção + "meta".
+   'ls': localStorage (só quando o IndexedDB não abre), um texto JSON com tudo, como antes. */
+let modoDados = typeof DADOS_INICIAIS === 'object' && DADOS_INICIAIS ? 'idb' : 'ls';
+let ultimoGravado = {};   // chave -> texto já gravado no banco: cada mudança regrava só o que mudou
+let migrarDoLS = false;   // 1ª abertura com o banco: leva os dados do localStorage para ele
+let gravacaoBloqueada = false; // os dados estão no banco, mas ele não abriu agora: não grava em outro lugar
+const lerLSSeguro = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+function ajustarLegado(e) {
+  // Castração passou a ficar no cadastro do pet (antes só na calculadora ECC)
+  for (const p of e.pets) if (p && p.castrado === undefined && typeof p.nutri?.castrado === 'boolean') p.castrado = p.nutri.castrado;
+  return e;
+}
+// Estado -> registros do banco ({ meta, pets, pesos, ... } como texto JSON)
+function partesDoEstado(e) {
+  const meta = {};
+  for (const [k, v] of Object.entries(e)) if (!COLECOES.includes(k)) meta[k] = v;
+  const out = { meta: JSON.stringify(meta) };
+  for (const k of COLECOES) out[k] = JSON.stringify(e[k] || []);
+  return out;
+}
+function carregarDoBanco(d) {
+  const e = estadoVazio();
+  const ruins = {};
+  for (const [k, txt] of Object.entries(d)) {
+    if (k !== 'meta' && !COLECOES.includes(k)) continue; // chave de versão mais nova ou cópia: não mexe
+    try {
+      const v = JSON.parse(txt);
+      if (k === 'meta') { if (v && typeof v === 'object') Object.assign(e, v); } else e[k] = v;
+    } catch (err) { ruins[k] = txt; }
+  }
+  ultimoGravado = {};
+  for (const k of ['meta', ...COLECOES]) if (typeof d[k] === 'string' && !(k in ruins)) ultimoGravado[k] = d[k];
+  if (Object.keys(ruins).length) {
+    // Não deixa o próximo salvar apagar o que não deu para ler: guarda uma cópia antes
+    const bruto = JSON.stringify(ruins);
+    BANCO.gravar({ ['danificado-' + Date.now()]: bruto }).catch(() => {});
+    dadosDanificados = { chave: 'banco', bruto };
+  }
+  return ajustarLegado(normalizarEstado(e));
+}
+function carregarDoLS() {
   let bruto = null;
   try {
     bruto = localStorage.getItem(CHAVE);
     if (!bruto) return estadoVazio();
-    const e = normalizarEstado(Object.assign(estadoVazio(), JSON.parse(bruto)));
-    // Castração passou a ficar no cadastro do pet (antes só na calculadora ECC)
-    for (const p of e.pets) if (p.castrado === undefined && typeof p.nutri?.castrado === 'boolean') p.castrado = p.nutri.castrado;
-    return e;
+    return ajustarLegado(normalizarEstado(Object.assign(estadoVazio(), JSON.parse(bruto))));
   } catch (e) {
     console.warn('Falha ao ler dados salvos', e);
     // Não deixa o próximo salvar apagar os dados ilegíveis: guarda uma cópia antes
@@ -162,32 +201,112 @@ function carregar() {
     return estadoVazio();
   }
 }
+function carregar() {
+  if (modoDados === 'idb') {
+    if (Object.keys(DADOS_INICIAIS).some((k) => k === 'meta' || COLECOES.includes(k))) return carregarDoBanco(DADOS_INICIAIS);
+    // Banco vazio: primeira vez nesta versão. Traz o que estava no localStorage.
+    if (lerLSSeguro(CHAVE)) migrarDoLS = true;
+    return carregarDoLS();
+  }
+  // Sem banco agora, mas os dados já moraram nele: mostra o que der e não grava por cima de nada
+  if (lerLSSeguro('diario-pet-banco') === 'idb' && !lerLSSeguro(CHAVE)) gravacaoBloqueada = true;
+  return carregarDoLS();
+}
 
 let dadosDanificados = null; // { chave, bruto }: dados salvos que não puderam ser lidos (avisa e oferece baixar)
 let estado = carregar();
 
-// Limite do navegador para o app: cerca de 5 MB. Avisa antes de chegar lá.
+// Avisa as outras abas/janelas abertas do app que os dados mudaram
+const canalDados = 'BroadcastChannel' in window ? new BroadcastChannel('diario-pet-dados') : null;
+function mudouDeFora(antes) { window.dispatchEvent(new CustomEvent('diario-pet-externo', { detail: { antes } })); }
+if (canalDados) {
+  canalDados.onmessage = async () => {
+    if (modoDados !== 'idb') return;
+    try {
+      const d = await BANCO.lerTudo();
+      const antes = estado.petAtual;
+      estado = carregarDoBanco(d);
+      mudouDeFora(antes);
+    } catch (e) { console.warn('dados de outra aba', e); }
+  };
+}
+window.addEventListener('storage', (ev) => {
+  if (modoDados !== 'ls' || ev.key !== CHAVE) return;
+  const antes = estado.petAtual;
+  estado = carregarDoLS();
+  mudouDeFora(antes);
+});
+
+function avisoArmazenamento(e) {
+  const av = document.getElementById('aviso-armazenamento');
+  if (!av) return;
+  const cheio = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+  av.dataset.cheio = cheio ? '1' : '';
+  av.textContent = cheio
+    ? 'O espaço deste aparelho para o app acabou e a última mudança NÃO foi salva. Faça um backup agora (Configurações) e apague fotos ou registros antigos que não precisa mais.'
+    : gravacaoBloqueada
+      ? 'Não consegui abrir os dados guardados agora, então as mudanças NÃO estão sendo salvas. Feche o app por completo e abra de novo.'
+      : 'Não foi possível salvar neste navegador (modo anônimo ou armazenamento bloqueado). Os dados serão perdidos ao fechar.';
+  av.hidden = false;
+}
+function gravouBem() {
+  const av = document.getElementById('aviso-armazenamento');
+  if (av && !dadosDanificados) { av.dataset.cheio = ''; av.hidden = true; } // salvou: some o aviso de erro anterior
+}
+
+// Leva os dados do localStorage para o banco (uma vez). Depois do banco confirmar, tira do localStorage
+// (guarda uma cópia com outro nome, por segurança).
+if (migrarDoLS) {
+  const partes = partesDoEstado(estado);
+  ultimoGravado = { ...partes };
+  BANCO.gravar(partes).then(() => {
+    const bruto = lerLSSeguro(CHAVE);
+    try {
+      localStorage.removeItem(CHAVE);
+      localStorage.setItem('diario-pet-banco', 'idb');
+      if (bruto) localStorage.setItem(CHAVE + '-antes-do-banco', bruto);
+    } catch (e) { /* sem espaço para a cópia: os dados já estão no banco */ }
+  }).catch((e) => {
+    console.warn('Não deu para levar os dados ao IndexedDB; seguindo no localStorage', e);
+    modoDados = 'ls';
+    ultimoGravado = {};
+  });
+}
+if (gravacaoBloqueada) setTimeout(() => avisoArmazenamento(null), 0);
+
+// Limite do localStorage: cerca de 5 MB. Avisa antes de chegar lá (só sem o banco).
 const LIMITE_AVISO = 4e6;
 function salvar() {
   const av = document.getElementById('aviso-armazenamento');
-  let json = '';
+  if (gravacaoBloqueada) { avisoArmazenamento(null); return; }
   try {
     if (typeof carimbarMudancas === 'function') carimbarMudancas();
-    json = JSON.stringify(estado);
-    localStorage.setItem(CHAVE, json);
-    if (av && !dadosDanificados) { av.dataset.cheio = ''; av.hidden = json.length < LIMITE_AVISO; } // salvou: some o aviso de erro anterior
-    if (av && !dadosDanificados && json.length >= LIMITE_AVISO) {
-      av.textContent = `Os dados do app estão perto do limite deste navegador (${(json.length / 1e6).toFixed(1).replace('.', ',')} MB de ~5 MB). Faça um backup (Configurações) para não correr risco.`;
+    if (modoDados === 'idb') {
+      const partes = partesDoEstado(estado);
+      const mudou = {};
+      for (const [k, txt] of Object.entries(partes)) if (ultimoGravado[k] !== txt) mudou[k] = txt;
+      if (Object.keys(mudou).length) {
+        Object.assign(ultimoGravado, mudou);
+        BANCO.gravar(mudou).then(() => {
+          gravouBem();
+          if (canalDados) canalDados.postMessage('mudou');
+        }).catch((e) => {
+          for (const [k, txt] of Object.entries(mudou)) if (ultimoGravado[k] === txt) delete ultimoGravado[k]; // tenta de novo na próxima
+          avisoArmazenamento(e);
+        });
+      }
+    } else {
+      const json = JSON.stringify(estado);
+      localStorage.setItem(CHAVE, json);
+      gravouBem();
+      if (av && !dadosDanificados && json.length >= LIMITE_AVISO) {
+        av.hidden = false;
+        av.textContent = `Os dados do app estão perto do limite deste navegador (${(json.length / 1e6).toFixed(1).replace('.', ',')} MB de ~5 MB). Faça um backup (Configurações) para não correr risco.`;
+      }
     }
     if (typeof aposSalvar === 'function') aposSalvar();
   } catch (e) {
-    if (!av) return;
-    const cheio = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
-    av.dataset.cheio = cheio ? '1' : '';
-    av.textContent = cheio
-      ? 'O espaço deste navegador para o app acabou e a última mudança NÃO foi salva. Faça um backup agora (Configurações) e apague fotos ou registros antigos que não precisa mais.'
-      : 'Não foi possível salvar neste navegador (modo anônimo ou armazenamento bloqueado). Os dados serão perdidos ao fechar.';
-    av.hidden = false;
+    avisoArmazenamento(e);
   }
 }
 
@@ -210,6 +329,24 @@ if (dadosDanificados) {
 
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = (sel) => document.querySelector(sel);
+// Ações menos usadas de um item ficam atrás de um botão "⋯"
+function menuAcoes(html) {
+  if (!String(html).trim()) return '';
+  return `<details class="menu-acoes"><summary class="btn pequeno" aria-label="Mais ações" title="Mais ações">⋯</summary><div class="menu-acoes-lista">${html}</div></details>`;
+}
+// Um menu aberto por vez; toque fora fecha
+document.addEventListener('click', (ev) => {
+  const aqui = ev.target.closest('details.menu-acoes');
+  document.querySelectorAll('details.menu-acoes[open]').forEach((d) => { if (d !== aqui) d.open = false; });
+});
+// Abre os <details> em volta do elemento (formulários recolhidos) e rola até ele
+function abrirAte(el, bloco = 'start') {
+  if (typeof el === 'string') el = $(el);
+  if (!el) return null;
+  for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+  el.scrollIntoView({ behavior: 'smooth', block: bloco });
+  return el;
+}
 
 // Confirmação no próprio botão: o 1º toque pede confirmação, o 2º executa.
 // (Evita confirm(), que é bloqueado em alguns visualizadores.)

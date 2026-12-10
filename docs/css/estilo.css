@@ -949,3 +949,67 @@ label.botao-arquivo { flex: 0 1 auto; min-width: min(max-content, 100%); }
 .hora-sel > span { font-weight: 700; color: var(--texto); }
 /* dentro de um bloco retrátil o título não tem margem embaixo: o "Como funciona" não sobe por cima dele */
 details.raca-retratil > summary + details.ajuda { margin-top: 10px; }
+
+/* ---------- Botão flutuante "+" (registro rápido) ---------- */
+.rr-fab {
+  position: fixed; z-index: 7;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--primaria); color: var(--primaria-texto);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  transition: transform .15s;
+}
+.rr-fab svg.ic { width: 26px; height: 26px; margin: 0; }
+.rr-fab[aria-expanded="true"] { transform: rotate(45deg); }
+.rr-fab:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+body { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); } /* o "+" não cobre o fim da página */
+body.digitando .rr-fab, body:has(#sem-pets:not([hidden])) .rr-fab, body:has(#abas[hidden]) .rr-fab,
+body:has(#tutorial:not([hidden])) .rr-fab, body.imprimindo .rr-fab { display: none; }
+.rr-fundo { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; justify-content: center; }
+.rr-fundo[hidden] { display: none; }
+.rr-folha {
+  width: 100%; max-width: 560px; background: var(--cartao); color: var(--texto);
+  border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .2);
+}
+.rr-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.rr-cabeca h2 { margin: 0; font-size: 1.1rem; }
+.rr-cabeca h2 span { color: var(--texto-2); font-weight: 600; }
+.rr-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rr-item {
+  font: inherit; font-size: 0.82rem; line-height: 1.2; color: var(--texto);
+  background: var(--neutro-fundo); border: 1px solid var(--borda); border-radius: 12px;
+  min-height: 78px; padding: 10px 6px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+}
+.rr-item[hidden] { display: none; }
+.rr-item svg.ic { width: 24px; height: 24px; margin: 0; color: var(--primaria); }
+.rr-item:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.rr-item:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .rr-fab, .rr-item:active { transition: none; transform: none; } }
+
+/* ---------- Menu "⋯" de ações de um item ---------- */
+details.menu-acoes { position: relative; display: block; }
+details.menu-acoes > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; font-size: 1.2rem; font-weight: 800; line-height: 1; letter-spacing: 1px; }
+details.menu-acoes > summary::-webkit-details-marker { display: none; }
+details.menu-acoes[open] > summary { background: var(--neutro-fundo); border-color: var(--primaria); }
+/* Abre por cima do que vem embaixo, sem empurrar a lista */
+.menu-acoes-lista {
+  position: absolute; z-index: 8; top: calc(100% + 4px); left: 0;
+  min-width: 190px; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+.menu-acoes-lista .btn { width: 100%; display: flex; align-items: center; text-align: left; border-color: transparent; background: none; }
+.menu-acoes-lista .btn:hover { background: var(--neutro-fundo); }
+.menu-acoes-lista a.btn { text-decoration: none; }
+
+/* ---------- Leitores por foto: título e botões numa linha ---------- */
+.leitor-compacto .leitor-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.leitor-compacto .leitor-topo h2 { flex: 1 1 12em; margin: 0; font-size: 1rem; }
+.leitor-compacto .leitor-botoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.leitor-compacto .leitor-botoes .btn { min-height: 44px; padding: 6px 10px; }
+.leitor-compacto details.ajuda { margin: 4px 0 0; }
+.leitor-compacto details.ajuda:not([open]) > summary { min-height: 32px; font-size: 0.85rem; font-weight: 500; }

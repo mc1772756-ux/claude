@@ -528,11 +528,11 @@ function renderClinico() {
           ${ativo && estoqueRemedio(r) ? (() => { const e = estoqueRemedio(r); return `<span class="selo ${e.diasRestantes <= 3 ? 'perto' : 'neutro'}">Restam ~${fmtNum(e.restante, e.restante % 1 ? 1 : 0)} doses (${plural(e.diasRestantes, 'dia', 'dias')})</span>`; })() : ''}
           ${ativo && r.horas && r.horas.length ? `<div class="secundario">${ic('relogio')} Lembrete: ${r.horas.join(', ')}</div>` : ''}
           <div class="acoes">
-            ${ativo && r.horas && r.horas.length ? botoesEvento('rem-' + r.id, eventosRemedio(r)) : ''}
-            <button type="button" class="btn pequeno" data-editar-remedio="${r.id}">Editar</button>
-            ${ativo && r.inicio <= hojeISO() ? `<button type="button" class="btn pequeno" data-encerrar-remedio="${r.id}">Encerrar</button>` : ''}
             ${!ativo ? `<button type="button" class="btn pequeno" data-reativar-remedio="${r.id}">Voltar a usar</button>` : ''}
-            <button type="button" class="btn pequeno perigo" data-remover-remedio="${r.id}">Excluir</button>
+            ${menuAcoes(`${ativo && r.horas && r.horas.length ? botoesEvento('rem-' + r.id, eventosRemedio(r)) : ''}
+              <button type="button" class="btn pequeno" data-editar-remedio="${r.id}">Editar</button>
+              ${ativo && r.inicio <= hojeISO() ? `<button type="button" class="btn pequeno" data-encerrar-remedio="${r.id}">Encerrar</button>` : ''}
+              <button type="button" class="btn pequeno perigo" data-remover-remedio="${r.id}">Excluir</button>`)}
           </div>
         </div>
       </li>`;

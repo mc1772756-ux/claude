@@ -71,7 +71,7 @@ $('#diario-gastos').addEventListener('click', (ev) => {
     $('#form-gasto-titulo').textContent = 'Editar gasto';
     $('#btn-salvar-gasto').textContent = 'Salvar alterações';
     $('#btn-cancelar-gasto').hidden = false;
-    $('#form-gasto').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    abrirAte('#form-gasto');
   }
   if ((b = ev.target.closest('[data-remover-gasto]')) && pedeConfirmacao(b)) {
     if ($('#gasto-id').value === b.dataset.removerGasto) limparFormGasto();
@@ -317,7 +317,7 @@ $('#diario-sintomas').addEventListener('click', (ev) => {
     $('#btn-salvar-sintoma').textContent = 'Salvar alterações';
     $('#btn-cancelar-sintoma').hidden = false;
     atualizarAlertaSintoma();
-    $('#form-sintoma').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    abrirAte('#form-sintoma');
   }
   if ((b = ev.target.closest('[data-remover-sintoma]')) && pedeConfirmacao(b)) {
     const s = estado.sintomas.find((x) => x.id === b.dataset.removerSintoma);
@@ -734,6 +734,6 @@ function irPara(aba, sub) {
 function ajudaVista(chave) { try { return localStorage.getItem('diario-pet-ajuda-' + chave) === '1'; } catch (e) { return false; } }
 function marcarAjuda(chave) { try { localStorage.setItem('diario-pet-ajuda-' + chave, '1'); } catch (e) { /* ignora */ } }
 document.querySelectorAll('details.ajuda').forEach((d) => {
-  d.open = !ajudaVista(d.dataset.ajuda);
+  d.open = !d.hasAttribute('data-fechada') && !ajudaVista(d.dataset.ajuda); // leitores por foto: começa fechada
   d.addEventListener('toggle', () => { if (!d.open) marcarAjuda(d.dataset.ajuda); });
 });

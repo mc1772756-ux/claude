@@ -4,7 +4,7 @@
    Leitor de fotos (ocr/, ~10 MB, inclui digitos.json: rede de dígitos à mão): só é baixado na primeira vez que alguém usa o leitor
    e depois sai sempre do guardado (sem baixar de novo a cada uso).
    Ao mudar a lista de arquivos ou o leitor, aumente a VERSAO. */
-const VERSAO = 'diario-pet-v83';
+const VERSAO = 'diario-pet-v84';
 const CACHE_LEMBRETES = 'diario-pet-lembretes'; // resumo dos lembretes escrito pela página (não apagar na atualização)
 const ARQUIVOS = [
   './',
@@ -18,6 +18,7 @@ const ARQUIVOS = [
   './qr/jsQR.min.js',
   './fontes/nunito.woff2',
   './css/estilo.css',
+  './js/inicio.js',
   './js/icones.js',
   './js/dados.js',
   './js/vacinas.js',
@@ -33,6 +34,7 @@ const ARQUIVOS = [
   './js/novidades.js',
   './js/extras.js',
   './js/leitor-documentos.js',
+  './js/registro-rapido.js',
 ];
 
 self.addEventListener('install', (ev) => {
