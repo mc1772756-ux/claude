@@ -464,13 +464,22 @@ document.addEventListener('touchend', (ev) => {
   const dx = ev.changedTouches[0].clientX - a.x, dy = ev.changedTouches[0].clientY - a.y;
   if (Date.now() - a.t > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
   if (window.getSelection && String(window.getSelection())) return;
-  const i = ABAS.indexOf(abaAtual) + (dx < 0 ? 1 : -1);
+  const passo = dx < 0 ? 1 : -1;
+  const subs = (aba) => [...(document.querySelector('#aba-' + aba + ' .subabas')?.querySelectorAll(':scope > .subaba') || [])].filter((b) => b.getClientRects().length);
+  // Com sub-abas: anda entre elas; só nas extremidades passa para a aba vizinha
+  const atuais = subs(abaAtual), j = atuais.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+  if (j >= 0 && atuais[j + passo]) { atuais[j + passo].click(); window.scrollTo({ top: 0 }); animarEntrada($('#aba-' + abaAtual), passo); return; }
+  const i = ABAS.indexOf(abaAtual) + passo;
   if (i < 0 || i >= ABAS.length) return;
   mostrarAba(ABAS[i]);
+  const novas = subs(ABAS[i]);
+  if (novas.length) (passo > 0 ? novas[0] : novas[novas.length - 1]).click();
   window.scrollTo({ top: 0 });
-  const painel = $('#aba-' + ABAS[i]);
-  if (painel) { painel.classList.remove('entra-dir', 'entra-esq'); void painel.offsetWidth; painel.classList.add(dx < 0 ? 'entra-dir' : 'entra-esq'); }
+  animarEntrada($('#aba-' + ABAS[i]), passo);
 }, { passive: true });
+function animarEntrada(painel, passo) {
+  if (painel) { painel.classList.remove('entra-dir', 'entra-esq'); void painel.offsetWidth; painel.classList.add(passo > 0 ? 'entra-dir' : 'entra-esq'); }
+}
 document.addEventListener('touchcancel', () => { toqueAba = null; }, { passive: true });
 
 /* ---------- Troca de pet ---------- */
