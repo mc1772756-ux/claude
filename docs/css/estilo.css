@@ -526,6 +526,8 @@ body::before, .topo, .abas { transition: background-color .2s; }
 html { font-size: 110%; }
 body { font-size: 0.875rem; }
 input, select, textarea { font-size: max(16px, 1rem) !important; }
+html[data-texto="grande"] input, html[data-texto="grande"] select, html[data-texto="grande"] textarea { font-size: max(18px, 1rem) !important; }
+html[data-texto="maior"] input, html[data-texto="maior"] select, html[data-texto="maior"] textarea { font-size: max(20px, 1rem) !important; }
 .grafico .eixo { font-size: 12px; }
 
 /* ---------- App instalável e backup ---------- */
@@ -1039,6 +1041,8 @@ details.menu-acoes[open] > summary { background: var(--neutro-fundo); border-col
 .btn:active:not(:disabled), .aba-btn:active, .subaba:active { transform: scale(.96); }
 .onda { position: absolute; border-radius: 50%; background: currentColor; opacity: .18; transform: scale(0); pointer-events: none; animation: onda .4s ease-out forwards; }
 @keyframes onda { to { transform: scale(1); opacity: 0; } }
+/* overflow: hidden (para a onda) pode cortar o foco: contorno por dentro, com anel da cor do cartão para aparecer também no botão selecionado */
+.btn:focus-visible, .aba-btn:focus-visible, .subaba:focus-visible { outline: 2px solid var(--primaria); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--cartao); }
 
 #check-salvo { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 80; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--cartao); color: var(--ok); font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 12px) scale(.9); pointer-events: none; transition: opacity .2s, transform .2s; }
 #check-salvo.mostra { opacity: 1; transform: translate(-50%, 0) scale(1); }
