@@ -65,7 +65,7 @@ async function registrarAvisosEmSegundoPlano() {
     return true;
   } catch (e) { return false; }
 }
-// Avisos do celular: ficam só em ⚙️ Configurações
+// Avisos do celular: ficam só em Configurações
 function renderNotif() {
   const st = $('#cfg-notif-status'), b = $('#cfg-notif-ativar'), t = $('#cfg-notif-teste');
   if (!st) return;
@@ -593,9 +593,9 @@ function ajustarLote(mudouTipo = false) {
   const misto = new Set(marcados.map((p) => p.especie)).size > 1;
   const aviso = $('#lote-aviso-especie');
   aviso.hidden = !(misto && t !== 'banho');
-  aviso.textContent = t === 'antipulgas'
-    ? '⚠️ Cães e gatos juntos: muitos antipulgas de cão (com permetrina) são tóxicos para gatos. Confirme que o produto serve para cada um.'
-    : '⚠️ Cães e gatos juntos: confira se o produto e a dose servem para cada espécie e peso.';
+  aviso.innerHTML = ic('alerta') + ' ' + (t === 'antipulgas'
+    ? 'Cães e gatos juntos: muitos antipulgas de cão (com permetrina) são tóxicos para gatos. Confirme que o produto serve para cada um.'
+    : 'Cães e gatos juntos: confira se o produto e a dose servem para cada espécie e peso.');
 }
 $('#btn-abrir-lote').addEventListener('click', abrirLote);
 $('#btn-cancelar-lote').addEventListener('click', () => { $('#cartao-lote').hidden = true; });

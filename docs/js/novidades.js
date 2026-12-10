@@ -23,7 +23,7 @@ const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort
 // Par de cores (tema claro, tema escuro) com texto legível por cima e sobre o fundo
 function coresDoTom(h, s) {
   let lc = 46; while (lc > 15 && (contraste(hslHex(h, s, lc), '#ffffff') < 4.6 || contraste(hslHex(h, s, lc), '#eef0f3') < 4.6)) lc -= 2;
-  let le = 58; while (le < 90 && (contraste(hslHex(h, s, le), '#111111') < 6 || contraste(hslHex(h, s, le), '#1c1d20') < 4.6)) le += 2;
+  let le = 58; while (le < 90 && (contraste(hslHex(h, s, le), '#111111') < 6 || contraste(hslHex(h, s, le), '#1c1d20') < 4.6 || contraste(hslHex(h, s, le), '#2a2c31') < 4.5)) le += 2;
   return [hslHex(h, s, lc), hslHex(h, s, le)];
 }
 // Cor da foto: o tom mais presente entre os pixels coloridos (ignora cinzas, pretos e brancos)

@@ -771,7 +771,7 @@ function renderPeso() {
     const forte = Math.abs(pct) > 10;
     vp.hidden = false;
     vp.className = 'dica-campo' + (forte ? ' txt-erro' : '');
-    vp.textContent = `${forte ? '⚠️ ' : ''}Variação em ${diasEntre(ref.data, ultimoPeso.data)} dias: ${pct > 0 ? '+' : ''}${fmtNum(pct, 1)}% (${fmtKg(ref.kg)} → ${fmtKg(ultimoPeso.kg)}).`
+    vp.innerHTML = (forte ? ic('alerta') + ' ' : '') + `Variação em ${diasEntre(ref.data, ultimoPeso.data)} dias: ${pct > 0 ? '+' : ''}${fmtNum(pct, 1)}% (${fmtKg(ref.kg)} → ${fmtKg(ultimoPeso.kg)}).`
       + (forte ? ' Mudança de mais de 10% em um mês merece conversa com o veterinário.' : '');
   } else vp.hidden = true;
 }

@@ -100,7 +100,7 @@ function renderBanho() {
         <div class="info"><div class="principal">${fmtData(r.data)} · ${nomeTipo(r)}</div><div class="secundario">${textoHaDias(r.data)}</div></div>
         <button type="button" class="btn pequeno perigo" data-remover-banho="${r.id}">Excluir</button>
       </li>`).join('')
-    : '<li class="vazio">Sem registros.</li>';
+    : `<li class="vazio">${vazioIlustrado('banho', 'Nenhum banho ou tosa registrado ainda.', 'Registrar banho', 'saude|prevencao|#banho-data')}</li>`;
 }
 
 // Próximo banho e próxima tosa na agenda (só depois do primeiro registro de cada um)
@@ -571,7 +571,7 @@ function renderClinico() {
   };
   const abertas = ds.filter((d) => d.situacao !== 'curada');
   const curadas = ds.filter((d) => d.situacao === 'curada');
-  $('#lista-doencas').innerHTML = abertas.length ? abertas.map(itemDoenca).join('') : '<li class="vazio">Nenhuma doença registrada.</li>';
+  $('#lista-doencas').innerHTML = abertas.length ? abertas.map(itemDoenca).join('') : `<li class="vazio">${vazioIlustrado('saude', 'Nenhuma doença registrada. Que bom!', 'Registrar doença', 'saude|clinico|#doenca-nome')}</li>`;
   $('#det-doencas-curadas').hidden = !curadas.length;
   $('#lista-doencas-curadas').innerHTML = curadas.map(itemDoenca).join('');
 
