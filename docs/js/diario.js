@@ -90,6 +90,45 @@ function reaisBloco(v, n) {
   const m = partesReais(v);
   return m ? `<span class="moeda">${esc(m[1] || 'R$')}</span> <span class="valor" style="--n:${Math.max(n || 0, m[2].length)}">${esc(m[2])}</span>` : `<span class="valor">${esc(fmtReais(v))}</span>`;
 }
+// Painel do ano: previsão do total do ano, 12 meses e categorias em 12 meses
+function painelGastosAno(regs) {
+  const hoje = hojeISO(), ano = hoje.slice(0, 4), mesN = Number(hoje.slice(5, 7));
+  const soma = (l) => l.reduce((s, g) => s + g.valor, 0);
+  const meses12 = [];
+  for (let i = 11; i >= 0; i--) { const d = dataLocal(hoje); d.setDate(1); d.setMonth(d.getMonth() - i); meses12.push(mesDe(paraISO(d))); }
+  const tot12 = meses12.map((m) => [m, soma(regs.filter((g) => mesDe(g.data) === m))]);
+  const max12 = Math.max(...tot12.map(([, v]) => v), 1);
+  const doAno = soma(regs.filter((g) => g.data.startsWith(ano)));
+  // ritmo: média dos meses completos com registro (até 12), contando também os meses vazios entre eles
+  const completos = tot12.slice(0, 11);
+  const primeiro = completos.findIndex(([, v]) => v > 0);
+  const base = primeiro >= 0 ? completos.slice(primeiro) : [];
+  const ritmo = base.length ? base.reduce((s, [, v]) => s + v, 0) / base.length : 0;
+  const doMesAtual = tot12[11][1];
+  const previsao = doAno + Math.max(0, ritmo - doMesAtual) + ritmo * (12 - mesN);
+  const ini12 = meses12[0] + '-01';
+  const ult12 = regs.filter((g) => g.data >= ini12);
+  const total12 = soma(ult12);
+  const cat12 = Object.keys(CATEGORIAS).map((k) => [k, soma(ult12.filter((g) => g.categoria === k))]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  return `<details class="historico painel-gastos"><summary>Painel do ano e previsão</summary>
+    <dl class="fatos">
+      <div><dt>Gasto em ${ano} até agora</dt><dd>${fmtReais(doAno)}</dd></div>
+      ${ritmo ? `<div><dt>Previsão para ${ano}</dt><dd>${fmtReais(previsao)}</dd></div>
+      <div><dt>Ritmo mensal</dt><dd>${fmtReais(ritmo)}</dd></div>` : ''}
+    </dl>
+    ${ritmo ? `<p class="dica-campo">A previsão soma o que já foi gasto em ${ano} com a média dos meses anteriores (${plural(base.length, 'mês', 'meses')}) para o que falta do ano.</p>` : `<p class="dica-campo">A previsão aparece depois do primeiro mês completo com gastos.</p>`}
+    <h3>Últimos 12 meses</h3>
+    <ul class="barras">${tot12.map(([m, v]) => `
+      <li class="${m === tot12[11][0] ? 'atual' : ''}"><span class="rot">${fmtMes(m)}</span>
+        <span class="trilho"><span class="barra" style="width:${v ? Math.max(2, (v / max12) * 100) : 0}%"></span></span>
+        <span class="val">${fmtReais(v)}</span></li>`).join('')}</ul>
+    ${cat12.length ? `<h3>Por categoria em 12 meses</h3>
+    <ul class="barras categorias">${cat12.map(([k, v]) => `
+      <li><span class="rot">${CATEGORIAS[k]}</span>
+        <span class="trilho"><span class="barra" style="width:${Math.max(2, (v / cat12[0][1]) * 100)}%"></span></span>
+        <span class="val">${fmtReais(v)} <span class="delta">${Math.round((v / total12) * 100)}%</span></span></li>`).join('')}</ul>` : ''}
+  </details>`;
+}
 function renderGastos() {
   const p = petAtual();
   $('#gastos-escopo-pet').textContent = p.nome;
@@ -133,7 +172,8 @@ function renderGastos() {
       <li><span class="rot">${CATEGORIAS[k]}</span>
         <span class="trilho"><span class="barra" style="width:${Math.max(2, (v / porCat[0][1]) * 100)}%"></span></span>
         <span class="val">${fmtReais(v)} ${deltaCat(k, v)}</span></li>`).join('')}</ul>
-    <p class="dica-campo">▲▼ comparam cada categoria com o mês passado.</p>` : ''}`
+    <p class="dica-campo">▲▼ comparam cada categoria com o mês passado.</p>` : ''}
+    ${painelGastosAno(regs)}`
     : vazioIlustrado('moedas', 'Nenhum gasto ainda. Consultas com valor e sacos de ração com preço entram sozinhos.', 'Adicionar gasto', 'diario|gastos|#gasto-valor');
 
   const item = (g) => {

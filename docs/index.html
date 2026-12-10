@@ -171,11 +171,7 @@
       </div>
       <div class="backup">
         <h3>Backup</h3>
-        <details class="ajuda" data-ajuda="backup"><summary><i data-ic="info"></i>Como funciona</summary><p>Seus dados ficam só neste aparelho. Exporte um backup de vez em quando (ou antes de trocar de celular) e guarde no Drive, e-mail ou WhatsApp.</p><p>Com senha, o arquivo fica criptografado: sem a senha ninguém consegue ler (nem dá para recuperar se você esquecer). Ao importar, você pode <strong>juntar</strong> com o que já está no aparelho (nada se perde; vale a edição mais recente) ou <strong>substituir</strong> tudo.</p></details>
-        <label class="check"><input type="checkbox" id="backup-com-senha"> Proteger com senha</label>
-        <label id="backup-senha-rot" hidden>Senha do backup
-          <input type="password" id="backup-senha" autocomplete="new-password" minlength="4" placeholder="mínimo 4 caracteres">
-        </label>
+        <details class="ajuda" data-ajuda="backup"><summary><i data-ic="info"></i>Como funciona</summary><p>Seus dados ficam só neste aparelho. Exporte um backup de vez em quando (ou antes de trocar de celular) e guarde no Drive, e-mail ou WhatsApp.</p><p>Guarde o arquivo em um lugar seu: ele não tem senha. Backups antigos com senha continuam abrindo (o app pede a senha). Ao importar, você pode <strong>juntar</strong> com o que já está no aparelho (nada se perde; vale a edição mais recente) ou <strong>substituir</strong> tudo.</p></details>
         <div class="linha-botoes">
           <button type="button" class="btn pequeno" id="btn-exportar"><i data-ic="baixar"></i>Exportar backup</button>
           <label class="btn pequeno botao-arquivo"><i data-ic="enviar"></i>Importar backup<input type="file" id="arquivo-backup"></label>
@@ -183,7 +179,7 @@
         <div id="backup-status" class="leitura-status" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="backup">
-        <h3>Sincronizar com outro celular</h3>
+        <h3>Sincronizar ou compartilhar com a família</h3>
         <p class="dica-campo" style="margin:0 0 8px">Junta os dados de dois aparelhos (o seu e o de outra pessoa da família, ou o celular antigo e o novo) direto de um para o outro, sem passar por nenhum servidor.</p>
         <button type="button" class="btn pequeno" id="btn-abrir-sync"><i data-ic="celular"></i>Sincronizar agora</button>
       </div>
@@ -223,7 +219,7 @@
 
     <!-- ===================== SINCRONIZAR (aparelho ↔ aparelho, sem servidor) ===================== -->
     <section id="painel-sync" class="cartao" hidden>
-      <h2><i data-ic="celular"></i>Sincronizar com outro celular</h2>
+      <h2><i data-ic="celular"></i>Sincronizar ou compartilhar com a família</h2>
       <details class="ajuda" data-ajuda="sync"><summary><i data-ic="info"></i>Como funciona</summary>
         <p>Os dois celulares conversam direto entre si (WebRTC) e trocam os dados criptografados. Nenhum servidor guarda nada. Para eles se acharem, um mostra um código QR e o outro lê com a câmera — duas vezes, uma em cada sentido.</p>
         <p>Depois, cada aparelho fica com a <strong>junção</strong> dos dois: nada se perde; se o mesmo registro foi editado nos dois, vale a edição mais recente; o que foi apagado em um é apagado no outro. As fotos também vão.</p>
@@ -231,6 +227,10 @@
         <p>Para os celulares se acharem em redes diferentes, o app consulta um servidor público (STUN do Google/Cloudflare) que só informa o endereço de rede do aparelho; os dados do app não passam por ele.</p>
       </details>
       <div id="sync-inicio">
+        <label>O que juntar
+          <select id="sync-escopo"></select>
+        </label>
+        <p class="dica-campo">Para compartilhar um pet com a família, escolha “Só” esse pet nos dois celulares. Os outros pets e a casa (contatos, lugares, areia e tapete) não saem nem entram. Repita sempre que quiser atualizar.</p>
         <p>Abra esta tela nos dois celulares. Em um deles:</p>
         <div class="linha-botoes">
           <button type="button" class="btn primario" id="sync-btn-mostrar"><i data-ic="celular"></i>Começar (mostra o código)</button>

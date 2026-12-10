@@ -210,8 +210,34 @@ function syncProgresso(html, classe = '') {
 }
 function syncInstrucao(txt) { $('#sync-instrucao').innerHTML = txt; }
 
+// Compartilhar com a família: juntar todos os pets ou só um (o resto do aparelho não sai nem entra)
+function soUmPet(e, petId, filtrarApagados = false) {
+  if (!petId) return e;
+  const r = { ...e };
+  for (const k of COLECOES) {
+    if (k === 'pets') r.pets = (e.pets || []).filter((p) => p && p.id === petId);
+    else if (COLECOES_CASA.includes(k)) r[k] = [];
+    else r[k] = (e[k] || []).filter((x) => x && x.petId === petId);
+  }
+  if (filtrarApagados) { // exclusões que chegam: só as de registros deste pet que existem aqui
+    const meus = new Set(['pets:' + petId]);
+    for (const k of COLECOES) for (const x of estado[k] || []) if (x && x.petId === petId) meus.add(k + ':' + x.id);
+    const ap = {};
+    for (const [c, t] of Object.entries(e.sync?.apagados || {})) if (meus.has(c)) ap[c] = t;
+    r.sync = { ...(e.sync || {}), apagados: ap };
+  }
+  return r;
+}
+function preencherEscolhaSync() {
+  const sel = $('#sync-escopo');
+  const atual = sel.value;
+  sel.innerHTML = '<option value="">Todos os pets e a casa</option>' + estado.pets.map((p) => `<option value="${esc(p.id)}">Só ${esc(p.nome)}</option>`).join('');
+  sel.value = estado.pets.some((p) => p.id === atual) ? atual : '';
+}
+const escopoSync = () => { const v = $('#sync-escopo').value; return estado.pets.some((p) => p.id === v) ? v : ''; };
 function abrirSync() {
   fecharConfig();
+  preencherEscolhaSync();
   $('#painel-sync').hidden = false;
   reiniciarSync();
   $('#painel-sync').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -566,7 +592,7 @@ function configurarCanal(dc) {
 function estadoParaEnviar() {
   carimbarMudancas();
   salvar();
-  const { petAtual, ...resto } = estado;
+  const { petAtual, ...resto } = soUmPet(estado, escopoSync());
   return resto;
 }
 async function aoAbrirCanal() {
@@ -582,7 +608,8 @@ async function aoAbrirCanal() {
 async function tratarMsg(m) {
   if (m.t === 'estado') {
     if (m.app !== 'diario-do-pet' || !m.estado || !Array.isArray(m.estado.pets)) { syncProgresso('O outro aparelho mandou dados que não são do Diário do Pet.', 'erro-leitura'); return; }
-    Sync.stats = aplicarEstadoRemoto(m.estado);
+    const so = escopoSync();
+    Sync.stats = aplicarEstadoRemoto(so ? soUmPet(m.estado, so, true) : m.estado);
     Sync.juntou = true;
     renderListaPets();
     const faltam = [];
@@ -594,7 +621,7 @@ async function tratarMsg(m) {
     await enviarMsg({ t: 'pedir-fotos', ids: faltam });
   } else if (m.t === 'pedir-fotos') {
     // só envia fotos que podem sair do aparelho (sintomas e consultas), mesmo que o outro peça outras
-    const permitidas = new Set(idsDeFotos());
+    const permitidas = new Set(idsDeFotos(soUmPet(estado, escopoSync())));
     for (const id of (m.ids || []).slice(0, 2000)) {
       if (!permitidas.has(id)) continue;
       let url = cacheFotos.get(id);
@@ -623,7 +650,8 @@ async function verSeTerminou() {
   renderListaPets();
   syncInstrucao('');
   const fotos = [Sync.fotosRecebidas ? plural(Sync.fotosRecebidas, 'foto recebida', 'fotos recebidas') : '', Sync.fotosEnviadas ? plural(Sync.fotosEnviadas, 'foto enviada', 'fotos enviadas') : ''].filter(Boolean).join(', ');
-  syncProgresso(`<strong>Pronto! Os dois celulares estão com os mesmos dados</strong> ${resumoJuncao(Sync.stats)}${fotos ? `<br>${fotos}.` : ''}`, 'ok-leitura');
+  const so = estado.pets.find((p) => p.id === escopoSync());
+  syncProgresso(`<strong>${so ? `Pronto! Os dados de ${esc(so.nome)} estão iguais nos dois celulares` : 'Pronto! Os dois celulares estão com os mesmos dados'}</strong> ${resumoJuncao(Sync.stats)}${fotos ? `<br>${fotos}.` : ''}`, 'ok-leitura');
   $('#sync-cancelar').textContent = 'Fechar';
   try { localStorage.setItem('diario-pet-ultima-sync', new Date().toISOString()); } catch (e) { /* ignora */ }
   marcarAjuda('sync');

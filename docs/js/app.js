@@ -651,7 +651,7 @@ function montarRelatorio(p) {
   return `<h1>${esc(p.nome)}</h1>
     <p>${info}${p.nascimento && !p.nascAprox ? ` · nasc. ${fmtData(p.nascimento)}` : ''}</p>
     <p style="color:#666;font-size:.85rem">Relatório do Diário do Pet gerado em ${fmtData(hojeISO())}.</p>
-    <h2>Peso (últimos registros)</h2>${tabela(['Data', 'Peso', 'Obs.'], pesos.map((r) => [d(r.data), `${fmtNum(r.kg, 2)} kg`, esc(r.obs || '')]))}
+    <h2>Peso (últimos registros)</h2>${graficoPesoRel(de(estado.pesos))}${tabela(['Data', 'Peso', 'Obs.'], pesos.map((r) => [d(r.data), `${fmtNum(r.kg, 2)} kg`, esc(r.obs || '')]))}
     <h2>Doenças / diagnósticos</h2>${tabela(['Doença', 'Situação', 'Obs.'], doencas.map((r) => [esc(r.nome), esc(r.situacao || ''), esc(r.obs || '')]))}
     <h2>Remédios</h2>${tabela(['Remédio', 'Dose', 'Início', 'Fim', 'Em uso'], remedios.map((r) => [esc(r.nome), esc(r.dose || ''), d(r.inicio), d(r.fim), remedioAtivo(r) ? 'sim' : 'não']))}
     <h2>Vacinas</h2>${prev('vacina')}
@@ -660,6 +660,24 @@ function montarRelatorio(p) {
     <h2>Sintomas recentes</h2>${tabela(['Data', 'Sintoma', 'Intensidade', 'Obs.'], sintomas.map((r) => [d(r.data) + (r.hora ? ' ' + esc(r.hora) : ''), esc(nomeSintoma(r)), esc(r.intensidade || ''), esc(r.obs || '')]))}
     <h2>Consultas e exames</h2>${tabela(['Data', 'Tipo', 'Clínica', 'Motivo / resultado'], consultas.map((r) => [d(r.data), esc((TIPOS_CONSULTA[r.tipo] || TIPOS_CONSULTA.consulta).nome), esc(r.clinica || ''), esc([r.motivo, r.resultado].filter(Boolean).join(' — '))]))}
     ${extrasRelatorio(p, d, tabela)}`;
+}
+// Gráfico simples do peso no relatório (SVG: sai nítido na impressão e no PDF)
+function graficoPesoRel(lista) {
+  const regs = [...lista].filter((r) => r.data && r.kg > 0).sort((a, b) => a.data.localeCompare(b.data)).slice(-30);
+  if (regs.length < 2) return '';
+  const W = 640, H = 200, m = { e: 48, d: 12, t: 12, b: 28 };
+  const t0 = dataLocal(regs[0].data).getTime(), t1 = dataLocal(regs[regs.length - 1].data).getTime() || t0 + 1;
+  let min = Math.min(...regs.map((r) => r.kg)), max = Math.max(...regs.map((r) => r.kg));
+  const folga = Math.max((max - min) * 0.15, 0.1); min -= folga; max += folga;
+  const x = (r) => m.e + ((dataLocal(r.data).getTime() - t0) / Math.max(1, t1 - t0)) * (W - m.e - m.d);
+  const y = (kg) => m.t + (1 - (kg - min) / (max - min)) * (H - m.t - m.b);
+  const pts = regs.map((r) => `${x(r).toFixed(1)},${y(r.kg).toFixed(1)}`).join(' ');
+  const linhas = [0, 0.5, 1].map((f) => { const v = min + (max - min) * f; return `<line x1="${m.e}" x2="${W - m.d}" y1="${y(v)}" y2="${y(v)}" stroke="#ccc"/><text x="${m.e - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11">${fmtNum(v, 1)}</text>`; }).join('');
+  return `<svg class="rel-grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico do peso de ${fmtData(regs[0].data)} a ${fmtData(regs[regs.length - 1].data)}" style="width:100%;max-width:640px;height:auto;font-family:inherit">
+    ${linhas}<polyline points="${pts}" fill="none" stroke="#1b5e20" stroke-width="2"/>
+    ${regs.map((r) => `<circle cx="${x(r).toFixed(1)}" cy="${y(r.kg).toFixed(1)}" r="3" fill="#1b5e20"/>`).join('')}
+    <text x="${m.e}" y="${H - 8}" font-size="11">${fmtData(regs[0].data)}</text><text x="${W - m.d}" y="${H - 8}" font-size="11" text-anchor="end">${fmtData(regs[regs.length - 1].data)}</text>
+  </svg>`;
 }
 // Partes novas no relatório: cirurgias, exames de sangue e medições de doença crônica
 function extrasRelatorio(p, d, tabela) {
@@ -702,10 +720,6 @@ function statusBackup(html, classe = '') {
 }
 let backupPendente = null;
 
-$('#backup-com-senha').addEventListener('change', (ev) => {
-  $('#backup-senha-rot').hidden = !ev.target.checked;
-  if (ev.target.checked) $('#backup-senha').focus();
-});
 
 // Fotos guardadas no IndexedDB que os registros usam
 function idsDeFotos(e = estado) {
@@ -732,19 +746,15 @@ async function guardarFotosRecebidas(fotos) {
 }
 
 $('#btn-exportar').addEventListener('click', async () => {
-  const comSenha = $('#backup-com-senha').checked;
-  const senha = $('#backup-senha').value;
-  if (comSenha && senha.length < 4) { statusBackup('Escolha uma senha com pelo menos 4 caracteres.', 'erro-leitura'); $('#backup-senha').focus(); return; }
   statusBackup('Preparando o backup…');
   let arq, nome;
   try {
     const fotos = await fotosDoEstado();
-    let dados = { app: 'diario-do-pet', formato: 1, exportadoEm: new Date().toISOString(), estado, fotos };
-    if (comSenha) dados = await Cofre.cifrar(dados, senha);
-    nome = `diario-do-pet-backup-${hojeISO()}${comSenha ? '-com-senha' : ''}.json`;
+    const dados = { app: 'diario-do-pet', formato: 1, exportadoEm: new Date().toISOString(), estado, fotos };
+    nome = `diario-do-pet-backup-${hojeISO()}.json`;
     arq = new File([JSON.stringify(dados)], nome, { type: 'application/json' });
   } catch (e) {
-    statusBackup(comSenha ? 'Não consegui criar o backup com senha neste navegador. Tente sem senha.' : 'Não consegui criar o backup neste navegador. Feche outras abas do app e tente de novo.', 'erro-leitura');
+    statusBackup('Não consegui criar o backup neste navegador. Feche outras abas do app e tente de novo.', 'erro-leitura');
     return;
   }
   // No celular, o compartilhar só abre com o toque do usuário: por isso o botão, em vez de chamar direto
@@ -754,7 +764,7 @@ $('#btn-exportar').addEventListener('click', async () => {
       try {
         await navigator.share({ files: [arq], title: 'Backup do Diário do Pet' });
         marcarBackupFeito();
-        statusBackup(`Backup pronto ✓${comSenha ? ' (com senha)' : ''}`, 'ok-leitura');
+        statusBackup('Backup pronto ✓', 'ok-leitura');
       } catch (e) {
         if (e && e.name === 'AbortError') { statusBackup('Backup pronto. Toque em “Salvar ou compartilhar” quando quiser.', 'ok-leitura'); return; }
         baixarBackup(arq, nome);
