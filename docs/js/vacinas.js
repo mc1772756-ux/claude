@@ -251,7 +251,7 @@ const VACINAS_PLANO = {
       txt: 'Cinomose, parvovirose, hepatite, leptospirose e outras. Essencial para todos os cães.' },
     { id: 'raiva', nome: 'Antirrábica', sugestao: 'Antirrábica', essencial: true, serie: 'doses', re: /raiva|r[aá]bica/i, reforcoConfirmar: true,
       inicioSem: 12, intervalo: 0, doses: 1,
-      txt: 'A partir de 3 meses de idade (cartaz do Ministério da Saúde). Gratuita pelo SUS (cartaz da Campanha Nacional, Ministério da Saúde). Confirme o intervalo do reforço com o veterinário ou na bula.' },
+      txt: 'A partir de 3 meses de idade, com reforço a cada 12 meses (Instituto Pasteur/SES-SP, 2025). Gratuita pelo SUS nas campanhas. Na cidade de São Paulo, a prefeitura informa que a vacinação anual é obrigatória por lei; em outras cidades, confira a regra local. Se a bula indicar outro intervalo, siga o veterinário.' },
     { id: 'gripe', nome: 'Gripe / tosse dos canis', sugestao: 'Gripe canina (tosse dos canis)', serie: 'doses', re: /gripe|tosse|bordetel|\bkc\b|pneumo|bronchi|parainfl/i,
       inicioSem: 8, intervalo: 21, doses: 2, reiniciaDias: 548,
       txt: 'Para quem frequenta creche, hotel, banho e tosa, parques ou convive com muitos cães. Injetável: 2 doses; oral ou nasal: 1 dose (siga a bula). Reforço anual.' },
@@ -268,7 +268,7 @@ const VACINAS_PLANO = {
       txt: 'Panleucopenia, rinotraqueíte e calicivirose (a V4 inclui clamidiose; a V5, também a FeLV). Essencial para todos os gatos.' },
     { id: 'raiva', nome: 'Antirrábica', sugestao: 'Antirrábica', essencial: true, serie: 'doses', re: /raiva|r[aá]bica/i, reforcoConfirmar: true,
       inicioSem: 12, intervalo: 0, doses: 1,
-      txt: 'A partir de 3 meses de idade, também para gatos que não saem de casa (cartaz do Ministério da Saúde). Confirme o intervalo do reforço com o veterinário ou na bula.' },
+      txt: 'A partir de 3 meses de idade, também para gatos que não saem de casa, com reforço a cada 12 meses (Instituto Pasteur/SES-SP, 2025). Na cidade de São Paulo, a prefeitura informa que a vacinação anual é obrigatória por lei; em outras cidades, confira a regra local.' },
     { id: 'felv', nome: 'Leucemia felina (FeLV)', sugestao: 'FeLV', serie: 'doses', re: /felv|leucemia|\bv\s?5\b|qu[ií]ntupla/i,
       inicioSem: 8, intervalo: 21, doses: 2, reiniciaDias: 730, essencialSe: (p, meses) => meses !== null && meses < 12,
       txt: 'Faça o teste de FeLV antes. Indicada para gatos com menos de 1 ano e para os que saem de casa ou convivem com gatos que saem. 2 doses com 3–4 semanas, reforço com 1 ano e depois conforme o risco.' },
@@ -330,9 +330,9 @@ function planejarVacina(v, p, regs) {
   let serie = 1;
   for (let i = n - 1; i > 0 && diasEntre(datas[i - 1], datas[i]) <= 60; i--) serie++;
   if (serie < v.doses) return { proxima: somarDias(ult, v.intervalo), rotulo: `${serie + 1}ª dose do esquema inicial`, fonte: 'plano' };
-  // Antirrábica: o intervalo depende da vacina e da campanha local (MSD cita reforço a cada 3 anos nos EUA; o
-  // cartaz do Ministério da Saúde não traz intervalo). A data é só um lembrete para conferir com o veterinário.
-  if (v.reforcoConfirmar) return { proxima: somarMeses(ult, 12), rotulo: 'conferir o reforço com o veterinário (o intervalo depende da vacina e da campanha local)', fonte: 'plano' };
+  // Antirrábica: no Brasil o Instituto Pasteur (Informe Técnico 01/2025, SES-SP) recomenda revacinar a cada 12 meses;
+  // a bula de algumas vacinas permite intervalo maior (MSD cita 3 anos nos EUA). Passada a data, não acusa atraso.
+  if (v.reforcoConfirmar) return { proxima: somarMeses(ult, 12), rotulo: 'reforço anual (Instituto Pasteur/SP); confirme com o veterinário se a bula indicar outro intervalo', fonte: 'plano' };
   return { proxima: somarMeses(ult, 12), rotulo: 'reforço anual', fonte: 'plano' };
 }
 

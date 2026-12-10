@@ -539,7 +539,7 @@ const TRIAGEM = {
     ['Apoia a pata no chão?', [['Sim, manca pouco', 'obs'], ['Apoia pouco', 'breve'], ['Não apoia nada', 'hoje']]],
     ['Tem inchaço, ferida, ou o osso parece torto?', [['Não', 'obs'], ['Inchaço ou ferida', 'hoje'], ['Osso torto / fora do lugar', 'emerg']]],
     ['Chora ou reage quando você toca?', [['Não', 'obs'], ['Sim', 'breve']]],
-    ['Há quanto tempo?', [['Começou hoje', 'obs'], ['Mais de 2 dias', 'breve']]],
+    ['Há quanto tempo?', [['Até 2 dias', 'obs'], ['Mais de 2 dias', 'breve']]],
   ], observar: 'Repouso: sem correr, pular ou subir escada, passeios curtos na guia. Olhe entre os dedos e as unhas (espinho, corte). Não dê remédio de gente para dor (é tóxico). Se não melhorar em 1 a 2 dias, consulta.' },
   coceira: { nome: 'Coceira ou pele', sintoma: 'coceira', perguntas: () => [
     ['O rosto, focinho ou os olhos incharam de repente, ou apareceram placas pelo corpo?', [['Não', 'obs'], ['Sim', 'hoje']]],
@@ -554,7 +554,7 @@ const TRIAGEM = {
   respiracao: { nome: 'Tosse ou espirros', sintoma: 'tosse', perguntas: (p) => [
     ['Está comendo e com energia normal?', [['Sim', 'obs'], ['Não', 'hoje']]],
     ['Tem doença do coração, ou é filhote ou idoso?', [['Não', 'obs'], ['Sim', 'hoje']]],
-    ['Há quanto tempo?', [['Menos de 2 dias', 'obs'], ['Mais de 3 dias', 'breve']]],
+    ['Há quanto tempo?', [['Menos de 3 dias', 'obs'], ['3 dias ou mais', 'breve']]],
     ['Secreção no nariz amarela, verde ou com sangue?', [['Não', 'obs'], ['Sim', 'breve']]],
     ...(p.especie === 'gato' ? [['Está respirando de boca aberta em algum momento?', [['Não', 'obs'], ['Sim', 'emerg']]]] : []),
   ], observar: 'Evite fumaça, perfume e coleira apertada (use peitoral). Conte as respirações dormindo: acima de 30 por minuto, consulta no mesmo dia.' },
@@ -585,6 +585,7 @@ function contatosUrgencia() {
 function renderTriagem() {
   const box = $('#triagem-conteudo'), p = petAtual();
   if (!box || !p) return;
+  if (triagem && triagem.petId !== p.id) triagem = null; // trocou de pet: as perguntas mudam (gato tem uma a mais)
   const t = triagem;
   if (!t || t.passo === 'inicio') {
     box.innerHTML = `<p class="intro">Responda algumas perguntas para saber se ${esc(p.nome)} precisa ir ao veterinário agora, hoje ou se dá para observar. Não substitui o veterinário: na dúvida, ligue.</p>
@@ -623,10 +624,11 @@ function renderTriagem() {
 $('#cartao-triagem').addEventListener('click', (ev) => {
   const p = petAtual();
   if (!p) return;
+  if (triagem && triagem.petId !== p.id) triagem = null;
   let b;
   if ((b = ev.target.closest('[data-triagem]'))) {
     const a = b.dataset.triagem;
-    if (a === 'comecar') triagem = { passo: 'alarmes', alarmes: [], respostas: [], motivos: [] };
+    if (a === 'comecar') triagem = { petId: p.id, passo: 'alarmes', alarmes: [], respostas: [], motivos: [] };
     else if (a === 'cancelar') triagem = null;
     else if (a === 'alarmes-ok') {
       if (triagem.alarmes.length) triagem = { ...triagem, passo: 'resultado', nivel: 'emerg', sintoma: '', motivos: triagem.alarmes.map((i) => ALARMES_TRIAGEM[i].toLowerCase()) };
@@ -738,7 +740,7 @@ const PERIGOSOS = [
   { re: /diclofenac|cataflam|voltaren/, txt: 'Diclofenaco de farmácia humana é perigoso para cães e gatos (úlcera e lesão renal).', esp: ['cao', 'gato'] },
   { re: /nimesulid|nisulid/, txt: 'Nimesulida de farmácia humana não é segura para cães e gatos.', esp: ['cao', 'gato'] },
   { re: /\baas\b|aspirina|acido acetilsalicilico|melhoral/, txt: 'Aspirina (AAS): doses altas podem matar gatos. Cães toleram melhor, mas o uso prolongado causa úlcera no estômago. Intoxicação causa apatia, febre, respiração rápida e convulsões. Fonte: Manual Veterinário MSD.', esp: ['gato'] },
-  { re: /permetrin|advantix|pulvex|scalibor|seresto cao|frontline tri.?act/, txt: 'Produto com permetrina (ou feito para cães): permetrina é um piretroide. Piretroides podem causar salivação, tremores, incoordenação e, em casos graves, convulsões e morte. Em caso de suspeita, procure o veterinário. Fonte: Manual Veterinário MSD (inseticidas).', esp: ['gato'] },
+  { re: /permetrin|advantix|pulvex|scalibor|seresto cao|frontline tri.?act/, txt: 'Produto com permetrina (ou feito para cães): gatos são muito sensíveis à permetrina, e antipulgas de cão aplicado em gato pode matar. Piretroides podem causar salivação, tremores, incoordenação e, em casos graves, convulsões e morte. Em caso de suspeita, procure o veterinário. Fonte: Manual Veterinário MSD (inseticidas).', esp: ['gato'] },
   { re: /pseudoefedrin|descongestion|claritin d|allegra d/, txt: 'Descongestionante (pseudoefedrina) intoxica cães e gatos.', esp: ['cao', 'gato'] },
   { re: /xilitol|xylitol/, txt: 'Xilitol causa queda forte de açúcar no sangue e lesão no fígado em cães.', esp: ['cao'] },
   { re: /\bzinco\b|oxido de zinco|hipogl/, txt: 'Pomadas com óxido de zinco (como as de assadura) causam problema se o pet lamber em grande quantidade. Use só o que o veterinário indicar.', esp: ['cao', 'gato'] },
@@ -782,8 +784,8 @@ function htmlInfoRemedio(nome, dose, p, outros = []) {
     if (info.mdr1 && p.especie === 'cao' && RACAS_MDR1.test(normalizar(p.raca))) partes.push(`<p class="urgente">${ic('urgente')} ${esc(p.raca)} pode ter o gene MDR1: ivermectina pode intoxicar. Só com orientação do veterinário.</p>`);
     const c = conferirDose({ nome, dose }, p);
     if (c) partes.push(c.fora
-      ? `<p class="nota-raca">${ic('alerta')} ${fmtNum(c.mg, c.mg % 1 ? 2 : 0)} mg para ${fmtKg(c.kg)} = ${fmtNum(c.mgkg, 2)} mg/kg, ${c.fora} da faixa usual do Manual Veterinário MSD (${fmtNum(c.lo, 2)} a ${fmtNum(c.hi, 2)} mg/kg por dose). Pode ser intencional: confirme com o veterinário antes de dar.</p>`
-      : `<p class="nota">Dose: ${fmtNum(c.mgkg, 2)} mg/kg, dentro da faixa usual do Manual Veterinário MSD.</p>`);
+      ? `<p class="nota-raca">${ic('alerta')} ${fmtNum(c.mg, c.mg % 1 ? 2 : 0)} mg para ${fmtKg(c.kg)} = ${fmtNum(c.mgkg, 2)} mg/kg, ${c.fora} da faixa usual de referência veterinária (Plumb's: ${fmtNum(c.lo, 2)} a ${fmtNum(c.hi, 2)} mg/kg por dose). Pode ser intencional: confirme com o veterinário antes de dar.</p>`
+      : `<p class="nota">Dose: ${fmtNum(c.mgkg, 2)} mg/kg, dentro da faixa usual de referência veterinária (Plumb's).</p>`);
     const juntos = outros.map((o) => infoRemedio(o.nome)).filter(Boolean);
     if ((info.aine && juntos.some((o) => o.aine && o.n !== info.n)) || (info.aine && juntos.some((o) => o.cortico)) || (info.cortico && juntos.some((o) => o.aine)))
       partes.push(`<p class="urgente">${ic('urgente')} Junto com outro anti-inflamatório ou corticoide em uso: a combinação aumenta muito o risco de úlcera. Confirme com o veterinário.</p>`);
