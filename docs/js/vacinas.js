@@ -433,14 +433,32 @@ function avisosPlano(p) {
 }
 
 // No formulário: sugere a próxima dose pelo plano ao digitar o nome e a data
+function proximaPeloHistorico(tipo, nome, data, petId, id) {
+  const n = nome.toLowerCase();
+  const ant = estado.saude.filter((r) => r.petId === petId && r.id !== id && r.tipo === tipo && r.nome.trim().toLowerCase() === n && r.proxima > r.data && r.data <= data)
+    .sort((a, b) => b.data.localeCompare(a.data))[0];
+  if (!ant) return null;
+  const dias = diasEntre(ant.data, ant.proxima);
+  return { proxima: somarDias(data, dias), dias };
+}
 function sugerirProximaDose() {
   const p = petAtual();
   const dica = $('#saude-proxima-dica');
   const campo = $('#saude-proxima');
-  if (!p || tipoSelecionado() !== 'vacina') { dica.hidden = true; return; }
+  if (!p) { dica.hidden = true; return; }
   const nome = $('#saude-nome').value.trim();
   const data = $('#saude-data').value;
-  const v = VACINAS_PLANO[p.especie].find((x) => nome && x.re.test(nome));
+  const v = tipoSelecionado() === 'vacina' ? VACINAS_PLANO[p.especie].find((x) => nome && x.re.test(nome)) : null;
+  if (!v) { // fora do plano (vermífugo, antipulgas, outras vacinas): repete o intervalo da dose anterior do mesmo produto
+    const h = nome && data && campo.dataset.manual !== '1' ? proximaPeloHistorico(tipoSelecionado(), nome, data, p.id, $('#saude-id').value) : null;
+    if (h) {
+      campo.value = h.proxima;
+      campo.dataset.auto = '1';
+      dica.textContent = `Mesmo intervalo da dose anterior (${plural(h.dias, 'dia', 'dias')}). Se o veterinário marcou outra data, troque.`;
+      dica.hidden = false;
+      return;
+    }
+  }
   if (!v || !data || campo.dataset.manual === '1') { if (!v) dica.hidden = true; if (!v && campo.dataset.auto === '1') { campo.value = ''; campo.dataset.auto = ''; } return; }
   const id = $('#saude-id').value;
   const regs = [...dosesDaVacina(v, p.id).filter((r) => r.id !== id && r.data <= data), { data, criado: Date.now() }]

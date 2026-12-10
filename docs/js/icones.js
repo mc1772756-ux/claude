@@ -15,6 +15,7 @@ const IC = {
   'agenda': '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
   'esq': '<path d="M15 5l-7 7 7 7"/>',
   'dir': '<path d="M9 5l7 7-7 7"/>',
+  'lupa': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>',
   'mais': '<path d="M12 5v14M5 12h14"/>',
   'racao': '<path d="M3 11.5h18a9 7 0 0 1-18 0z"/><path d="M7.5 11.5c.5-2.2 2.4-3.5 4.5-3.5s4 1.3 4.5 3.5"/><path d="M9 6.5l.5-1M12 5.5V4.5M15 6.5l-.5-1"/>',
   'saco': '<path d="M7 3h10l1.5 4.5V21h-13V7.5z"/><path d="M5.5 7.5h13"/><path d="M9.5 12.5a2.5 2.5 0 0 0 5 0"/>',
