@@ -609,6 +609,7 @@ const F = {
   shunt: ['Tobias & Rohrbach, 2003 (shunt por raça)', 'https://pubmed.ncbi.nlm.nih.gov/14664452/'],
   hipoglicemia: ['Fuchs et al., 2024 (UNESP): hipoglicemia neonatal em cães', 'https://doi.org/10.3389/fvets.2024.1345933'],
   msdPancreasCao: ['Manual Veterinário MSD: doenças do pâncreas em cães (sinais de açúcar baixo)', 'https://www.msdvetmanual.com/dog-owners/hormonal-disorders-of-dogs/disorders-of-the-pancreas-in-dogs'],
+  msdMiiase: ['Manual Veterinário MSD: moscas e miíase (bicheira e berne) em cães', 'https://www.msdvetmanual.com/dog-owners/skin-disorders-of-dogs/flies-and-mosquitoes-of-dogs'],
   msdLeishmaniose: ['Manual Veterinário MSD: leishmaniose em cães (versão para tutores)', 'https://www.msdvetmanual.com/dog-owners/disorders-affecting-multiple-body-systems-of-dogs/leishmaniosis-visceral-leishmaniasis-in-dogs'],
   msdDirofilariose: ['Manual Veterinário MSD: dirofilariose (verme do coração) em cães', 'https://www.msdvetmanual.com/dog-owners/heart-and-blood-vessel-disorders-of-dogs/heartworm-disease-in-dogs'],
   msdTraqueia: ['Manual Veterinário MSD: colapso de traqueia em cães', 'https://www.msdvetmanual.com/dog-owners/lung-and-airway-disorders-of-dogs/tracheal-collapse-in-dogs'],
@@ -788,6 +789,16 @@ const CUIDADOS = {
     inicial: 'Para tirar um carrapato, puxe firme com pinça, rente à pele, sem torcer nem esmagar. Não use álcool, fogo ou óleo. Com apatia, febre ou sangramento, consulte no mesmo dia.',
     quando: 'Qualquer idade; mais nos meses quentes.',
     fontes: [F.msdErliquiose, F.msdBabesia],
+  },
+  miiase: {
+    idade: [0, Infinity],
+    nome: 'Miíase (bicheira) e berne',
+    sinais: ['Ferida que cresce, com cheiro forte e larvas (bichos) se mexendo dentro', 'Lambe, coça ou morde muito um ponto do corpo', 'Berne: caroço de cerca de 1 cm com um furinho no meio, que pode soltar pus', 'Mais comum em feridas, orelhas, focinho, em volta do ânus e sob pelo embolado ou sujo'],
+    urgente: 'Bicheira (ferida aberta com larvas) é urgência: as larvas comem o tecido rápido. Vá ao veterinário no mesmo dia.',
+    prevenir: 'Mostre ao veterinário qualquer ferida aberta e siga os cuidados indicados. Mantenha o pelo limpo, escovado e sem xixi ou fezes grudados, principalmente em idosos, acamados e de pelo longo. Tampe o lixo, recolha fezes e limpe o canil todo dia nos meses quentes.',
+    inicial: 'Cubra a ferida com gaze limpa para afastar moscas e leve ao veterinário: ele limpa, tira as larvas (muitas vezes com sedação) e trata a infecção. Não esprema o caroço do berne, não puxe as larvas e não use creolina, querosene, "mata-bicheira" de gado ou outros produtos caseiros: podem intoxicar o pet e piorar a ferida.',
+    quando: 'Qualquer idade; mais nos meses quentes e úmidos e em pets com feridas, pelo sujo ou que ficam muito parados.',
+    fontes: [F.msdMiiase],
   },
   leishmaniose: {
     idade: [0, Infinity],
@@ -1364,8 +1375,8 @@ const RACAS = {
   },
 };
 const GERAIS = {
-  cao: { titulo: 'Para todos os cães no Brasil', itens: ['tosse-canis', 'parvovirose', 'cinomose', 'leptospirose', 'carrapato', 'leishmaniose', 'dirofilariose', 'periodontal-cao', 'obesidade-cao', 'piometra', 'tumor-mama', 'prostata'] },
-  gato: { titulo: 'Para todos os gatos no Brasil', itens: ['pif', 'toxoplasmose', 'panleucopenia', 'gripe-felina', 'drc', 'dtuif', 'dentes-gato', 'obesidade-gato', 'fiv-felv', 'esporotricose', 'hipertireoidismo', 'piometra', 'tumor-mama'] },
+  cao: { titulo: 'Para todos os cães no Brasil', itens: ['tosse-canis', 'parvovirose', 'cinomose', 'leptospirose', 'carrapato', 'miiase', 'leishmaniose', 'dirofilariose', 'periodontal-cao', 'obesidade-cao', 'piometra', 'tumor-mama', 'prostata'] },
+  gato: { titulo: 'Para todos os gatos no Brasil', itens: ['pif', 'toxoplasmose', 'panleucopenia', 'gripe-felina', 'drc', 'dtuif', 'dentes-gato', 'obesidade-gato', 'fiv-felv', 'esporotricose', 'miiase', 'hipertireoidismo', 'piometra', 'tumor-mama'] },
 };
 
 // Primeiros socorros (cães e gatos): o que fazer até chegar ao veterinário
