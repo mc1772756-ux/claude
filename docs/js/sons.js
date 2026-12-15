@@ -43,7 +43,7 @@ function tocarSom(nome) {
 
 /* ---------- Clique nos botões / "pop" no menu ⋯ ---------- */
 document.addEventListener('click', (ev) => {
-  if (!ev.isTrusted) return; // cliques feitos pelo próprio app (ex.: ao deslizar) não tocam
+  if (!ev.isTrusted || ev.target.matches('input')) return; // cliques do próprio app e o 2º clique que o rótulo repassa ao rádio não tocam
   const b = ev.target.closest('button, .btn, .seg, .rr-fab');
   if (!b || b.disabled || b.type === 'submit') return; // salvar toca o "plim"
   if (b.matches('details.menu-acoes > summary')) { if (!b.parentElement.open) tocarSom('pop'); return; }
