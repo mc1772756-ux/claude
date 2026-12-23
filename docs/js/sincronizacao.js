@@ -5,12 +5,18 @@
    1. Registro de mudanças (base da sincronização)
    Cada registro ganha _m (quando foi mudado pela última vez) e cada
    exclusão vira uma "lápide" em estado.sync.apagados ('colecao:id' → quando).
+   estado.sync.donos guarda de qual pet era cada excluído ('colecao:id' → petId),
+   para o envio de "Só um pet" não levar exclusões dos outros.
    Assim, ao juntar dois aparelhos, dá para saber o que é mais novo.
    ===================================================================== */
 let fotografia = new Map(); // coleção → Map(id → JSON sem o carimbo)
 function jsonSemCarimbo(r) {
   const { _m, ...resto } = r;
   return JSON.stringify(resto);
+}
+function anotarDono(donos, k, r) {
+  const dono = k === 'pets' ? r.id : r.petId;
+  if (dono) donos[k + ':' + r.id] = dono;
 }
 function hashTexto(t) {
   let h = 2166136261;
@@ -37,7 +43,7 @@ function tirarFotografia() {
 function carimbarMudancas() {
   normalizarEstado(estado);
   const agora = Date.now();
-  const apagados = estado.sync.apagados;
+  const { apagados, donos } = estado.sync;
   for (const k of COLECOES) {
     const ant = fotografia.get(k) || new Map();
     const nova = new Map();
@@ -52,11 +58,16 @@ function carimbarMudancas() {
       if (lapide && r._m > lapide) delete apagados[k + ':' + r.id];
       nova.set(r.id, jsonSemCarimbo(r));
     }
-    for (const id of ant.keys()) if (!nova.has(id)) apagados[k + ':' + id] = agora;
+    for (const [id, json] of ant) {
+      if (nova.has(id)) continue;
+      apagados[k + ':' + id] = agora;
+      anotarDono(donos, k, JSON.parse(json));
+    }
     fotografia.set(k, nova);
   }
   const limite = agora - 400 * 864e5; // lápides com mais de ~1 ano já não fazem falta
   for (const [c, t] of Object.entries(apagados)) if (!(t >= limite)) delete apagados[c];
+  for (const c of Object.keys(donos)) if (!(c in apagados)) delete donos[c];
 }
 // Histórico de trocas de ração (usado pelo detector de padrões)
 function anotarTrocaDeRacao(antes, depois) {
@@ -78,8 +89,10 @@ function juntarEstados(local, remotoBruto) {
   const remoto = sanearEstado(Object.assign(estadoVazio(), remotoBruto));
   const lapides = { ...local.sync.apagados };
   for (const [c, t] of Object.entries(remoto.sync.apagados)) if (typeof t === 'number' && !(lapides[c] >= t)) lapides[c] = t;
+  const donos = { ...local.sync.donos };
+  for (const [c, d] of Object.entries(remoto.sync.donos)) if (ID_SEGURO.test(d) && !donos[c]) donos[c] = d;
   const stats = { novos: 0, atualizados: 0, apagados: 0 };
-  const res = { ...local, sync: { ...local.sync, apagados: lapides } };
+  const res = { ...local, sync: { ...local.sync, apagados: lapides, donos } };
   const origens = {};
   for (const k of COLECOES) {
     const porId = new Map();
@@ -100,6 +113,7 @@ function juntarEstados(local, remotoBruto) {
     res[k] = ordem.map((id) => porId.get(id)).filter((r) => {
       const t = lapides[k + ':' + r.id];
       const vivo = !(t && t >= (r._m || 0));
+      if (!vivo) anotarDono(donos, k, r);
       if (!vivo && origem.get(r.id) === 'l') stats.apagados++;
       if (vivo && origem.get(r.id) === 'r') stats.novos++;
       return vivo;
@@ -113,6 +127,7 @@ function juntarEstados(local, remotoBruto) {
     res[k] = res[k].filter((r) => {
       if (!r.petId || vivos.has(r.petId)) return true;
       lapides[k + ':' + r.id] = Math.max(lapides[k + ':' + r.id] || 0, r._m || 0, agora);
+      anotarDono(donos, k, r);
       if (origens[k].get(r.id) === 'l') stats.apagados++;
       else stats.novos--; // tinha sido contado como novo
       return false;
@@ -211,7 +226,7 @@ function syncProgresso(html, classe = '') {
 function syncInstrucao(txt) { $('#sync-instrucao').innerHTML = txt; }
 
 // Compartilhar com a família: juntar todos os pets ou só um (o resto do aparelho não sai nem entra)
-function soUmPet(e, petId, filtrarApagados = false) {
+function soUmPet(e, petId, recebendo = false) {
   if (!petId) return e;
   const r = { ...e };
   for (const k of COLECOES) {
@@ -219,13 +234,15 @@ function soUmPet(e, petId, filtrarApagados = false) {
     else if (COLECOES_CASA.includes(k)) r[k] = [];
     else r[k] = (e[k] || []).filter((x) => x && x.petId === petId);
   }
-  if (filtrarApagados) { // exclusões que chegam: só as de registros deste pet que existem aqui
+  const { apagados = {}, donos = {} } = e.sync || {};
+  let vale;
+  if (recebendo) { // exclusões que chegam: só as de registros deste pet que existem aqui
     const meus = new Set(['pets:' + petId]);
     for (const k of COLECOES) for (const x of estado[k] || []) if (x && x.petId === petId) meus.add(k + ':' + x.id);
-    const ap = {};
-    for (const [c, t] of Object.entries(e.sync?.apagados || {})) if (meus.has(c)) ap[c] = t;
-    r.sync = { ...(e.sync || {}), apagados: ap };
-  }
+    vale = (c) => meus.has(c);
+  } else vale = (c) => donos[c] === petId; // que saem: só as deste pet (exclusão antiga, sem dono anotado, fica de fora)
+  const deste = (o) => Object.fromEntries(Object.entries(o || {}).filter(([c]) => vale(c)));
+  r.sync = { ...(e.sync || {}), apagados: deste(apagados), donos: deste(donos) };
   return r;
 }
 function preencherEscolhaSync() {

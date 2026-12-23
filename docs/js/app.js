@@ -866,8 +866,10 @@ $('#backup-status').addEventListener('click', async (ev) => {
   const agoraImp = Date.now();
   for (const k of COLECOES) {
     const novosIds = new Set(novo[k].map((r) => r && r.id));
-    for (const id of (typeof fotografia !== 'undefined' ? fotografia.get(k)?.keys() : null) || []) {
-      if (!novosIds.has(id)) novo.sync.apagados[k + ':' + id] = agoraImp;
+    for (const [id, json] of (typeof fotografia !== 'undefined' ? fotografia.get(k) : null) || []) {
+      if (novosIds.has(id)) continue;
+      novo.sync.apagados[k + ':' + id] = agoraImp;
+      anotarDono(novo.sync.donos, k, JSON.parse(json));
     }
   }
   if (typeof tirarFotografia === 'function') tirarFotografia();

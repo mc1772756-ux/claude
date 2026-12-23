@@ -10,7 +10,7 @@ const COLECOES = ['pets', 'pesos', 'racoes', 'saude', 'banhos', 'doencas', 'reme
 // Coleções da casa (não pertencem a um pet): contatos, lugares, areia e tapete
 const COLECOES_CASA = ['contatos', 'lugares', 'suprimentos'];
 function estadoVazio() {
-  const e = { versao: 1, petAtual: null, sync: { apagados: {} } };
+  const e = { versao: 1, petAtual: null, sync: { apagados: {}, donos: {} } };
   for (const k of COLECOES) e[k] = [];
   return e;
 }
@@ -139,6 +139,7 @@ function normalizarEstado(e) {
   for (const r of e.racoes) if (r && !Array.isArray(r.refeicoes)) r.refeicoes = [];
   if (!e.sync || typeof e.sync !== 'object') e.sync = {};
   if (!e.sync.apagados || typeof e.sync.apagados !== 'object') e.sync.apagados = {};
+  if (!e.sync.donos || typeof e.sync.donos !== 'object') e.sync.donos = {};
   return e;
 }
 
