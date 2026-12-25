@@ -695,8 +695,9 @@
         <h2><i data-ic="caixa"></i>Areia e tapete higiênico</h2>
         <div id="suprimentos-resumo"></div>
         <details class="historico" id="det-suprimento">
-          <summary>Abri um pacote novo</summary>
+          <summary id="sup-titulo">Abri um pacote novo</summary>
           <form id="form-suprimento" novalidate>
+            <input type="hidden" id="sup-id">
             <div class="linha">
               <label>O quê
                 <select id="sup-tipo"><option value="areia">Areia (kg)</option><option value="tapete">Tapete higiênico (unidades)</option></select>
@@ -709,8 +710,15 @@
             </div>
             <fieldset class="grupo"><legend>Quem usa</legend><div id="sup-pets" class="lote-pets"></div></fieldset>
             <p class="erro" id="sup-erro" role="alert" hidden></p>
-            <button type="submit" class="btn primario">Salvar</button>
+            <div class="linha-botoes">
+              <button type="submit" class="btn primario" id="btn-salvar-sup">Salvar</button>
+              <button type="button" class="btn" id="btn-cancelar-sup" hidden>Cancelar</button>
+            </div>
           </form>
+        </details>
+        <details class="historico" id="det-pacotes" hidden>
+          <summary>Pacotes registrados</summary>
+          <ul class="lista" id="lista-pacotes"></ul>
         </details>
         <button type="button" class="btn" id="btn-lista-compras" style="width:100%;margin-top:8px"><i data-ic="nota"></i>Lista de compras</button>
         <div id="lista-compras" hidden></div>
@@ -1095,6 +1103,7 @@
                 <label>1º horário<input type="time" id="remedio-hora1"></label>
                 <label>2º horário<input type="time" id="remedio-hora2"></label>
                 <label>3º horário<input type="time" id="remedio-hora3"></label>
+                <label>4º horário<input type="time" id="remedio-hora4"></label>
               </div>
             </fieldset>
             <fieldset class="grupo">

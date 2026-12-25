@@ -556,7 +556,7 @@ function renderTudo() {
   else if (abaAtual === 'agenda') renderAgenda();
   else if (abaAtual === 'peso') { renderPeso(); renderEcc(); renderListaEcc(); renderRacao(); renderSaco(); renderAlimentos(); }
   else if (abaAtual === 'diario') renderDiario();
-  else { renderSaude(); renderClinico(); renderRaca(); renderSocorros(); if (typeof renderCirurgias === 'function') { try { renderCirurgias(); } catch (e) { console.warn('cirurgias', e); } } }
+  else { renderSaude(); renderSintomas(); renderConsultas(); renderClinico(); renderRaca(); renderSocorros(); if (typeof renderCirurgias === 'function') { try { renderCirurgias(); } catch (e) { console.warn('cirurgias', e); } } }
   // partes do js/extras.js (lugares, custo da ração, areia e tapete, doença crônica, triagem, exames)
   if (typeof renderExtras === 'function') { try { renderExtras(abaAtual); } catch (e) { console.warn('extras', e); } }
 }
@@ -802,6 +802,16 @@ function oferecerImportacao(b) {
     <button type="button" class="btn pequeno perigo" id="btn-confirmar-import">Substituir</button>
     <button type="button" class="btn pequeno" id="btn-cancelar-import">Cancelar</button></div>`);
 }
+// Pergunta de duas opções dentro da área do backup: true (1ª), false (2ª) ou null (cancelou)
+let responderStatus = null;
+function perguntarNoStatus(html, sim, nao) {
+  return new Promise((ok) => {
+    responderStatus = ok;
+    statusBackup(`<p>${html}</p><div class="linha-botoes" style="margin-top:8px"><button type="button" class="btn pequeno primario" data-resp-status="1">${sim}</button>
+      <button type="button" class="btn pequeno" data-resp-status="0">${nao}</button>
+      <button type="button" class="btn pequeno" id="btn-cancelar-import">Cancelar</button></div>`);
+  });
+}
 let backupCifrado = null;
 $('#arquivo-backup').addEventListener('change', async (ev) => {
   const arq = ev.target.files[0];
@@ -842,13 +852,29 @@ async function abrirCifrado() {
 $('#backup-status').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.id === 'import-senha') { ev.preventDefault(); abrirCifrado(); } });
 
 $('#backup-status').addEventListener('click', async (ev) => {
-  if (ev.target.closest('#btn-cancelar-import')) { backupPendente = null; backupCifrado = null; statusBackup(''); return; }
+  const rs = ev.target.closest('[data-resp-status]');
+  if (rs) { const f = responderStatus; responderStatus = null; if (f) f(rs.dataset.respStatus === '1'); return; }
+  if (ev.target.closest('#btn-cancelar-import')) { const f = responderStatus; responderStatus = null; if (f) f(null); backupPendente = null; backupCifrado = null; statusBackup(''); return; }
   if (ev.target.closest('#btn-abrir-cifrado')) { abrirCifrado(); return; }
   if (ev.target.closest('#btn-juntar-import') && backupPendente) {
     const b = backupPendente;
+    // nada muda antes das respostas (Cancelar continua valendo)
+    const esc1 = excluidosNoBackup(b.estado);
+    let recuperar = false;
+    if (esc1.total) {
+      recuperar = await perguntarNoStatus(`Este backup tem ${plural(esc1.total, 'item que foi excluído', 'itens que foram excluídos')} neste aparelho${esc1.pets.length ? `, inclusive ${esc1.pets.length === 1 ? 'o pet' : 'os pets'} <strong>${esc1.pets.map(esc).join(', ')}</strong>` : ''}. Quer recuperar?`, 'Recuperar', 'Deixar excluídos');
+      if (recuperar === null || backupPendente !== b) return;
+    }
+    const sairiam = petsExcluidosPeloOutro(b.estado);
+    let manter = [];
+    if (sairiam.length) {
+      const fica = await perguntarNoStatus(textoPetsExcluidos(sairiam, 'Neste backup'), 'Manter aqui', 'Excluir aqui também');
+      if (fica === null || backupPendente !== b) return;
+      if (fica) manter = sairiam.map((p) => p.id);
+    }
     backupPendente = null;
     await guardarFotosRecebidas(b.fotos);
-    const r = aplicarEstadoRemoto(b.estado);
+    const r = aplicarEstadoRemoto(b.estado, { manter, recuperar });
     renderListaPets();
     statusBackup(`Dados juntados ✓ ${resumoJuncao(r)}`, 'ok-leitura');
     return;

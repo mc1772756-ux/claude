@@ -18,12 +18,16 @@ const petsDoEscopo = () => (escopoLemb === 'todos' && estado.pets.length > 1 ? e
 function pendencias(petIds, diasFrente = 30) {
   const hoje = hojeISO();
   const out = [];
+  const limiteComp = somarDias(hoje, -30);
   for (const id of petIds) {
+    const passados = new Map(); // compromisso → última vez que passou (dos repetidos, só a mais recente)
     for (const e of eventosDoPet(id, somarDias(hoje, -60), somarDias(hoje, diasFrente))) {
+      if (e.compromisso && e.data < hoje) { if (e.data >= limiteComp) passados.set(e.compromisso.id, e); continue; }
       if (e.feito) continue;
-      if (e.data < hoje && !(e.nivel === 'alerta' && !e.compromisso)) continue;
+      if (e.data < hoje && e.nivel !== 'alerta') continue;
       out.push({ ...e, petId: id });
     }
+    for (const e of passados.values()) if (!e.feito) out.push({ ...e, nivel: 'alerta', petId: id });
   }
   return out.sort((a, b) => (a.data + (a.hora || '')).localeCompare(b.data + (b.hora || '')));
 }

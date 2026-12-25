@@ -40,6 +40,54 @@ function tirarFotografia() {
     fotografia.set(k, m);
   }
 }
+/* Marcações que os dois celulares podem fazer no mesmo registro (doses dadas, checklist da cirurgia,
+   compromissos repetidos feitos). r.marcas guarda quando cada uma foi marcada (+) ou desmarcada (-),
+   para a junção somar as marcações em vez de ficar só com as do registro mais novo. */
+const CAMPO_MARCAS = { remedios: 'dadas', cirurgias: 'dias', agenda: 'feitos' };
+function lerMarcas(k, r) {
+  const v = r[CAMPO_MARCAS[k]], s = new Set();
+  if (Array.isArray(v)) v.forEach((d) => s.add(String(d)));
+  else if (v && typeof v === 'object') for (const [d, l] of Object.entries(v)) if (Array.isArray(l)) l.forEach((x) => s.add(d + '|' + x));
+  return s;
+}
+function gravarMarcas(k, r, set) {
+  const lista = [...set].filter((c) => RE_MARCA.test(c)).sort();
+  if (k === 'agenda') { if (lista.length || r.feitos) r.feitos = lista; return; }
+  const o = {};
+  for (const c of lista) { const i = c.indexOf('|'); if (i > 0) (o[c.slice(0, i)] ||= []).push(c.slice(i + 1)); }
+  if (lista.length || r[CAMPO_MARCAS[k]]) r[CAMPO_MARCAS[k]] = o;
+}
+function anotarMarcas(k, antes, r, agora) {
+  const a = antes ? lerMarcas(k, antes) : new Set(), b = lerMarcas(k, r);
+  const m = { ...(r.marcas || {}) };
+  for (const c of b) if (!a.has(c)) m[c] = agora;
+  for (const c of a) if (!b.has(c)) m[c] = -agora;
+  if (k === 'remedios') { const lim = somarDias(hojeISO(), -60); for (const c of Object.keys(m)) if (c.slice(0, 10) < lim) delete m[c]; }
+  if (Object.keys(m).length) r.marcas = m; else delete r.marcas;
+}
+// base: o registro que venceu. Devolve uma cópia com as marcações dos dois; em cada uma vale a ação mais recente
+function juntarMarcas(k, base, x, y) {
+  const info = (r) => {
+    const set = lerMarcas(k, r), m = r.marcas || {};
+    return (c) => {
+      const tem = set.has(c), t = m[c];
+      if (t !== undefined) return { tem, t: (t > 0) === tem ? Math.abs(t) : Math.max(r._m || 0, Math.abs(t)) }; // mudou numa versão antiga do app
+      return { tem, t: tem ? 0 : -1 };
+    };
+  };
+  const ix = info(x), iy = info(y), fim = new Set(), marcas = {};
+  const chaves = new Set([...lerMarcas(k, x), ...lerMarcas(k, y), ...Object.keys(x.marcas || {}), ...Object.keys(y.marcas || {})]);
+  for (const c of [...chaves].sort()) {
+    const a = ix(c), b = iy(c);
+    const v = a.t !== b.t ? (a.t > b.t ? a : b) : a.tem ? a : b;
+    if (v.tem) fim.add(c);
+    if (v.t > 0) marcas[c] = v.tem ? v.t : -v.t;
+  }
+  const { marcas: _, ...r } = base;
+  gravarMarcas(k, r, fim);
+  if (Object.keys(marcas).length) r.marcas = marcas;
+  return r;
+}
 function carimbarMudancas() {
   normalizarEstado(estado);
   const agora = Date.now();
@@ -50,8 +98,9 @@ function carimbarMudancas() {
     for (const r of estado[k]) {
       if (!r || typeof r !== 'object') continue;
       if (!r.id) r.id = idDeterministico(k, r);
-      const j = jsonSemCarimbo(r);
       const a = ant.get(r.id);
+      let j = jsonSemCarimbo(r);
+      if (CAMPO_MARCAS[k] && a !== j && (a !== undefined || !r._m)) { anotarMarcas(k, a && JSON.parse(a), r, agora); j = jsonSemCarimbo(r); }
       if (a === undefined ? !r._m : a !== j) r._m = agora;
       if (k === 'racoes' && a !== undefined && a !== j) anotarTrocaDeRacao(JSON.parse(a), r);
       const lapide = apagados[k + ':' + r.id];
@@ -77,6 +126,15 @@ function anotarTrocaDeRacao(antes, depois) {
 }
 sanearEstado(estado); // mesmas regras para os dados daqui e os que vêm de fora
 tirarFotografia();
+// Registros salvos no localStorage por versões até a v96 enquanto o banco não abria: junta com os do banco
+if (modoDados === 'idb' && !migrarDoLS && lerLSSeguro(CHAVE)) {
+  try {
+    const bruto = lerLSSeguro(CHAVE), solto = JSON.parse(bruto);
+    localStorage.setItem(CHAVE + '-recuperado', bruto); // cópia de segurança
+    if (solto && Array.isArray(solto.pets) && solto.pets.length) { estado = juntarEstados(estado, solto).estado; tirarFotografia(); salvar(); }
+    localStorage.removeItem(CHAVE);
+  } catch (e) { console.warn('registros soltos', e); }
+}
 window.addEventListener('diario-pet-externo', () => { sanearEstado(estado); tirarFotografia(); if (typeof versaoDados === 'number') versaoDados++; });
 
 /* ---------- Juntar dois estados ---------- */
@@ -105,9 +163,11 @@ function juntarEstados(local, remotoBruto) {
       if (!r.id) r.id = idDeterministico(k, r); // backup antigo (ex.: ração sem id)
       const l = porId.get(r.id);
       if (!l) { porId.set(r.id, r); ordem.push(r.id); origem.set(r.id, 'r'); }
-      else if (origem.get(r.id) === 'l' && venceRemoto(r, l)) {
-        if (jsonSemCarimbo(r) !== jsonSemCarimbo(l)) stats.atualizados++;
-        porId.set(r.id, r);
+      else if (origem.get(r.id) === 'l') {
+        let v = venceRemoto(r, l) ? r : l;
+        if (CAMPO_MARCAS[k]) v = juntarMarcas(k, v, l, r);
+        if (jsonSemCarimbo(v) !== jsonSemCarimbo(l)) stats.atualizados++;
+        porId.set(r.id, v);
       }
     }
     res[k] = ordem.map((id) => porId.get(id)).filter((r) => {
@@ -135,8 +195,59 @@ function juntarEstados(local, remotoBruto) {
   }
   return { estado: res, stats };
 }
-function aplicarEstadoRemoto(remoto) {
+/* Exclusões que merecem pergunta antes de juntar */
+const registrosDoPet = (id) => COLECOES.flatMap((k) => (k === 'pets' ? [] : estado[k].filter((r) => r.petId === id).map((r) => [k, r])));
+// Pets que existem aqui e foram excluídos no outro aparelho
+function petsExcluidosPeloOutro(remoto) {
+  carimbarMudancas();
+  const ap = remoto?.sync?.apagados || {};
+  return estado.pets.filter((p) => { const t = ap['pets:' + p.id]; return typeof t === 'number' && t >= (p._m || 0); });
+}
+function textoPetsExcluidos(pets, onde) {
+  const n = pets.reduce((s, p) => s + registrosDoPet(p.id).length, 0);
+  const nomes = `<strong>${pets.map((p) => esc(p.nome)).join(', ')}</strong>`;
+  return `${onde}, ${nomes} ${pets.length === 1 ? 'foi excluído' : 'foram excluídos'}. Excluir aqui também apaga ${plural(n, 'registro', 'registros')} deste celular. Se mantiver, ${pets.length === 1 ? 'ele volta' : 'eles voltam'} para o outro celular na próxima sincronização.`;
+}
+// Itens do backup que foram excluídos neste aparelho
+function excluidosNoBackup(remoto) {
+  carimbarMudancas();
+  const ap = estado.sync.apagados, out = { total: 0, pets: [] };
+  for (const k of COLECOES) for (const r of remoto[k] || []) {
+    if (!r || !(ap[k + ':' + r.id] >= (r._m || 0))) continue;
+    out.total++;
+    if (k === 'pets') out.pets.push(r.nome);
+  }
+  return out;
+}
+function manterPets(remoto, ids) {
+  const ap = remoto.sync.apagados;
+  for (const id of ids) {
+    const t = ap['pets:' + id], p = estado.pets.find((x) => x.id === id);
+    if (!p || typeof t !== 'number') continue;
+    const agora = Math.max(Date.now(), t + 1);
+    delete ap['pets:' + id];
+    p._m = agora;
+    for (const [k, r] of registrosDoPet(id)) {
+      const c = k + ':' + r.id;
+      if (ap[c] >= t) delete ap[c]; // saiu junto com o pet; o que foi excluído antes, um a um, continua excluído
+      if (!(ap[c] >= (r._m || 0))) r._m = Math.max(agora, r._m || 0);
+    }
+  }
+}
+function recuperarExcluidos(remoto) {
+  const ap = estado.sync.apagados;
+  for (const k of COLECOES) for (const r of remoto[k] || []) {
+    const t = r && ap[k + ':' + r.id];
+    if (!t || !(t >= (r._m || 0))) continue;
+    r._m = Math.max(Date.now(), t + 1);
+    delete ap[k + ':' + r.id];
+    if (remoto.sync?.apagados) delete remoto.sync.apagados[k + ':' + r.id];
+  }
+}
+function aplicarEstadoRemoto(remoto, { manter = [], recuperar = false } = {}) {
   carimbarMudancas(); // garante que as últimas edições daqui têm carimbo
+  if (manter.length) manterPets(remoto, manter);
+  if (recuperar) recuperarExcluidos(remoto);
   const { estado: novo, stats } = juntarEstados(estado, remoto);
   estado = novo;
   tirarFotografia();
@@ -264,7 +375,7 @@ function reiniciarSync() {
   try { Sync.dc?.close(); } catch (e) { /* ignora */ }
   try { Sync.pc?.close(); } catch (e) { /* ignora */ }
   clearTimeout(Sync.timer);
-  Object.assign(Sync, { papel: '', pc: null, dc: null, partes: new Map(), fila: null, recebiFotos: false, respondiFotos: false, juntou: false, terminou: false, stats: null, fotosRecebidas: 0, fotosEnviadas: 0 });
+  Object.assign(Sync, { papel: '', pc: null, dc: null, partes: new Map(), fila: null, recebiFotos: false, respondiFotos: false, juntou: false, terminou: false, stats: null, mantidos: 0, fotosRecebidas: 0, fotosEnviadas: 0 });
   $('#sync-inicio').hidden = false;
   $('#sync-etapa').hidden = true;
   $('#sync-qr').hidden = true;
@@ -622,11 +733,31 @@ async function aoAbrirCanal() {
   syncInstrucao('Conectado ✓ Trocando os dados…');
   await enviarMsg({ t: 'estado', app: 'diario-do-pet', v: 1, estado: estadoParaEnviar() });
 }
+// Pergunta na tela da sincronização: true = manter aqui
+function perguntarNaSync(html) {
+  return new Promise((ok) => {
+    syncInstrucao(`<span>${html}</span><span class="linha-botoes" style="margin-top:8px"><button type="button" class="btn pequeno primario" data-sync-resp="1">Manter aqui</button>
+      <button type="button" class="btn pequeno perigo" data-sync-resp="0">Excluir aqui também</button></span>`);
+    $('#sync-instrucao').querySelectorAll('[data-sync-resp]').forEach((b) => b.addEventListener('click', () => {
+      syncInstrucao('Juntando os dados…');
+      ok(b.dataset.syncResp === '1');
+    }));
+  });
+}
 async function tratarMsg(m) {
   if (m.t === 'estado') {
     if (m.app !== 'diario-do-pet' || !m.estado || !Array.isArray(m.estado.pets)) { syncProgresso('O outro aparelho mandou dados que não são do Diário do Pet.', 'erro-leitura'); return; }
     const so = escopoSync();
-    Sync.stats = aplicarEstadoRemoto(so ? soUmPet(m.estado, so, true) : m.estado);
+    const remoto = so ? soUmPet(m.estado, so, true) : m.estado;
+    const sairiam = petsExcluidosPeloOutro(remoto);
+    let manter = [];
+    if (sairiam.length) {
+      const dc = Sync.dc;
+      if (await perguntarNaSync(textoPetsExcluidos(sairiam, 'No outro celular'))) manter = sairiam.map((p) => p.id);
+      if (dc !== Sync.dc) return; // cancelou ou recomeçou enquanto a pergunta estava aberta
+    }
+    Sync.stats = aplicarEstadoRemoto(remoto, { manter });
+    Sync.mantidos = manter.length;
     Sync.juntou = true;
     renderListaPets();
     const faltam = [];
@@ -668,7 +799,7 @@ async function verSeTerminou() {
   syncInstrucao('');
   const fotos = [Sync.fotosRecebidas ? plural(Sync.fotosRecebidas, 'foto recebida', 'fotos recebidas') : '', Sync.fotosEnviadas ? plural(Sync.fotosEnviadas, 'foto enviada', 'fotos enviadas') : ''].filter(Boolean).join(', ');
   const so = estado.pets.find((p) => p.id === escopoSync());
-  syncProgresso(`<strong>${so ? `Pronto! Os dados de ${esc(so.nome)} estão iguais nos dois celulares` : 'Pronto! Os dois celulares estão com os mesmos dados'}</strong> ${resumoJuncao(Sync.stats)}${fotos ? `<br>${fotos}.` : ''}`, 'ok-leitura');
+  syncProgresso(`<strong>${Sync.mantidos ? 'Pronto! Os pets que você manteve voltam para o outro celular na próxima sincronização' : so ? `Pronto! Os dados de ${esc(so.nome)} estão iguais nos dois celulares` : 'Pronto! Os dois celulares estão com os mesmos dados'}</strong> ${resumoJuncao(Sync.stats)}${fotos ? `<br>${fotos}.` : ''}`, 'ok-leitura');
   $('#sync-cancelar').textContent = 'Fechar';
   try { localStorage.setItem('diario-pet-ultima-sync', new Date().toISOString()); } catch (e) { /* ignora */ }
   marcarAjuda('sync');

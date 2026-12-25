@@ -377,7 +377,10 @@ function statusRemedio(r) {
   return { classe: 'ok', texto: `Até ${fmtData(r.fim)}` };
 }
 
+const camposHoraRemedio = () => [...document.querySelectorAll('#form-remedio input')].filter((c) => /^remedio-hora\d+$/.test(c.id));
+function limparHorasExtras() { document.querySelectorAll('#form-remedio [data-hora-extra]').forEach((x) => x.remove()); }
 function limparFormRemedio() {
+  limparHorasExtras();
   $('#form-remedio').reset();
   $('#remedio-id').value = '';
   $('#remedio-inicio').value = hojeISO();
@@ -408,7 +411,7 @@ $('#form-remedio').addEventListener('submit', (ev) => {
   const fim = $('#remedio-fim').value || '';
   const doencaId = $('#remedio-doenca').value || '';
   const obs = $('#remedio-obs').value.trim();
-  const horas = [...new Set(['#remedio-hora1', '#remedio-hora2', '#remedio-hora3'].map((h) => $(h).value).filter(Boolean))].sort();
+  const horas = [...new Set(camposHoraRemedio().map((c) => c.value).filter(Boolean))].sort();
   const estoqueTxt = $('#remedio-estoque').value.trim();
   const dosesTxt = $('#remedio-doses-dia').value.trim();
   const estoque = estoqueTxt ? lerNumero(estoqueTxt) : null;
@@ -453,7 +456,15 @@ function editarRemedio(id) {
   $('#remedio-fim').value = r.fim || '';
   atualizarSelectDoencas(r.doencaId || '');
   $('#remedio-obs').value = r.obs || '';
-  ['#remedio-hora1', '#remedio-hora2', '#remedio-hora3'].forEach((h, i) => { $(h).value = (r.horas || [])[i] || ''; });
+  // mais de 4 horários (receita lida por foto): cria os campos que faltam, para nenhum se perder ao salvar
+  limparHorasExtras();
+  for (let n = camposHoraRemedio().length + 1; n <= (r.horas || []).length; n++) {
+    const rot = document.createElement('label');
+    rot.dataset.horaExtra = '1';
+    rot.innerHTML = `${n}º horário<input type="time" id="remedio-hora${n}">`;
+    $('#remedio-hora4').closest('label').parentElement.append(rot);
+  }
+  camposHoraRemedio().forEach((c, i) => { c.value = (r.horas || [])[i] || ''; });
   const est = estoqueRemedio(r);
   $('#remedio-estoque').value = est ? String(est.restante).replace('.', ',') : '';
   $('#remedio-doses-dia').value = r.dosesDia ? String(r.dosesDia).replace('.', ',') : '';

@@ -589,8 +589,6 @@ $('#subabas-diario').addEventListener('click', (ev) => {
   if (b) mostrarSubabaDiario(b.dataset.subabaDiario);
 });
 function renderDiario() {
-  renderSintomas();
-  renderConsultas();
   renderGastos();
   if (typeof renderPasseios === 'function') { try { renderPasseios(); } catch (e) { console.warn('passeios', e); } }
 }

@@ -17,6 +17,7 @@ function estadoVazio() {
 // Dados vindos de fora (backup, outro aparelho) entram em HTML: ids e fotos precisam ser seguros
 const RE_ID_SEGURO = /^[A-Za-z0-9_-]{1,80}$/;
 const ID_SEGURO = { test: (x) => typeof x === 'string' && RE_ID_SEGURO.test(x) }; // RegExp.test(undefined) aceitaria "undefined"
+const RE_MARCA = /^\d{4}-\d{2}-\d{2}(\|[A-Za-z0-9:_-]{1,20})?$/; // 'data' ou 'data|horário/item'
 const FOTO_SEGURA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 function sanearEstado(e) {
   normalizarEstado(e);
@@ -84,13 +85,14 @@ function sanearNovos(e) {
   }
   const hhmm = (h) => typeof h === 'string' && /^\d{2}:\d{2}$/.test(h);
   for (const s of e.sintomas) { if (!['leve', 'moderada', 'forte'].includes(s.intensidade)) s.intensidade = 'leve'; if (s.hora && !hhmm(s.hora)) s.hora = ''; }
-  for (const c of e.agenda) { if (c.hora && !hhmm(c.hora)) c.hora = ''; if (c.ate && !iso(c.ate)) c.ate = ''; if (c.feitos && !Array.isArray(c.feitos)) c.feitos = []; }
+  for (const c of e.agenda) { if (c.hora && !hhmm(c.hora)) c.hora = ''; if (c.ate && !iso(c.ate)) c.ate = ''; if (c.feitos && !Array.isArray(c.feitos)) c.feitos = []; sanearMarcas(c); }
   e.gastos = e.gastos.filter((g) => iso(g.data) && num(g.valor) !== null);
   for (const g of e.gastos) { g.valor = num(g.valor); if (g.loja !== undefined) g.loja = txt(g.loja, 40); }
   e.remedios = e.remedios.filter((r) => typeof r.nome === 'string' && iso(r.inicio));
   for (const r of e.remedios) {
     if (r.fim && !iso(r.fim)) r.fim = '';
     r.horas = Array.isArray(r.horas) ? r.horas.filter((h) => typeof h === 'string' && /^\d{2}:\d{2}$/.test(h)) : [];
+    sanearMarcas(r);
     if (r.dadas && (typeof r.dadas !== 'object' || Array.isArray(r.dadas))) r.dadas = {};
   }
   // uma ração por pet: dois celulares que cadastraram a ração do mesmo pet ficam com a mais recente
@@ -124,6 +126,7 @@ function sanearNovos(e) {
     if (!c.dias || typeof c.dias !== 'object' || Array.isArray(c.dias)) c.dias = {};
     for (const [d, v] of Object.entries(c.dias)) if (!iso(d) || !Array.isArray(v)) delete c.dias[d];
     c.obs = txt(c.obs);
+    sanearMarcas(c);
   }
   e.cronicos = e.cronicos.filter((r) => ['diabetes', 'renal', 'cardiaco'].includes(r.tipo) && iso(r.data));
   for (const r of e.cronicos) {
@@ -132,6 +135,12 @@ function sanearNovos(e) {
   }
   e.exames = e.exames.filter((x) => iso(x.data) && Array.isArray(x.itens));
   for (const x of e.exames) x.itens = x.itens.filter((it) => it && typeof it === 'object' && num(it.valor) !== null).map((it) => ({ ...it, valor: num(it.valor), min: num(it.min) ?? 0, max: num(it.max) ?? 0, nome: txt(it.nome, 40), un: txt(it.un, 20), chave: txt(it.chave, 20) }));
+}
+// Quando cada dose/item foi marcado (+) ou desmarcado (-): usado para juntar dois celulares
+function sanearMarcas(r) {
+  if (r.marcas === undefined) return;
+  if (!r.marcas || typeof r.marcas !== 'object' || Array.isArray(r.marcas)) { delete r.marcas; return; }
+  for (const [c, t] of Object.entries(r.marcas)) if (!RE_MARCA.test(c) || !Number.isFinite(t)) delete r.marcas[c];
 }
 function normalizarEstado(e) {
   for (const k of COLECOES) if (!Array.isArray(e[k])) e[k] = [];
@@ -202,15 +211,21 @@ function carregarDoLS() {
     return estadoVazio();
   }
 }
+// Anota (fora do banco) que os dados moram no IndexedDB: se um dia ele não abrir, o app avisa em vez de parecer vazio
+let usoDoBancoMarcado = false;
+function marcarUsoDoBanco() {
+  if (usoDoBancoMarcado) return;
+  try { localStorage.setItem('diario-pet-banco', 'idb'); usoDoBancoMarcado = true; } catch (e) { /* sem localStorage */ }
+}
 function carregar() {
   if (modoDados === 'idb') {
-    if (Object.keys(DADOS_INICIAIS).some((k) => k === 'meta' || COLECOES.includes(k))) return carregarDoBanco(DADOS_INICIAIS);
+    if (Object.keys(DADOS_INICIAIS).some((k) => k === 'meta' || COLECOES.includes(k))) { marcarUsoDoBanco(); return carregarDoBanco(DADOS_INICIAIS); }
     // Banco vazio: primeira vez nesta versão. Traz o que estava no localStorage.
     if (lerLSSeguro(CHAVE)) migrarDoLS = true;
     return carregarDoLS();
   }
-  // Sem banco agora, mas os dados já moraram nele: mostra o que der e não grava por cima de nada
-  if (lerLSSeguro('diario-pet-banco') === 'idb' && !lerLSSeguro(CHAVE)) gravacaoBloqueada = true;
+  // Sem banco agora, mas os dados moram nele: não grava em outro lugar (o que fosse salvo sumiria depois)
+  if (lerLSSeguro('diario-pet-banco') === 'idb') { gravacaoBloqueada = true; return estadoVazio(); }
   return carregarDoLS();
 }
 
@@ -289,6 +304,7 @@ function salvar() {
       if (Object.keys(mudou).length) {
         Object.assign(ultimoGravado, mudou);
         BANCO.gravar(mudou).then(() => {
+          if (!migrarDoLS) marcarUsoDoBanco();
           gravouBem();
           if (canalDados) canalDados.postMessage('mudou');
         }).catch((e) => {

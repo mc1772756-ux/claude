@@ -16,7 +16,7 @@
     passeios: { txt: 'Passeio', ic: 'relogio', aba: 'diario', sub: 'passeios', tit: (r) => r.local || 'Passeio' },
     agenda: { txt: 'Agenda', ic: 'agenda', aba: 'agenda', tit: (r) => r.descricao || 'Compromisso' },
   };
-  const IGNORAR = new Set(['id', 'petId', 'fotoId', 'foto', 'criado', 'origem', 'feitos']);
+  const IGNORAR = new Set(['id', 'petId', 'fotoId', 'foto', 'criado', 'origem', 'feitos', 'marcas']);
   const norm = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   // junta os textos do registro (inclusive listas e objetos simples, como itens de exame)
   function textoDe(r, extra) {

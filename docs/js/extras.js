@@ -98,15 +98,39 @@ function renderSuprimentos() {
   const tipo = $('#sup-tipo').value;
   const ultimo = situacaoSuprimento(tipo)?.atual;
   $('#sup-pets').innerHTML = estado.pets.map((p) => {
-    const on = marcados.size ? marcados.has(p.id) : ultimo ? (ultimo.petIds || []).includes(p.id) : (tipo === 'areia' ? p.especie === 'gato' : p.especie === 'cao');
+    const on = marcados.size ? marcados.has(p.id) : $('#sup-id').value ? false : ultimo ? (ultimo.petIds || []).includes(p.id) : (tipo === 'areia' ? p.especie === 'gato' : p.especie === 'cao');
     return `<label class="check"><input type="checkbox" value="${p.id}"${on ? ' checked' : ''}> ${esc(p.nome)}</label>`;
   }).join('');
+  // todos os pacotes, para corrigir ou excluir um registro errado
+  const pacotes = [...estado.suprimentos].filter((s) => SUPRIMENTOS[s.tipo]).sort((a, b) => b.data.localeCompare(a.data) || (b.criado || 0) - (a.criado || 0));
+  $('#det-pacotes').hidden = !pacotes.length;
+  $('#lista-pacotes').innerHTML = listaLimitada('pacotes', pacotes, (s) => {
+    const t2 = SUPRIMENTOS[s.tipo];
+    return `<li><div class="info"><div class="principal">${t2.nome} · ${fmtNum(s.qtd, t2.casas)} ${t2.un}</div><div class="secundario">Aberto em ${fmtData(s.data)}${s.preco ? ' · ' + fmtReais(s.preco) : ''}</div></div>
+      <button type="button" class="btn pequeno" data-editar-sup="${s.id}">Editar</button>
+      <button type="button" class="btn pequeno perigo" data-remover-sup="${s.id}">Excluir</button></li>`;
+  });
 }
-$('#sup-tipo').addEventListener('change', () => {
+const gastosDoSuprimento = (id) => estado.gastos.filter((g) => g.origem && g.origem.tipo === 'sup' && String(g.origem.id).startsWith(id + '-'));
+function limparFormSuprimento() {
+  $('#sup-id').value = '';
+  $('#sup-qtd').value = ''; $('#sup-preco').value = '';
+  $('#sup-data').value = hojeISO();
+  $('#sup-erro').hidden = true;
+  $('#sup-titulo').textContent = 'Abri um pacote novo';
+  $('#btn-salvar-sup').textContent = 'Salvar';
+  $('#btn-cancelar-sup').hidden = true;
+  marcarPetsSup([]);
+}
+function rotulosSuprimento() {
   const t = SUPRIMENTOS[$('#sup-tipo').value];
   $('#sup-qtd-rot').textContent = `Quantidade (${t.un === 'kg' ? 'kg' : 'unidades'})`;
   $('#sup-qtd').placeholder = t.un === 'kg' ? 'ex.: 4' : 'ex.: 30';
-  $('#sup-pets').querySelectorAll('input').forEach((i) => { i.checked = false; });
+}
+function marcarPetsSup(ids) { $('#sup-pets').querySelectorAll('input').forEach((i) => { i.checked = ids.includes(i.value); }); }
+$('#sup-tipo').addEventListener('change', () => {
+  rotulosSuprimento();
+  if (!$('#sup-id').value) marcarPetsSup([]);
   renderSuprimentos();
 });
 $('#sup-data').value = hojeISO();
@@ -123,11 +147,19 @@ $('#form-suprimento').addEventListener('submit', (ev) => {
   else if (Number.isNaN(preco) || preco < 0) msg = 'Preço inválido (ex.: 39,90).';
   if (msg) { erro.textContent = msg; erro.hidden = false; return; }
   erro.hidden = true;
-  const id = novoId();
-  estado.suprimentos.push({ id, tipo, qtd, data, preco: preco || 0, petIds, criado: Date.now() });
+  const idAtual = $('#sup-id').value;
+  const existente = idAtual && estado.suprimentos.find((s) => s.id === idAtual);
+  if (idAtual && !existente) { limparFormSuprimento(); erro.textContent = 'Este pacote foi excluído. Registre de novo, se quiser.'; erro.hidden = false; return; }
+  const id = existente ? existente.id : novoId();
+  const petDoGasto = gastosDoSuprimento(id)[0]?.petId; // pacote sem "quem usa": o gasto continua no mesmo pet
+  if (existente) {
+    Object.assign(existente, { tipo, qtd, data, preco: preco || 0, petIds });
+    const velhos = new Set(gastosDoSuprimento(id));
+    estado.gastos = estado.gastos.filter((g) => !velhos.has(g));
+  } else estado.suprimentos.push({ id, tipo, qtd, data, preco: preco || 0, petIds, criado: Date.now() });
   // gasto dividido entre os pets que usam (ou o pet escolhido no topo)
   if (preco > 0) {
-    const alvo = petIds.length ? petIds : [estado.petAtual].filter(Boolean);
+    const alvo = petIds.length ? petIds : [petDoGasto || estado.petAtual].filter(Boolean);
     const cent = Math.round(preco * 100), parte = Math.floor(cent / alvo.length);
     alvo.forEach((pid, i) => {
       const v = (i === alvo.length - 1 ? cent - parte * (alvo.length - 1) : parte) / 100;
@@ -135,9 +167,35 @@ $('#form-suprimento').addEventListener('submit', (ev) => {
     });
   }
   salvar();
-  $('#sup-qtd').value = ''; $('#sup-preco').value = '';
+  limparFormSuprimento();
   $('#det-suprimento').open = false;
   renderTudo();
+});
+$('#btn-cancelar-sup').addEventListener('click', () => { limparFormSuprimento(); $('#det-suprimento').open = false; renderSuprimentos(); });
+$('#lista-pacotes').addEventListener('click', (ev) => {
+  let b;
+  if ((b = ev.target.closest('[data-editar-sup]'))) {
+    const s = estado.suprimentos.find((x) => x.id === b.dataset.editarSup);
+    if (!s) return;
+    $('#sup-id').value = s.id;
+    $('#sup-tipo').value = s.tipo;
+    rotulosSuprimento();
+    $('#sup-qtd').value = String(s.qtd).replace('.', ',');
+    $('#sup-data').value = s.data;
+    $('#sup-preco').value = s.preco ? s.preco.toFixed(2).replace('.', ',') : '';
+    marcarPetsSup(s.petIds || []);
+    $('#sup-erro').hidden = true;
+    $('#sup-titulo').textContent = 'Editar pacote';
+    $('#btn-salvar-sup').textContent = 'Salvar alterações';
+    $('#btn-cancelar-sup').hidden = false;
+    abrirAte('#form-suprimento');
+  } else if ((b = ev.target.closest('[data-remover-sup]')) && pedeConfirmacao(b, 'Excluir?')) {
+    const id = b.dataset.removerSup, velhos = new Set(gastosDoSuprimento(id));
+    if ($('#sup-id').value === id) limparFormSuprimento();
+    estado.suprimentos = estado.suprimentos.filter((x) => x.id !== id);
+    estado.gastos = estado.gastos.filter((g) => !velhos.has(g));
+    salvar(); renderTudo();
+  }
 });
 // Lista de compras: o que acaba nos próximos 7 dias (ração, areia, tapete, remédios)
 function itensParaComprar() {
@@ -393,6 +451,16 @@ function renderCronica() {
   $('#cron-condicoes').innerHTML = Object.entries(CRONICAS).map(([k, c]) =>
     `<button type="button" class="btn pequeno${ativas.includes(k) ? ' primario' : ''}" aria-pressed="${ativas.includes(k)}" data-cronica="${k}">${ativas.includes(k) ? '✓ ' : ''}${c.nome}</button>`).join('');
   if (!ativas.length) { box.innerHTML = '<p class="vazio-texto">Toque numa condição acima para começar a acompanhar.</p>'; return; }
+  // medição que está sendo digitada (mesmo pet): sobrevive ao redesenho da tela
+  const digitado = {};
+  if (box.dataset.pet === p.id) {
+    box.querySelectorAll('[data-form-cron]').forEach((f) => {
+      const k = f.dataset.formCron, v = {};
+      f.querySelectorAll('[data-campo]').forEach((c) => { v[c.dataset.campo] = c.value; });
+      if (CRONICAS[k].campos.some((x) => v[x.k])) digitado[k] = v;
+    });
+  }
+  box.dataset.pet = p.id;
   box.innerHTML = ativas.map((k) => {
     const c = CRONICAS[k], regs = medicoesCronica(p, k);
     const princ = c.campos.find((x) => x.k === c.principal);
@@ -426,6 +494,12 @@ function renderCronica() {
       <p class="nota">${esc(c.nota)} Referência no gráfico: ${fmtNum(f.min, princ.casas)} a ${fmtNum(f.max, princ.casas)} ${princ.un}.</p>
     </div>`;
   }).join('');
+  for (const [k, v] of Object.entries(digitado)) {
+    box.querySelectorAll(`[data-form-cron="${k}"] [data-campo]`).forEach((c) => {
+      if (c.type === 'time' || c.dataset.horaPropria) trocarCampoHora(c); // os menus de hora precisam existir antes do valor
+      c.value = v[c.dataset.campo] || '';
+    });
+  }
   for (const k of ativas) {
     const c = CRONICAS[k], princ = c.campos.find((x) => x.k === c.principal);
     const pts = medicoesCronica(p, k).filter((r) => r[c.principal] != null).slice(-60).map((r) => ({ data: r.data, hora: r.hora, v: r[c.principal] }));
@@ -457,6 +531,7 @@ $('#cartao-cronica').addEventListener('submit', (ev) => {
   if (!c.campos.some((x) => reg[x.k] != null)) { erro.textContent = 'Preencha pelo menos uma medição.'; erro.hidden = false; return; }
   if (!reg.data || reg.data > hojeISO()) { erro.textContent = 'Escolha uma data até hoje.'; erro.hidden = false; return; }
   estado.cronicos.push(reg);
+  f.querySelectorAll('[data-campo]').forEach((x) => { x.value = ''; }); // já salvo: o formulário volta limpo
   salvar(); renderTudo();
 });
 $('#cartao-cronica').addEventListener('click', (ev) => {
@@ -947,7 +1022,6 @@ function renderExtras(aba) {
   if (!petAtual()) return;
   if (aba === 'inicio') renderLugares();
   else if (aba === 'peso') { renderCustoRacao(); renderSuprimentos(); }
-  else if (aba === 'saude') { renderCronica(); atualizarInfoRemedio(); }
-  else if (aba === 'diario') { renderTriagem(); if (typeof renderExames === 'function') renderExames(); }
+  else if (aba === 'saude') { renderCronica(); atualizarInfoRemedio(); renderTriagem(); if (typeof renderExames === 'function') renderExames(); }
 }
 renderTudo();
